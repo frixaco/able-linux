@@ -2,23 +2,23 @@
 
 Use your own Windows Suite installer on x86-64 Linux. The `able-linux` build script extracts Live and the Core Library, builds the runtime and creates a launcher. You don't need Wine, Push firmware or a Windows installation.
 
-**Use this checkout for 12.4.17.** The [research record](../research/README.md) explains which fixes are in this build, where the evidence lives and what remains untested. The older 12.4 source kits predate the XWayland and file-dialog fixes.
+**Use this checkout for 12.4.17.** The [research record](../README.md) explains which fixes are in this build, where the evidence lives and what remains untested. The older 12.4 source kits predate the XWayland and file-dialog fixes.
 
 ## Install
 
 Use a Linux desktop with X11 or XWayland, a Vulkan driver and PulseAudio or PipeWire with `pipewire-pulse`. Allow 20 GB of free space for extraction, linking and the first library scan. On Debian 13, install these packages:
 
 ```sh
-sudo apt install build-essential binutils ca-certificates curl unzip cabextract liblzma5 libbz2-1.0 zlib1g libpulse0 libvulkan1 libxcb1 libx11-6 libgl1
+sudo apt install git build-essential binutils ca-certificates curl unzip cabextract liblzma5 libbz2-1.0 zlib1g libpulse0 libvulkan1 libxcb1 libx11-6 libgl1
 ```
 
 On Arch or Omarchy, run the build in your desktop session. Keep the Vulkan driver for your GPU and `pipewire-pulse` if you're using PipeWire. Install any missing build and extraction tools:
 
 ```sh
-sudo pacman -S --needed base-devel curl unzip cabextract
+sudo pacman -S --needed git base-devel curl unzip cabextract
 ```
 
-Run these commands as your desktop user from the extracted source directory. Use your original Windows Suite ZIP. You can also pass the installer EXE if all its BIN files are beside it.
+Run these commands as your desktop user from the `able-linux` directory. The installer initializes the pinned AnyWin submodule on first use. If you downloaded the `able-linux` source ZIP instead, it fetches the same revision into temporary storage. Use your original Windows Suite ZIP. You can also pass the installer EXE if all its BIN files are beside it.
 
 ```sh
 bash tools/live-suite.sh ~/Downloads/ableton_live_suite_12.4.17_64.zip ~/live-12-suite-12.4.17
@@ -42,7 +42,7 @@ If Learn View asks for WebView2, close that panel. For sound, check **Settings â
 - **No sound on headphones:** While Live plays, check `wpctl status` and `pactl list sink-inputs`. In the Bluetooth test the stream stayed on HDMI until the earbuds reconnected. Both channels then followed the A2DP stereo output without a configuration change. An active meter alone doesn't prove sound reached the output.
 - **Empty browser:** Check for `Configure: FactoryPacks` in `~/.config/Ableton/Live 12.4.17/Preferences/Indexer.txt` and verify actual Instruments results after the scan. The first statistics can show zero devices. The database is under `~/.local/share/Ableton/Live Database/`. Do not edit it to populate the browser.
 - **Crash or restart:** Check `Log.txt` beside `Indexer.txt` for the editor's `GlobalExit(): End (0)` separately from AddOns restart messages. The installation's `relink.log` lists build-time warnings. Keep all raw logs private.
-- **Testing a new build:** `make` alone does not update an installed Live. Run the installer again with a new visible destination, keep the previous installation intact and use the new launcher. Both installs can still share your home profile. Use a disposable account for clean-profile tests and never authorize it.
+- **Testing a new build:** Keep the previous installation intact. Use a disposable Linux account and a new visible destination. Two installations under one account can share preferences and databases. Never authorize a test profile. You can also [build and test just the runtime](../roadmap.md#regression-checks) without installing or launching Live.
 
 ## Local files and offline authorization
 

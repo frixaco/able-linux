@@ -1,6 +1,7 @@
 # able-linux
 
-- The target is Ableton Live 12 Suite on x86-64 Linux. Use [the installer guide](docs/LIVE.md) and [the test record](research/README.md). The archived source kits predate the current fixes. Never reapply their patches to this tree.
+- The target is Ableton Live 12 Suite on x86-64 Linux. Use [the installer guide](docs/LIVE.md) and [the research record](README.md). The archived source kits predate the current fixes. Never reapply their patches to this tree.
+- Run `bash tools/prepare-runtime.sh build` from the repository root. Runtime paths and build commands below refer to that generated directory. Keep changes in `patches/` and new probes in `tests/` at the root. Verify them with a fresh reconstruction because the installer never reads an existing build directory.
 - Keep Live-specific bundling, DLL search paths and launch settings in `tools/live-suite.sh`. Implement general Win32 behavior in `runtime/`. Name files for the API area and never branch on application names.
 - Keep the installer, generated installations, Sets, profiles, raw recordings, hardware codes and authorization files private. Never authorize a test profile. Use copies of Sets and a fresh visible install directory.
 - Report results by Live build and environment. Distinguish a clean editor exit from a helper restart, playback from recording, and opening a Set from saving it. Keep the README and [compatibility record](docs/COMPATIBILITY.md) aligned with the evidence.
@@ -9,7 +10,7 @@
 
 - Keep static ELF output as the default without Wine, a prefix or a runtime PE loader. Preserve section garbage collection and the roots for embedded images, exports and initialization chains.
 - Build both x86-64 and x86 after runtime changes. Use pointer-sized layouts and exact stdcall argument sizes. Check `runtime/SCOPED_SRCS32_EXCLUDE` and `runtime/SCOPED_SRCS32` for architecture-specific sources.
-- Each new capability needs a regression probe under `tests/`. Run `make`, check `build/libanywin32.o`, run `tests/no_overfit.sh`, the [focused probes](research/roadmap.md#regression-checks) and `make test`. Report skips. A new runtime reaches Live only after reinstalling from the changed checkout.
+- Each new capability needs a regression probe under `tests/`. Run `make`, check `build/libanywin32.o`, run `tests/no_overfit.sh`, the [focused probes](roadmap.md#regression-checks) and `make test`. Report skips. A new runtime reaches Live only after reinstalling from the changed checkout.
 - Keep `build*/` and executables out of Git except the existing `todo.exe` test fixture. Run `make coverage` locally when API coverage changes. The sample corpus does not measure Live compatibility.
 - Preserve correctness before optimizing. Target lower memory, CPU and disk use than Wine. For performance-sensitive changes, claims and milestones, compare identical binaries on the same hardware over multiple runs. Report medians, machine, revision, RSS/PSS across processes, idle and active CPU, disk footprint, startup and measurement gaps. Never extrapolate probe numbers to Live.
 

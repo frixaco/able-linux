@@ -5,7 +5,7 @@ die() { echo "live-suite: $*" >&2; exit 1; }
 [[ $# == 1 || $# == 2 ]] || die 'usage: bash tools/live-suite.sh INSTALLER.zip|INSTALLER.exe [NEW_DIRECTORY]'
 [[ $(uname -sm) == 'Linux x86_64' ]] || die 'requires x86-64 Linux'
 [[ -f $1 && -r $1 ]] || die "cannot read $1"
-for cmd in gcc make ld objcopy readelf curl sha256sum tar cabextract realpath; do
+for cmd in git gcc make ld objcopy readelf curl sha256sum tar cabextract realpath; do
     command -v "$cmd" >/dev/null || die "missing command: $cmd"
 done
 root=$(realpath "$(dirname "$0")/..")
@@ -28,6 +28,9 @@ case ${input,,} in
     *) die 'use the original ZIP, or the installer EXE with its BIN files beside it' ;;
 esac
 [[ -f ${input%.*}-1.bin ]] || die 'missing installer BIN files'
+
+echo 'Preparing the patched runtime...'
+bash "$root/tools/prepare-runtime.sh" "$work/src"
 
 # The stock innoextract 1.9 cannot read this installer. Pin the extractor and
 # DXVK and verify both downloads before executing or unpacking either one.
@@ -56,7 +59,7 @@ for dll in msvcp140.dll msvcp140_1.dll; do
 done
 mv app/Redist extracted-redist
 echo 'Building the x86-64 relinker and runtime...'
-make -s -C "$root" -j"$(nproc)" BUILD="$work/build" "$work/build/anywin" "$work/build/libanywin.o"
+make -s -C "$work/src" -j"$(nproc)" BUILD="$work/build" "$work/build/anywin" "$work/build/libanywin.o"
 cd app/Program
 max=../Resources/Max/resources
 args=()

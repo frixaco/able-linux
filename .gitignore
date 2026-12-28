@@ -1,31 +1,12 @@
-build*/
+/build/
 *.o
 *.exe
-!todo.exe
-*.ppm
-*.pgm
+*.als
+*.alp
+*.wav
 *.png
-/todo
-
 __pycache__/
 *.pyc
-
-# Local runtime coverage reports from make coverage.
-/docs/COVERAGE.md
-/docs/img/badge-*.svg
-/docs/img/progress-*.svg
-
-# agent scratch: worktrees, and the hand-off notes passed between agents (not project docs)
-.claude/worktrees/
-HANDOFF.md
-GOALS.md
-docs/PLAN_32BIT.md
-docs/PLAN_MULTIPROCESS.md
-
-# per-game analysis notes (local, not part of the project)
-per_game_analysis/
-
-# proprietary programs kept out of the repository entirely (DMCA): the game folder is local only
 game/
 
 # Keep Live downloads, generated installations and offline licenses private.

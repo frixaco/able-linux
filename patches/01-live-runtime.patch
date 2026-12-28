@@ -1,0 +1,2856 @@
+diff --git a/runtime/com.c b/runtime/com.c
+index 1873586bdf9b7ff13d52973c225b483621fcc8fd..d4a889122a9a63cb6dd41741b11a877b8f796d17 100644
+--- a/runtime/com.c
++++ b/runtime/com.c
+@@ -1,7 +1,7 @@
+ /* anywin runtime - COM and OLE Automation basics (ole32, combase, oleaut32, comctl32).
+- * The registered classes are Core Audio's MMDeviceEnumerator (mmdevapi.c), DirectSound and DirectSound8
+- * (dsound.c) and DirectDraw (ddraw.c); creating any other object fails with REGDB_E_CLASSNOTREG, and
+- * initialization succeeds. BSTRs use the standard layout: a 32-bit byte count followed by the UTF-16
++ * Registered classes: MMDeviceEnumerator, DirectSound and DirectSound8, DirectDraw and the file
++ * dialogs. Unknown classes fail with REGDB_E_CLASSNOTREG. Initialization succeeds.
++ * BSTRs use the standard layout: a 32-bit byte count followed by the UTF-16
+  * characters and a terminator, so SysStringLen reads the length back. */
+ #include "aw.h"
+ #include <stdlib.h>
+@@ -35,6 +35,7 @@ ALIAS(kernel32, RoUninitialize, __aw_combase_RoUninitialize);
+ HRESULT aw_mmdevapi_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
+ HRESULT aw_dsound_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
+ HRESULT aw_ddraw_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
++HRESULT aw_file_dialog_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
+
+ API(ole32, HRESULT, CoCreateInstance, (const void *clsid, void *outer, DWORD ctx, const void *iid, void **out))
+ {
+@@ -43,6 +44,8 @@ API(ole32, HRESULT, CoCreateInstance, (const void *clsid, void *outer, DWORD ctx
+         hr = aw_dsound_create(clsid, outer, ctx, iid, out);
+     if (hr == REGDB_E_CLASSNOTREG)
+         hr = aw_ddraw_create(clsid, outer, ctx, iid, out);
++    if (hr == REGDB_E_CLASSNOTREG)
++        hr = aw_file_dialog_create(clsid, outer, ctx, iid, out);
+     return hr; /* REGDB_E_CLASSNOTREG for other classes */
+ }
+
+diff --git a/runtime/comdlg32.c b/runtime/comdlg32.c
+index baf307b4c9575a80a9976e84899c03fc7ade784c..e15be00faad117a3cad75916747a8b403e828e5f 100644
+--- a/runtime/comdlg32.c
++++ b/runtime/comdlg32.c
+@@ -1,5 +1,5 @@
+ /* comdlg32: file open/save and color/font choosers. The runtime has no widget toolkit of its own,
+- * so each dialog runs the desktop's chooser program (zenity, else kdialog) and reads the answer
++ * so each dialog runs a desktop chooser (zenity, kdialog or the desktop portal) and reads the answer
+  * from its standard output. When no chooser is installed the dialog reports cancel
+  * (FALSE with CommDlgExtendedError 0), which is what a user who dismisses it would see. */
+ #include "aw.h"
+@@ -89,6 +89,7 @@ API(comdlg32, DWORD, CommDlgExtendedError, (void)) { return cderr; }
+  * (cancel), -1 when the program could not be started. */
+ static int run_capture(char *const argv[], char *out, size_t cap)
+ {
++    out[0] = 0;
+     int ep[2], op[2];
+     if (pipe2(ep, O_CLOEXEC) != 0)
+         return -1;
+@@ -142,8 +143,10 @@ static int run_capture(char *const argv[], char *out, size_t cap)
+     out[len] = 0;
+     close(op[0]);
+     int st = 0;
+-    waitpid(pid, &st, 0);
+-    return WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 0 : 1;
++    while (waitpid(pid, &st, 0) < 0)
++        if (errno != EINTR)
++            return 1;
++    return len + 1 < cap && WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 0 : 1;
+ }
+
+ /* Runs the first chooser installed; returns the run_capture result of that chooser */
+@@ -203,25 +206,52 @@ static void filters_parse(filters_t *f, const void *list, int wide)
+     f->count = n / 2;
+ }
+
++enum file_mode { OPEN_FILE, SAVE_FILE, PICK_FOLDER };
++
++/* Optional desktop fallback when neither chooser command is installed. GTK runs in an
++ * isolated child, never in the ELF. Pass all application data as argv, not as source. */
++static const char portal_chooser[] =
++    "import os, sys\n"
++    "os.environ['GTK_USE_PORTAL']='1'\n"
++    "try:\n"
++    " import gi\n"
++    " gi.require_version('Gtk','3.0')\n"
++    " from gi.repository import Gtk\n"
++    "except (ImportError, ValueError): sys.exit(1)\n"
++    "action, title, initial = sys.argv[1:4]\n"
++    "d = Gtk.FileChooserNative.new(title, None, getattr(Gtk.FileChooserAction,action), None, None)\n"
++    "if initial:\n"
++    " folder, name = os.path.split(initial)\n"
++    " if folder: d.set_current_folder(folder)\n"
++    " if action=='SAVE': d.set_current_name(name)\n"
++    " elif name: d.set_filename(initial)\n"
++    "d.set_do_overwrite_confirmation(True)\n"
++    "for label, patterns in zip(sys.argv[4::2],sys.argv[5::2]):\n"
++    " f = Gtk.FileFilter()\n"
++    " f.set_name(label)\n"
++    " for p in patterns.split(): f.add_pattern('*' if p=='*.*' else p)\n"
++    " d.add_filter(f)\n"
++    "if d.run()!=Gtk.ResponseType.ACCEPT or not d.get_filename(): sys.exit(1)\n"
++    "print(d.get_filename())\n";
++
+ /* Runs the file chooser. On success *result is a malloc'd Windows path. Returns 1 or 0. */
+-static int file_dialog(int save, int overwrite, const char *title, const char *dir_win, const char *file_win,
++static int file_dialog(enum file_mode mode, int overwrite, const char *title, const char *dir_win, const char *file_win,
+                        filters_t *f, DWORD index, char **result)
+ {
++    int save = mode == SAVE_FILE, folder = mode == PICK_FOLDER;
+     char initial[4096] = "";
+-    if (file_win && *file_win) {
+-        char *fu = aw_unix_path(file_win);
+-        snprintf(initial, sizeof initial, "%s", fu ? fu : "");
+-        free(fu);
+-    } else if (dir_win && *dir_win) {
+-        char *du = aw_unix_path(dir_win);
+-        snprintf(initial, sizeof initial, "%s/", du ? du : "");
+-        free(du);
+-    }
++    char *file = aw_unix_path(file_win), *dir = aw_unix_path(dir_win);
++    if (dir && *dir && (!file || *file != '/'))
++        snprintf(initial, sizeof initial, "%s/%s", dir, file ? file : "");
++    else if (file)
++        snprintf(initial, sizeof initial, "%s", file);
++    free(file);
++    free(dir);
+     /* the selected filter is offered first */
+-    int sel = index >= 1 && (int)index <= f->count ? (int)index - 1 : 0;
++    int sel = index >= 1 && index <= (DWORD)f->count ? (int)index - 1 : 0;
+     char *filt[32][2];
+     int nf = 0;
+-    if (f->count) {
++    if (!folder && f->count) {
+         filt[nf][0] = f->items[sel * 2];
+         filt[nf][1] = f->items[sel * 2 + 1];
+         nf++;
+@@ -242,7 +272,10 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
+     z[zi++] = "zenity";
+     z[zi++] = "--file-selection";
+     z[zi++] = "--title";
+-    z[zi++] = (char *)(title && *title ? title : save ? "Save As" : "Open");
++    char *caption = (char *)(title && *title ? title : save ? "Save As" : "Open");
++    z[zi++] = caption;
++    if (folder)
++        z[zi++] = "--directory";
+     if (save)
+         z[zi++] = "--save";
+     if (save && overwrite)
+@@ -258,7 +291,7 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
+     z[zi] = NULL;
+     /* kdialog takes a start folder and a filter line of "patterns|name" */
+     k[ki++] = "kdialog";
+-    k[ki++] = save ? "--getsavefilename" : "--getopenfilename";
++    k[ki++] = folder ? "--getexistingdirectory" : save ? "--getsavefilename" : "--getopenfilename";
+     k[ki++] = initial[0] ? initial : (char *)".";
+     if (nf) {
+         snprintf(bufs[bi], sizeof bufs[bi], "%s|%s", filt[0][1], filt[0][0]);
+@@ -268,9 +301,18 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
+     char out[8192];
+     int used_kde = 0;
+     int r = run_chooser(z, k, out, sizeof out, &used_kde);
+-    (void)used_kde;
++    if (r == -1 && getenv("DBUS_SESSION_BUS_ADDRESS")) {
++        char *args[8 + 2 * 32] = {"python3", "-I", "-c", (char *)portal_chooser,
++                                 folder ? "SELECT_FOLDER" : save ? "SAVE" : "OPEN", caption, initial};
++        for (int i = 0; i < nf; i++) {
++            args[7 + 2 * i] = filt[i][0];
++            args[8 + 2 * i] = filt[i][1];
++        }
++        r = run_capture(args, out, sizeof out);
++    }
+     strip_eol(out);
+-    if (r != 0 || !out[0]) {
++    /* aw_win_path adds a drive prefix. Never truncate a selected save path. */
++    if (r != 0 || !out[0] || strlen(out) > 4093) {
+         cderr = 0;
+         return 0;
+     }
+@@ -333,8 +375,8 @@ static int common_file(OPENFILENAME_L *o, int wide, int save)
+     filters_t f;
+     filters_parse(&f, o->lpstrFilter, wide);
+     char *result = NULL;
+-    int ok = file_dialog(save, (o->Flags & OFN_OVERWRITEPROMPT) != 0, title, dir, file, &f, o->nFilterIndex,
+-                         &result);
++    int ok = file_dialog(save ? SAVE_FILE : OPEN_FILE, (o->Flags & OFN_OVERWRITEPROMPT) != 0,
++                         title, dir, file, &f, o->nFilterIndex, &result);
+     if (ok && result) {
+         ok = store_file(o, wide, result);
+     }
+@@ -351,6 +393,303 @@ API(comdlg32, BOOL, GetOpenFileNameW, (OPENFILENAME_L * o)) { return common_file
+ API(comdlg32, BOOL, GetSaveFileNameA, (OPENFILENAME_L * o)) { return common_file(o, 0, 1); }
+ API(comdlg32, BOOL, GetSaveFileNameW, (OPENFILENAME_L * o)) { return common_file(o, 1, 1); }
+
++/* ---- Common Item Dialog: a single filesystem file or folder -------------------------- */
++#define E_NOTIMPL ((HRESULT)0x80004001u)
++#define E_NOINTERFACE ((HRESULT)0x80004002u)
++#define E_POINTER ((HRESULT)0x80004003u)
++#define E_FAIL ((HRESULT)0x80004005u)
++#define E_OUTOFMEMORY ((HRESULT)0x8007000eu)
++#define E_INVALIDARG ((HRESULT)0x80070057u)
++#define FOS_PICKFOLDERS 0x20
++#define SIGDN_FILESYSPATH 0x80058000u
++
++typedef struct { DWORD a; WORD b, c; BYTE d[8]; } GUID;
++static const GUID CLSID_FileOpenDialog = {0xdc1c5a9c, 0xe88a, 0x4dde, {0xa5,0xa1,0x60,0xf8,0x2a,0x20,0xae,0xf7}};
++static const GUID CLSID_FileSaveDialog = {0xc0b4e2f3, 0xba21, 0x4773, {0x8d,0xba,0x33,0x5e,0xc9,0x46,0xeb,0x8b}};
++static const GUID IID_IUnknown = {0, 0, 0, {0xc0,0,0,0,0,0,0,0x46}};
++static const GUID IID_IShellItem = {0x43826d1e, 0xe718, 0x42ee, {0xbc,0x55,0xa1,0xe2,0x61,0xc3,0x7b,0xfe}};
++static const GUID IID_IModalWindow = {0xb4db1657, 0x70d7, 0x485e, {0x8e,0x3e,0x6f,0xcb,0x5a,0x5c,0x18,0x02}};
++static const GUID IID_IFileDialog = {0x42f85136, 0xdb7e, 0x439c, {0x85,0xf1,0xe4,0x07,0x5d,0x13,0x5f,0xc8}};
++static const GUID IID_IFileOpenDialog = {0xd57c7288, 0xd4ad, 0x4768, {0xbe,0x02,0x9d,0x96,0x95,0x32,0xd9,0x60}};
++static const GUID IID_IFileSaveDialog = {0x84bccd23, 0x5fde, 0x4cdb, {0xae,0xa4,0xaf,0x64,0xb8,0x3d,0x78,0xab}};
++
++/* Unsupported vtable slots still have to pop the right number of arguments on i386. */
++static HRESULT WINAPI ni0(void *t) { return E_NOTIMPL; }
++static HRESULT WINAPI ni1(void *t, ULONG_PTR a) { return E_NOTIMPL; }
++static HRESULT WINAPI ni2(void *t, ULONG_PTR a, ULONG_PTR b) { return E_NOTIMPL; }
++static HRESULT WINAPI ni3(void *t, ULONG_PTR a, ULONG_PTR b, ULONG_PTR c) { return E_NOTIMPL; }
++static HRESULT WINAPI ni4(void *t, ULONG_PTR a, ULONG_PTR b, ULONG_PTR c, ULONG_PTR d) { return E_NOTIMPL; }
++
++typedef struct {
++    const void *const *vt;
++    LONG refs;
++    char path[];
++} shell_item;
++
++static ULONG WINAPI item_addref(shell_item *s) { return __atomic_add_fetch(&s->refs, 1, __ATOMIC_RELAXED); }
++static ULONG WINAPI item_release(shell_item *s)
++{
++    ULONG n = __atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL);
++    if (!n)
++        free(s);
++    return n;
++}
++
++static HRESULT WINAPI item_query(shell_item *s, const GUID *iid, void **out)
++{
++    if (!out || !iid)
++        return E_POINTER;
++    *out = NULL;
++    if (memcmp(iid, &IID_IShellItem, 16) && memcmp(iid, &IID_IUnknown, 16))
++        return E_NOINTERFACE;
++    item_addref(s);
++    *out = s;
++    return 0;
++}
++
++static HRESULT WINAPI item_name(shell_item *s, DWORD format, WCHAR **out)
++{
++    if (!out)
++        return E_POINTER;
++    *out = NULL;
++    const char *name = s->path;
++    if (!format || format == 0x80018001u || format == 0x80080001u) {
++        const char *p = strrchr(name, '\\');
++        if (p && p[1])
++            name = p + 1;
++    } else if (format != SIGDN_FILESYSPATH && format != 0x80028000u)
++        return E_NOTIMPL;
++    *out = aw_u2w(name, -1); /* CoTaskMemFree */
++    return 0;
++}
++
++static const void *const item_vt[] = {item_query, item_addref, item_release, ni4, ni1, item_name, ni2, ni3};
++
++static HRESULT make_item(const char *path, const GUID *iid, void **out)
++{
++    if (!out)
++        return E_POINTER;
++    *out = NULL;
++    if (!path)
++        return E_FAIL;
++    shell_item *s = malloc(sizeof *s + strlen(path) + 1);
++    if (!s)
++        return E_OUTOFMEMORY;
++    s->vt = item_vt;
++    s->refs = 1;
++    strcpy(s->path, path);
++    HRESULT hr = item_query(s, iid, out);
++    item_release(s);
++    return hr;
++}
++
++API(shell32, HRESULT, SHCreateItemFromParsingName, (const WCHAR *name, void *ctx, const GUID *iid, void **out))
++{
++    if (!out)
++        return E_POINTER;
++    *out = NULL;
++    if (!name || !*name)
++        return E_INVALIDARG;
++    char *path = aw_unix_pathW(name);
++    char *full = path ? realpath(path, NULL) : NULL;
++    free(path);
++    if (!full)
++        return (HRESULT)0x80070002u; /* ERROR_FILE_NOT_FOUND */
++    char *win = aw_win_path(full);
++    free(full);
++    HRESULT hr = make_item(win, iid, out);
++    free(win);
++    return hr;
++}
++
++typedef struct {
++    const void *const *vt;
++    LONG refs;
++    BOOL save;
++    DWORD options, index;
++    filters_t filters;
++    char *title, *folder, *name, *ext, *result;
++} file_dlg;
++
++static ULONG WINAPI fd_addref(file_dlg *d) { return __atomic_add_fetch(&d->refs, 1, __ATOMIC_RELAXED); }
++static ULONG WINAPI fd_release(file_dlg *d)
++{
++    ULONG n = __atomic_sub_fetch(&d->refs, 1, __ATOMIC_ACQ_REL);
++    if (!n) {
++        filters_free(&d->filters);
++        free(d->title);
++        free(d->folder);
++        free(d->name);
++        free(d->ext);
++        free(d->result);
++        free(d);
++    }
++    return n;
++}
++
++static HRESULT WINAPI fd_query(file_dlg *d, const GUID *iid, void **out)
++{
++    if (!out || !iid)
++        return E_POINTER;
++    *out = NULL;
++    if (memcmp(iid, &IID_IUnknown, 16) && memcmp(iid, &IID_IModalWindow, 16) &&
++        memcmp(iid, &IID_IFileDialog, 16) && memcmp(iid, d->save ? &IID_IFileSaveDialog : &IID_IFileOpenDialog, 16))
++        return E_NOINTERFACE;
++    fd_addref(d);
++    *out = d;
++    return 0;
++}
++
++static HRESULT WINAPI fd_show(file_dlg *d, HWND owner)
++{
++    free(d->result);
++    d->result = NULL;
++    enum file_mode mode = d->save ? SAVE_FILE : d->options & FOS_PICKFOLDERS ? PICK_FOLDER : OPEN_FILE;
++    int overwrite = d->options & OFN_OVERWRITEPROMPT;
++    if (!file_dialog(mode, overwrite, d->title, d->folder, d->name, &d->filters, d->index, &d->result))
++        return (HRESULT)0x800704c7u; /* HRESULT_FROM_WIN32(ERROR_CANCELLED) */
++    const char *leaf = strrchr(d->result, '\\');
++    if (d->save && d->ext && *d->ext && !strchr(leaf ? leaf + 1 : d->result, '.')) {
++        /* A selected file type with one literal suffix updates the default.
++         * Keep SetDefaultExtension for wildcards and ambiguous pattern lists. */
++        const char *ext = d->ext;
++        if (d->index && d->index <= d->filters.count) {
++            const char *pattern = d->filters.items[2 * d->index - 1];
++            if (!strncmp(pattern, "*.", 2) && pattern[2] && !strpbrk(pattern + 2, "*?; /\\"))
++                ext = pattern + 2;
++        }
++        char *full = NULL;
++        int len = asprintf(&full, "%s.%s", d->result, ext);
++        free(d->result);
++        d->result = NULL;
++        if (len < 0)
++            return E_OUTOFMEMORY;
++        /* The chooser only confirmed the typed name, not the extended one. */
++        char *path = aw_unix_path(full);
++        int exists = path && access(path, F_OK) == 0;
++        free(path);
++        if (overwrite && exists) {
++            free(full);
++            return (HRESULT)0x80070050u; /* ERROR_FILE_EXISTS */
++        }
++        d->result = full;
++    }
++    return 0;
++}
++
++typedef struct { const WCHAR *name, *spec; } filter_spec;
++static HRESULT WINAPI fd_types(file_dlg *d, UINT n, const filter_spec *specs)
++{
++    if (!specs || !n || n > 64)
++        return E_INVALIDARG;
++    if (d->filters.items)
++        return (HRESULT)0x8000ffffu; /* SetFileTypes can only be called once */
++    for (UINT i = 0; i < n; i++)
++        if (!specs[i].name || !specs[i].spec)
++            return E_INVALIDARG;
++    d->filters.items = calloc(2 * n + 1, sizeof(char *));
++    if (!d->filters.items)
++        return E_OUTOFMEMORY;
++    d->filters.count = n;
++    for (UINT i = 0; i < n; i++) {
++        d->filters.items[2 * i] = aw_w2u(specs[i].name, -1);
++        d->filters.items[2 * i + 1] = aw_w2u(specs[i].spec, -1);
++    }
++    return 0;
++}
++
++static HRESULT WINAPI fd_set_index(file_dlg *d, UINT index)
++{
++    if (!index || index > (UINT)d->filters.count)
++        return E_INVALIDARG;
++    d->index = index;
++    return 0;
++}
++static HRESULT WINAPI fd_get_index(file_dlg *d, UINT *index)
++{
++    if (!index)
++        return E_POINTER;
++    *index = d->index;
++    return 0;
++}
++static HRESULT WINAPI fd_set_options(file_dlg *d, DWORD opts) { d->options = opts; return 0; }
++static HRESULT WINAPI fd_get_options(file_dlg *d, DWORD *opts)
++{
++    if (!opts)
++        return E_POINTER;
++    *opts = d->options;
++    return 0;
++}
++static HRESULT WINAPI fd_set_folder(file_dlg *d, shell_item *s)
++{
++    if (!s)
++        return E_INVALIDARG;
++    /* The incoming IShellItem can belong to another implementation. */
++    HRESULT (WINAPI *get_name)(shell_item *, DWORD, WCHAR **) = s->vt[5];
++    WCHAR *w = NULL;
++    HRESULT hr = get_name(s, SIGDN_FILESYSPATH, &w);
++    if (hr < 0)
++        return hr;
++    free(d->folder);
++    d->folder = aw_w2u(w, -1);
++    free(w);
++    return 0;
++}
++static HRESULT WINAPI fd_folder(file_dlg *d, void **out) { return make_item(d->folder, &IID_IShellItem, out); }
++static HRESULT WINAPI fd_result(file_dlg *d, void **out) { return make_item(d->result, &IID_IShellItem, out); }
++static HRESULT WINAPI fd_set_name(file_dlg *d, const WCHAR *name)
++{
++    free(d->name);
++    d->name = aw_w2u(name, -1);
++    return 0;
++}
++static HRESULT WINAPI fd_ext(file_dlg *d, const WCHAR *ext)
++{
++    free(d->ext);
++    d->ext = aw_w2u(ext, -1);
++    return 0;
++}
++static HRESULT WINAPI fd_title(file_dlg *d, const WCHAR *title)
++{
++    free(d->title);
++    d->title = aw_w2u(title, -1);
++    return 0;
++}
++
++static const void *const fd_vt[] = {
++    fd_query, fd_addref, fd_release, fd_show,
++    fd_types, fd_set_index, fd_get_index, ni2, ni1, /* Advise, Unadvise */
++    fd_set_options, fd_get_options, fd_set_folder, fd_set_folder, fd_folder, fd_result,
++    fd_set_name, ni1, fd_title, ni1, ni1, fd_result,
++    ni2, fd_ext, ni1, ni1, ni0, ni1, /* AddPlace through SetFilter */
++    ni1, ni1, /* GetResults, GetSelectedItems or SetSaveAsItem, SetProperties */
++    ni2, ni1, ni4 /* SetCollectedProperties, GetProperties, ApplyProperties */
++};
++
++HRESULT aw_file_dialog_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out)
++{
++    BOOL save = clsid && !memcmp(clsid, &CLSID_FileSaveDialog, 16);
++    if (!clsid || (!save && memcmp(clsid, &CLSID_FileOpenDialog, 16)) || !(ctx & 1))
++        return (HRESULT)0x80040154u; /* REGDB_E_CLASSNOTREG */
++    if (!out || !iid)
++        return E_POINTER;
++    *out = NULL;
++    if (outer)
++        return (HRESULT)0x80040110u; /* CLASS_E_NOAGGREGATION */
++    file_dlg *d = calloc(1, sizeof *d);
++    if (!d)
++        return E_OUTOFMEMORY;
++    d->vt = fd_vt;
++    d->refs = 1;
++    d->index = 1;
++    d->save = save;
++    /* PATHMUSTEXIST and either OVERWRITEPROMPT | NOREADONLYRETURN or FILEMUSTEXIST. */
++    d->options = 0x800 | (save ? 0x8002 : 0x1000);
++    HRESULT hr = fd_query(d, iid, out);
++    fd_release(d);
++    return hr;
++}
++
+ /* ---- color chooser -------------------------------------------------------------------- */
+ API(comdlg32, BOOL, ChooseColorA, (CHOOSECOLOR_L * cc))
+ {
+diff --git a/runtime/dsound.c b/runtime/dsound.c
+index 086a36d76439a0fb592fed34ce4edf3bfe2e4a09..fccac94a2c74ee64ebefa32eac4eba492c97f52a 100644
+--- a/runtime/dsound.c
++++ b/runtime/dsound.c
+@@ -1732,8 +1732,9 @@ static HRESULT create_device(const GUID_S *dev, void **out, void *outer)
+ API(dsound, HRESULT, DirectSoundCreate, (const GUID_S *dev, void **out, void *outer)) { return create_device(dev, out, outer); }
+ API(dsound, HRESULT, DirectSoundCreate8, (const GUID_S *dev, void **out, void *outer)) { return create_device(dev, out, outer); }
+
+-typedef BOOL(WINAPI *dsenum_a)(GUID_S *guid, const char *desc, const char *module, void *ctx);
+-typedef BOOL(WINAPI *dsenum_w)(GUID_S *guid, const WCHAR *desc, const WCHAR *module, void *ctx);
++/* Programs can retain the device pointer for DirectSoundCreate after enumeration returns. */
++typedef BOOL(WINAPI *dsenum_a)(const GUID_S *guid, const char *desc, const char *module, void *ctx);
++typedef BOOL(WINAPI *dsenum_w)(const GUID_S *guid, const WCHAR *desc, const WCHAR *module, void *ctx);
+
+ static HRESULT enumerate_a(dsenum_a cb, void *ctx)
+ {
+@@ -1741,8 +1742,7 @@ static HRESULT enumerate_a(dsenum_a cb, void *ctx)
+         return E_INVALIDARG;
+     if (!cb(NULL, "Primary Sound Driver", "", ctx))
+         return DS_OK;
+-    GUID_S g = g_device_guid;
+-    cb(&g, "Anywin Audio Output", "anywin", ctx);
++    cb(&g_device_guid, "Anywin Audio Output", "anywin", ctx);
+     return DS_OK;
+ }
+
+@@ -1760,10 +1760,9 @@ static HRESULT enumerate_w(dsenum_w cb, void *ctx)
+     widen(d1, "Primary Sound Driver");
+     if (!cb(NULL, d1, m1, ctx))
+         return DS_OK;
+-    GUID_S g = g_device_guid;
+     widen(d2, "Anywin Audio Output");
+     widen(m2, "anywin");
+-    cb(&g, d2, m2, ctx);
++    cb(&g_device_guid, d2, m2, ctx);
+     return DS_OK;
+ }
+
+diff --git a/runtime/gui.h b/runtime/gui.h
+index 5d0a3aeed1ec4a9c1a2a2db9cb907779ec71a465..c83ea7c58dc74c91ab43e5377c339bd0aa5aaaec 100644
+--- a/runtime/gui.h
++++ b/runtime/gui.h
+@@ -88,6 +88,7 @@ enum {
+ enum {
+     PEV_NONE, PEV_EXPOSE, PEV_CONFIGURE, PEV_CLOSE, PEV_KEYDOWN, PEV_KEYUP, PEV_BUTTONDOWN, PEV_BUTTONUP,
+     PEV_MOTION, PEV_WHEEL, PEV_ENTER, PEV_LEAVE, PEV_FOCUSIN, PEV_FOCUSOUT, PEV_MAP, PEV_UNMAP,
++    PEV_DROP,    /* drop_source, root_x/y, time: read the URI list on the target's thread */
+     PEV_WMSTATE, /* x: ICCCM WM_STATE of a managed window (1 normal, 3 iconic, 0 withdrawn) */
+     PEV_KEYMAP,  /* the keyboard's state after a focus change (plat_keymap_held), to release keys whose
+                     release went elsewhere, such as to the window manager's grab during Alt+Tab */
+@@ -112,6 +113,7 @@ typedef struct aw_plat_event {
+                           EXPOSE: rect origin.  CONFIGURE: root position of the window's top-left */
+     int w, h;          /* EXPOSE: rect size.  CONFIGURE: new window size */
+     int root_x, root_y;/* pointer events: root (screen) position */
++    uint32_t drop_source;
+     int button;        /* BUTTONDOWN/UP: 1 left, 2 middle, 3 right, 4 X1, 5 X2 */
+     int wheel_delta;   /* PEV_WHEEL: +120 away from user / -120 toward user */
+     int wheel_horizontal;
+@@ -164,6 +166,9 @@ void plat_set_cursor(uint32_t win, int idc);         /* IDC_* numeric id (32512
+ int  plat_grab(uint32_t win, int on);                /* pointer+keyboard grab (popup menus) */
+ void plat_clipboard_set(const char *utf8);           /* take CLIPBOARD ownership */
+ char *plat_clipboard_get(void);                      /* malloc'd UTF-8 or NULL */
++void plat_drop_target(uint32_t win, int on);
++char *plat_drop_read(uint32_t time);                 /* malloc'd text/uri-list or NULL */
++void plat_drop_finish(uint32_t win, uint32_t source, int copied);
+ /* XEmbed system tray icon window (X11); 0 if no tray.  Wayland has no tray protocol here: 0. */
+ uint32_t plat_tray_add(int *icon_size);
+ void plat_tray_remove(uint32_t win);
+diff --git a/runtime/k32.h b/runtime/k32.h
+index 7429ccab429c17c3417221b6f084f56f9ab35056..11bf951e08fb952e0dacb4343c5cc6677d246b2a 100644
+--- a/runtime/k32.h
++++ b/runtime/k32.h
+@@ -17,8 +17,10 @@ int aw_child_export_handle(HANDLE source, HANDLE src, DWORD access, BOOL inherit
+ int aw_child_close_handle(HANDLE source, HANDLE src);
+ int aw_process_is_self(HANDLE h);
+ int aw_process_is_child(HANDLE h);
++HANDLE aw_shell_process(const char *file, const char *params, const char *dir);
+ int *aw_obj_inherit(aw_object *o);
+ int aw_obj_fd(aw_object *o);
++int aw_handle_lock_fd(HANDLE h);
+ void aw_obj_set_fd(aw_object *o, int fd);
+ int aw_obj_type(aw_object *o);
+ void **aw_obj_ext(aw_object *o);
+@@ -49,9 +51,9 @@ int aw_process_poll(aw_object *o);        /* child reaping for waits; nonzero wh
+ void aw_find_release(void *state);        /* file.c: frees a FindFirstFile state */
+ int aw_dirwatch_cancel(aw_object *o, void *ov); /* k32_dirwatch.c: CancelIo(Ex) of a pending ReadDirectoryChangesW */
+ void aw_dirwatch_release(aw_object *o);   /* k32_dirwatch.c: stops ReadDirectoryChangesW state of a closing handle */
+-int aw_pipe_cancel(aw_object *o, void *ov);  /* k32_pipe.c: CancelIo(Ex) of a pending overlapped ConnectNamedPipe */
++int aw_pipe_cancel(aw_object *o, void *ov, int issuer_only); /* k32_pipe.c: CancelIo(Ex) of a pending connect */
+ BOOL WINAPI aw_fileov_io(HANDLE h, aw_object *o, int write, void *buf, DWORD n, DWORD *transferred, void *ov);
+-int aw_fileov_cancel(aw_object *o, void *ov); /* k32_fileov.c: CancelIo(Ex) of a pending ReadFile/WriteFile */
++int aw_fileov_cancel(aw_object *o, void *ov, int issuer_only); /* k32_fileov.c: pending ReadFile/WriteFile */
+ void aw_fileov_release(aw_object *o);
+ void aw_pipe_release(aw_object *o);          /* k32_pipe.c: ends a pending connect, forgets a closing server instance */
+ void aw_dirscan_release(aw_object *o);    /* k32_fileinfo.c: drops the directory scan of a closing handle */
+diff --git a/runtime/k32_fileov.c b/runtime/k32_fileov.c
+index 6624f95e91b27a9999e8b9b229cc19255e11a2f4..ff2c89e1d1ee2ab5799d3d01c337876a5ad55ada 100644
+--- a/runtime/k32_fileov.c
++++ b/runtime/k32_fileov.c
+@@ -1,7 +1,7 @@
+ /* kernel32: overlapped ReadFile/WriteFile on stream handles (pipes, sockets, terminals).
+  *
+- * A seekable file completes in the call (file.c / kernel32.c). A stream handle cannot be read or
+- * written without blocking, so with an OVERLAPPED the request is handed to a worker: OVERLAPPED
++ * A seekable file completes in the call (file.c / kernel32.c). A named pipe write can also finish
++ * immediately if the socket has space. A request that would block goes to a worker: OVERLAPPED
+  * goes to STATUS_PENDING, ReadFile/WriteFile return FALSE with ERROR_IO_PENDING, and the worker
+  * waits for readiness (cancelable through an eventfd), does the transfer and completes through
+  * aw_iocp_complete (OVERLAPPED fields, hEvent and the handle's completion port). CancelIo(Ex)
+@@ -28,11 +28,12 @@
+ struct ovop {
+     struct ovop *next;
+     aw_object *obj;
++    pthread_t issuer;
+     HANDLE h;
+     int fd;
+     int write;
+     void *buf;
+-    DWORD n;
++    DWORD n, sent;
+     void *ov;
+     int efd; /* written to cancel */
+     volatile int cancel_sent;
+@@ -68,12 +69,10 @@ static uint32_t errno_status(int e)
+
+ static void ov_finish(struct ovop *o, uint32_t status, uint64_t bytes)
+ {
+-    if (status == 0 && aw_iocp_skip_success(o->h))
+-        aw_iocp_complete(NULL, o->ov, 0, bytes);
+-    else
+-        aw_iocp_complete(o->h, o->ov, status, bytes);
+-    close(o->efd);
++    /* FILE_SKIP_COMPLETION_PORT_ON_SUCCESS never suppresses a pending request. */
++    aw_iocp_complete(o->h, o->ov, status, bytes);
+     pthread_mutex_lock(&ov_lock);
++    close(o->efd);
+     for (struct ovop **pp = &ov_list; *pp; pp = &(*pp)->next)
+         if (*pp == o) {
+             *pp = o->next;
+@@ -84,6 +83,15 @@ static void ov_finish(struct ovop *o, uint32_t status, uint64_t bytes)
+     free(o);
+ }
+
++/* ov_list is newest first. A later write must not overtake a partially sent one. */
++static int pending_write(struct ovop *p, aw_object *obj)
++{
++    for (; p; p = p->next)
++        if (p->obj == obj && p->write)
++            return 1;
++    return 0;
++}
++
+ static void *ov_worker(void *arg)
+ {
+     struct ovop *o = arg;
+@@ -119,7 +127,11 @@ static void *ov_worker(void *arg)
+             return NULL;
+         }
+     }
+-    DWORD done = 0;
++    pthread_mutex_lock(&ov_lock);
++    while (!o->cancel_sent && pending_write(o->next, o->obj))
++        pthread_cond_wait(&ov_idle, &ov_lock);
++    pthread_mutex_unlock(&ov_lock);
++    DWORD done = o->sent;
+     while (done < o->n) {
+         int w = wait_ready(o, POLLOUT);
+         if (w == -1) {
+@@ -167,11 +179,21 @@ BOOL WINAPI aw_fileov_io(HANDLE h, aw_object *o, int write, void *buf, DWORD n,
+         aw_set_last_error(6);
+         return FALSE;
+     }
+-    if (n == 0) {
+-        if (aw_iocp_skip_success(h))
+-            aw_iocp_complete(NULL, ov, 0, 0);
+-        else
+-            aw_iocp_complete(h, ov, 0, 0);
++    DWORD sent = 0;
++    if (write && n) {
++        pthread_mutex_lock(&ov_lock);
++        if (!pending_write(ov_list, o)) {
++            /* Named pipes are AF_UNIX sockets. Other streams return ENOTSOCK and use the worker. */
++            ssize_t r = send(fd, buf, n, MSG_DONTWAIT | MSG_NOSIGNAL);
++            if (r > 0)
++                sent = (DWORD)r;
++        }
++        pthread_mutex_unlock(&ov_lock);
++    }
++    if (sent == n) {
++        if (transferred)
++            *transferred = sent;
++        aw_iocp_complete(aw_iocp_skip_success(h) ? NULL : h, ov, 0, sent);
+         return TRUE;
+     }
+     HANDLE ev = AW_OV_EVENT(ov);
+@@ -193,11 +215,13 @@ BOOL WINAPI aw_fileov_io(HANDLE h, aw_object *o, int write, void *buf, DWORD n,
+         return FALSE;
+     }
+     op->obj = o;
++    op->issuer = pthread_self();
+     op->h = h;
+     op->fd = fd;
+     op->write = write;
+     op->buf = buf;
+     op->n = n;
++    op->sent = sent;
+     op->ov = ov;
+     __atomic_store_n(&AW_OV_STATUS(ov), (ULONG_PTR)STATUS_PENDING, __ATOMIC_RELEASE);
+     __atomic_store_n(&AW_OV_BYTES(ov), 0, __ATOMIC_RELEASE);
+@@ -235,14 +259,15 @@ BOOL WINAPI aw_fileov_io(HANDLE h, aw_object *o, int write, void *buf, DWORD n,
+ /* CancelIo / CancelIoEx: writes the cancel event of matching pending stream requests and waits for
+  * their completions (so the OVERLAPPED is complete and any completion packet queued when this
+  * returns). Returns 1 if there was a matching request. */
+-int aw_fileov_cancel(aw_object *o, void *ov)
++int aw_fileov_cancel(aw_object *o, void *ov, int issuer_only)
+ {
+     int found = 0;
+     pthread_mutex_lock(&ov_lock);
+     for (;;) {
+         struct ovop *op = NULL;
+         for (struct ovop *p = ov_list; p; p = p->next)
+-            if (p->obj == o && (!ov || p->ov == ov)) {
++            if (p->obj == o && (!ov || p->ov == ov) &&
++                (!issuer_only || pthread_equal(p->issuer, pthread_self()))) {
+                 op = p;
+                 break;
+             }
+@@ -254,6 +279,7 @@ int aw_fileov_cancel(aw_object *o, void *ov)
+             uint64_t one = 1;
+             ssize_t r = write(op->efd, &one, sizeof one);
+             (void)r;
++            pthread_cond_broadcast(&ov_idle);
+         }
+         pthread_cond_wait(&ov_idle, &ov_lock);
+     }
+diff --git a/runtime/k32_fs.c b/runtime/k32_fs.c
+index 2c9e026a389bf6489f693818fec30389168003ad..7bb501c448c8e36df652d6bcb7d4427b26ad5335 100644
+--- a/runtime/k32_fs.c
++++ b/runtime/k32_fs.c
+@@ -225,11 +225,11 @@ API(kernel32, BOOL, SetFileAttributesW, (const WCHAR *path, DWORD attrs))
+         free(u);
+         return fail(path_err(e)), FALSE;
+     }
+-    /* only FILE_ATTRIBUTE_READONLY has a Unix counterpart: the write bits */
++    /* As in FileBasicInfo, READONLY on a directory must not prevent child creation. */
+     mode_t m = st.st_mode & 07777;
+     mode_t nm = (attrs & 1) ? (m & ~(mode_t)0222) : (m | S_IWUSR);
+     BOOL ok = TRUE;
+-    if (nm != m && chmod(u, nm) != 0) {
++    if (!S_ISDIR(st.st_mode) && nm != m && chmod(u, nm) != 0) {
+         fail(aw_errno_to_win(errno));
+         ok = FALSE;
+     }
+diff --git a/runtime/k32_lowmem.c b/runtime/k32_lowmem.c
+index d4ae903cd460d05bf253b8634eab0b4c34bc0d16..f80861ea8cbc4c84ac65e86587e22eddac03fd3b 100644
+--- a/runtime/k32_lowmem.c
++++ b/runtime/k32_lowmem.c
+@@ -24,6 +24,7 @@
+ #define HIGH_END ((uintptr_t)0x7ffffffff000u)
+ #define STACK_ROOM ((uintptr_t)64 << 20) /* left free below the main stack, for its growth */
+ #define CHUNK ((uintptr_t)64 << 20)
++#define HIGH_ENTROPY_VA 0x20u
+ #define DYNAMIC_BASE 0x40u
+
+ #define MAXR 256
+@@ -45,7 +46,9 @@ static int wants_low_memory(void)
+     uint16_t magic, chars;
+     memcpy(&magic, opt, 2);
+     memcpy(&chars, opt + 70, 2);
+-    return magic == 0x20b && !(chars & DYNAMIC_BASE);
++    /* A fixed image can still explicitly declare support for high addresses.
++     * In that case leave room for host libraries' own large mmap calls. */
++    return magic == 0x20b && !(chars & (DYNAMIC_BASE | HIGH_ENTROPY_VA));
+ }
+
+ static void reserve(uintptr_t lo, uintptr_t hi)
+diff --git a/runtime/k32_misc.c b/runtime/k32_misc.c
+index c928679e2d29c7fdb0ebbfd87b576d687682a1e6..7a2fc2d7799a8840a09a021b4475241647809f71 100644
+--- a/runtime/k32_misc.c
++++ b/runtime/k32_misc.c
+@@ -193,6 +193,21 @@ API(kernel32, LPVOID, LocalLock, (HLOCAL h)) { return lock_mem(h); }
+ API(kernel32, BOOL, LocalUnlock, (HLOCAL h)) { return unlock_mem(h); }
+ ALIAS(kernel32, LocalSize, __aw_kernel32_GlobalSize); /* local and global blocks are the same allocation */
+
++API(kernel32, void, RtlFillMemory, (void *dst, SIZE_T length, BYTE value))
++{
++    if (length)
++        memset(dst, value, length);
++}
++
++/* The result is a matching prefix length, not a memcmp ordering. */
++API(kernel32, SIZE_T, RtlCompareMemory, (const BYTE *a, const BYTE *b, SIZE_T length))
++{
++    SIZE_T n = 0;
++    while (n < length && a[n] == b[n])
++        n++;
++    return n;
++}
++
+ /* HeapWalk: the heaps are the C allocator's, whose blocks cannot be enumerated: a walk sees no entry */
+ API(kernel32, BOOL, HeapWalk, (HANDLE heap, void *entry))
+ {
+diff --git a/runtime/k32_pipe.c b/runtime/k32_pipe.c
+index 4655e7bb5cd627134e0d442794d776f437606e2a..84a9f37d1bccf3de031836b9692eb4999063bf51 100644
+--- a/runtime/k32_pipe.c
++++ b/runtime/k32_pipe.c
+@@ -176,6 +176,7 @@ struct instance {
+     int overlapped; /* created with FILE_FLAG_OVERLAPPED */
+     /* the outstanding overlapped ConnectNamedPipe, if any */
+     int active;
++    pthread_t issuer;
+     HANDLE h;
+     void *ov;
+     int efd; /* eventfd: written to cancel it */
+@@ -241,8 +242,6 @@ API(kernel32, HANDLE, CreateNamedPipeA, (const char *name, DWORD open_mode, DWOR
+ /* the instance of a server handle object, or NULL; call with pipe_lock held */
+ static struct instance *instance_locked(aw_object *o)
+ {
+-    if (!o || aw_obj_type(o) != H_FILE)
+-        return NULL;
+     for (struct instance *in = instances; in; in = in->next)
+         if (in->obj == o)
+             return in;
+@@ -301,29 +300,30 @@ static void *connect_thread(void *arg)
+ }
+
+ /* cancels the pending connect of `in` (when ov is NULL or is its OVERLAPPED); with pipe_lock held */
+-static int cancel_locked(struct instance *in, void *ov)
++static int cancel_locked(struct instance *in, void *ov, int wait)
+ {
+     if (!in->active || (ov && ov != in->ov))
+         return 0;
+     uint64_t one = 1;
+     ssize_t r = write(in->efd, &one, sizeof one);
+     (void)r;
+-    return 1;
+-}
+-
+-static void cancel_wait_locked(struct instance *in)
+-{
+-    cancel_locked(in, NULL);
+-    while (in->active)
++    /* Another thread can close the instance or start a new connect while we sleep. */
++    aw_object *obj = in->obj;
++    void *request = in->ov;
++    while (wait && instance_locked(obj) == in && in->ov == request)
+         pthread_cond_wait(&pipe_idle, &pipe_lock);
++    return 1;
+ }
+
+-/* CancelIo / CancelIoEx (k32.h): 1 when a pending ConnectNamedPipe of `o` was cancelled */
+-int aw_pipe_cancel(aw_object *o, void *ov)
++/* CancelIo is scoped to the caller. Finish its connect before that thread can
++ * reuse the stack holding the OVERLAPPED. CancelIoEx can target another thread. */
++int aw_pipe_cancel(aw_object *o, void *ov, int issuer_only)
+ {
+     pthread_mutex_lock(&pipe_lock);
+     struct instance *in = instance_locked(o);
+-    int r = in ? cancel_locked(in, ov) : 0;
++    int r = 0;
++    if (in && in->active && (!issuer_only || pthread_equal(in->issuer, pthread_self())))
++        r = cancel_locked(in, ov, issuer_only);
+     pthread_mutex_unlock(&pipe_lock);
+     return r;
+ }
+@@ -332,12 +332,12 @@ int aw_pipe_cancel(aw_object *o, void *ov)
+ void aw_pipe_release(aw_object *o)
+ {
+     pthread_mutex_lock(&pipe_lock);
+-    struct instance **pp = &instances;
+-    while (*pp && (*pp)->obj != o)
+-        pp = &(*pp)->next;
+-    struct instance *in = *pp;
++    struct instance *in = instance_locked(o);
+     if (in) {
+-        cancel_wait_locked(in);
++        cancel_locked(in, NULL, 1);
++        struct instance **pp = &instances;
++        while (*pp != in)
++            pp = &(*pp)->next;
+         *pp = in->next;
+         *aw_obj_ext(o) = NULL;
+     }
+@@ -410,6 +410,7 @@ API(kernel32, BOOL, ConnectNamedPipe, (HANDLE h, void *ov))
+     AW_OV_BYTES(ov) = 0;
+     AW_OV_STATUS(ov) = STATUS_PENDING;
+     in->active = 1;
++    in->issuer = pthread_self();
+     in->h = h;
+     in->ov = ov;
+     pthread_t t;
+@@ -437,7 +438,7 @@ API(kernel32, BOOL, DisconnectNamedPipe, (HANDLE h))
+     pthread_mutex_lock(&pipe_lock);
+     struct instance *in = instance_locked(o);
+     if (in)
+-        cancel_wait_locked(in);
++        cancel_locked(in, NULL, 1);
+     pthread_mutex_unlock(&pipe_lock);
+     if (!in)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+diff --git a/runtime/k32_pipex.c b/runtime/k32_pipex.c
+index 8a2fbd1f0519d6fc700c99a2d39695bbbd3a6719..1ecce5b5070435203f14dc8c851396a8a4e91274 100644
+--- a/runtime/k32_pipex.c
++++ b/runtime/k32_pipex.c
+@@ -182,14 +182,12 @@ API(kernel32, BOOL, CallNamedPipeA,
+     return ok;
+ }
+
+-/* I/O completes before ReadFile/WriteFile return; the only requests that can be pending are an
+- * overlapped ReadDirectoryChangesW and an overlapped ConnectNamedPipe */
+ API(kernel32, BOOL, CancelIoEx, (HANDLE h, void *ov))
+ {
+     aw_object *o = aw_handle_object(h);
+     if (!o)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+-    if (aw_dirwatch_cancel(o, ov) | aw_pipe_cancel(o, ov) | aw_fileov_cancel(o, ov))
++    if (aw_dirwatch_cancel(o, ov) | aw_pipe_cancel(o, ov, 0) | aw_fileov_cancel(o, ov, 0))
+         return TRUE;
+     return fail(ERR_NOT_FOUND), FALSE;
+ }
+diff --git a/runtime/k32_proc.c b/runtime/k32_proc.c
+index ae0a081602c20fc0d0ff83c338252dbe742487fa..13233951958eec335bc919627aabb25da9d4c3c5 100644
+--- a/runtime/k32_proc.c
++++ b/runtime/k32_proc.c
+@@ -1117,6 +1117,25 @@ API(kernel32, BOOL, CreateProcessA, (const char *app, char *cmdline, void *pattr
+     return TRUE;
+ }
+
++/* A shell caller requesting hProcess must be able to wait on it. Use the same
++ * command-line parser and embedded-program lookup as CreateProcess. */
++HANDLE aw_shell_process(const char *file, const char *params, const char *dir)
++{
++    STARTUPINFO_A si = {.cb = sizeof si};
++    PROCESS_INFORMATION_L pi;
++    char *cmd;
++    if (asprintf(&cmd, "\"%s\" %s", file, params ? params : "") < 0) {
++        aw_set_last_error(8);
++        return NULL;
++    }
++    BOOL ok = __aw_kernel32_CreateProcessA(file, cmd, NULL, NULL, FALSE, 0, NULL, dir && *dir ? dir : NULL, &si, &pi);
++    free(cmd);
++    if (!ok)
++        return NULL;
++    __aw_kernel32_CloseHandle(pi.hThread);
++    return pi.hProcess;
++}
++
+ API(kernel32, BOOL, GetExitCodeProcess, (HANDLE h, DWORD *code))
+ {
+     if (h == (HANDLE)-1) { /* the current process */
+diff --git a/runtime/k32_stack.c b/runtime/k32_stack.c
+index aac67992e628e5a208bd3b124dc21457aea813ef..f874a5aebe8a02384e1fccb28ee0c64c83524f4b 100644
+--- a/runtime/k32_stack.c
++++ b/runtime/k32_stack.c
+@@ -30,6 +30,7 @@
+  * dispatcher, which runs on the faulting stack, has room to raise STATUS_STACK_OVERFLOW.
+  */
+ #include "aw.h"
++#include "k32.h"
+ #include "modules.h"
+ #include <pthread.h>
+ #include <signal.h>
+@@ -132,6 +133,16 @@ static void stack_free(struct aw_stack *s)
+     free(s);
+ }
+
++/* Like VirtualAlloc, let both stacks grow beyond the low range once it fills. */
++static void *map_stack(size_t size, int prot)
++{
++    int flags = MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE;
++    void *m = mmap(NULL, size, prot, flags, -1, 0);
++    if (m == MAP_FAILED && aw_lowmem_more(size))
++        m = mmap(NULL, size, prot, flags, -1, 0);
++    return m;
++}
++
+ /* A stack for a new thread; size and flags as CreateThread takes them (0, 0: the PE header's).
+  * NULL when there is no memory for it. */
+ struct aw_stack *aw_stack_create(size_t size, DWORD flags)
+@@ -153,7 +164,7 @@ struct aw_stack *aw_stack_create(size_t size, DWORD flags)
+     if (!s)
+         return NULL;
+     uintptr_t total = HOST_EXTRA + reserve;
+-    uint8_t *m = mmap(NULL, total + GRAN, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
++    uint8_t *m = map_stack(total + GRAN, PROT_NONE);
+     if (m == MAP_FAILED) {
+         free(s);
+         return NULL;
+@@ -214,7 +225,7 @@ void aw_stack_enter(struct aw_stack *s, int owned)
+     TEB_PTR(AW_TEB_DEALLOCSTACK) = s->dealloc;
+     stack_t ss;
+     if (!sigaltstack(NULL, &ss) && (ss.ss_flags & SS_DISABLE)) {
+-        void *alt = mmap(NULL, ALT_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
++        void *alt = map_stack(ALT_SIZE, PROT_READ | PROT_WRITE);
+         if (alt != MAP_FAILED) {
+             ss.ss_sp = alt;
+             ss.ss_size = ALT_SIZE;
+diff --git a/runtime/k32_timer.c b/runtime/k32_timer.c
+index 886fb2e188343a5296eb478d613719317b143038..73f2c74504bac313a4ab4edffd326d877bbc23b0 100644
+--- a/runtime/k32_timer.c
++++ b/runtime/k32_timer.c
+@@ -371,8 +371,10 @@ API(winmm, UINT, timeKillEvent, (UINT id))
+                         break;
+                     }
+                 free(m);
+-            } else if (service_tid == aw_current_tid()) {
+-                m->killed = 1; /* from inside its own callback: the service frees it afterwards */
++            } else if (!(m->flags & 0x100) || service_tid == aw_current_tid()) {
++                /* Only TIME_KILL_SYNCHRONOUS waits. The caller may hold a lock
++                 * the callback needs, and the service cannot wait for itself. */
++                m->killed = 1;
+             } else {
+                 m->killed = 1;
+                 m->waiters++; /* another thread's callback is running: wait for it to finish */
+diff --git a/runtime/menu_bar.c b/runtime/menu_bar.c
+index 0c6403cb21bd3df5b71bc174d8f3f844e44d067f..6483da086e1802f57dfc0418925446f0842ebf91 100644
+--- a/runtime/menu_bar.c
++++ b/runtime/menu_bar.c
+@@ -1,7 +1,7 @@
+ /* anywin - the menu bar of a top-level window: layout, painting, hover highlight and the related
+  * user32 calls. user32's non-client code asks for the height and has the bar painted through the
+  * aw_menubar_* hooks; menu_popup.c tracks the bar (aw_menubar_track). A bar is made of rows of
+- * SM_CYMENU pixels: items that do not fit wrap to the next row. Owner-draw and bitmap items take
++ * at least SM_CYMENU pixels: items that do not fit wrap to the next row. Owner-draw and bitmap items take
+  * room but are not drawn. */
+ #include "menu_int.h"
+
+@@ -21,15 +21,28 @@ extern BOOL WINAPI __aw_user32_SetWindowPos(HWND, HWND, int, int, int, int, UINT
+ static HWND g_sel_wnd, g_hot_wnd; /* the window whose bar has a tracked / hovered item */
+ static int g_sel = -1, g_hot = -1;
+
++/* A theme can add padding to the actual bar without changing the nominal
++ * SM_CYMENU used by AdjustWindowRect. Layout, paint and hit testing must agree. */
++static int bar_row_height(void)
++{
++    const char *s = getenv("ANYWIN_MENUBAR_HEIGHT");
++    if (!s)
++        return BAR_ROW_H;
++    char *end;
++    long h = strtol(s, &end, 10);
++    return !*end && h >= BAR_ROW_H && h <= 256 ? (int)h : BAR_ROW_H;
++}
++
+ /* Item rectangles relative to the bar's top-left, for a bar `width` pixels wide. r holds m->n
+  * entries or is NULL. Returns the bar's height: 0 for an empty menu. */
+ static int bar_layout(const aw_menu *m, int width, RECT *r)
+ {
+     if (!m || !m->n)
+         return 0;
++    int height = bar_row_height();
+     HDC dc = __aw_gdi32_CreateCompatibleDC(NULL);
+     if (!dc)
+-        return BAR_ROW_H;
++        return height;
+     __aw_gdi32_SelectObject(dc, __aw_gdi32_GetStockObject(17 /* DEFAULT_GUI_FONT */));
+     int x = 0, y = 0, row = 0, justify = -1;
+     for (int i = 0; i < m->n; i++) {
+@@ -44,13 +57,13 @@ static int bar_layout(const aw_menu *m, int width, RECT *r)
+         }
+         if (i > row && ((it->fType & (MFT_MENUBREAK | MFT_MENUBARBREAK)) || (width > 0 && x + w > width))) {
+             x = 0;
+-            y += BAR_ROW_H;
++            y += height;
+             row = i;
+         }
+         if ((it->fType & MFT_RIGHTJUSTIFY) && justify < 0)
+             justify = i;
+         if (r)
+-            r[i] = (RECT){x, y, x + w, y + BAR_ROW_H};
++            r[i] = (RECT){x, y, x + w, y + height};
+         x += w;
+     }
+     __aw_gdi32_DeleteDC(dc);
+@@ -60,7 +73,7 @@ static int bar_layout(const aw_menu *m, int width, RECT *r)
+             r[i].left += width - x;
+             r[i].right += width - x;
+         }
+-    return y + BAR_ROW_H;
++    return y + height;
+ }
+
+ /* The items in screen coordinates (the bar sits right above the client area, inside the border).
+@@ -131,13 +144,7 @@ int aw_menu_is_valid(HMENU menu) { return aw_menu_get(menu) != NULL; }
+ int aw_menubar_height(HWND hwnd, HMENU menu, int width)
+ {
+     (void)hwnd;
+-    aw_menu *m = aw_menu_get(menu);
+-    if (!m || !m->n)
+-        return 0;
+-    RECT *r = malloc((size_t)m->n * sizeof *r);
+-    int h = r ? bar_layout(m, width, r) : BAR_ROW_H;
+-    free(r);
+-    return h;
++    return bar_layout(aw_menu_get(menu), width, NULL);
+ }
+
+ /* The pointer is at (x, y), screen coordinates, over the bar of hwnd; hwnd NULL: over no bar */
+diff --git a/runtime/modmap.h b/runtime/modmap.h
+index dc8a332d69e1c4c80ba4d9bc21f83ae16ad1b9cd..7bb9c7d68a43eb9e5c76f72d00d965f28fafadb1 100644
+--- a/runtime/modmap.h
++++ b/runtime/modmap.h
+@@ -30,6 +30,8 @@ static inline const char *aw_normalize_module(const char *dll)
+         return "kernel32";
+     if (!strncmp(buf, "api-ms-win-appmodel-", 20))
+         return "kernel32";
++    if (!strncmp(buf, "api-ms-win-shcore-scaling-", 26))
++        return "shcore";
+     if (!strncmp(buf, "api-ms-win-shell-", 17) || !strncmp(buf, "api-ms-win-shcore", 17))
+         return "shell32";
+     if (!strncmp(buf, "api-ms-win-ntuser", 17))
+diff --git a/runtime/modtab.h b/runtime/modtab.h
+index baa882ca9c56cc01eec607f83d2bfb06f82165df..b17936e97e88c37b0a043bea983af236ad0867d5 100644
+--- a/runtime/modtab.h
++++ b/runtime/modtab.h
+@@ -52,20 +52,29 @@ enum {
+ /* why a module is in the image (also printed by `anywin --list`) */
+ enum { AW_WHY_EXE = 0, AW_WHY_IMPORT = 1, AW_WHY_STRING = 2, AW_WHY_BUNDLE = 3, AW_WHY_BUNDLE_ALL = 4 };
+
++/* In compact bundles the kernel maps several DLLs together read-only. The relinker
++ * records the page ranges that need different permissions, terminated by size 0. */
++typedef struct aw_protection {
++    uint32_t rva, size, prot;
++} aw_protection;
++
+ typedef struct aw_module {
+     uint32_t cls;                     /* enum aw_mod_class: always MOD_APP in the emitted table */
+     uint32_t flags;                   /* AW_MODF_* */
+     uint64_t base;                    /* final image base: PE headers at this VA, sections at base+rva */
+     uint32_t size;                    /* SizeOfImage */
+     uint32_t entry_rva;               /* exe: AddressOfEntryPoint. DLL: DllMain (CRT startup) or 0 = none */
+-    const char *name;                 /* basename as found on disk ("Foo.dll"; the exe's own name at [0]) */
++    const char *name;                 /* DLL path relative to the exe, or the exe's own name at [0] */
+     uint32_t export_rva, export_size; /* data directory 0 (0 if none). Forwarders are strings inside it. */
+     uint32_t pdata_rva, pdata_size;   /* data directory 3 (RUNTIME_FUNCTION table; may be 0) */
+     uint32_t tls_rva, tls_size;       /* data directory 9 (IMAGE_TLS_DIRECTORY64; VAs already relocated) */
+     uint32_t why;                     /* AW_WHY_* */
+     uint32_t ndeps;                   /* embedded modules this one statically imports (not delay-load) */
+     const uint32_t *deps;             /* their indices in __aw_modules, import order, no dups, no self */
+-    uint64_t reserved;                /* 0 */
++    const aw_protection *protections; /* NULL when PT_LOAD describes the final protections */
++#if UINTPTR_MAX == UINT32_MAX
++    uint32_t padding;
++#endif
+ } aw_module;
+
+ extern const aw_module __aw_modules[];
+diff --git a/runtime/modules.c b/runtime/modules.c
+index 167cb226e076f515a6440fd82b7ac62285a669ba..5bb33f88632bca1ad2da7648efda7b4d33f27e87 100644
+--- a/runtime/modules.c
++++ b/runtime/modules.c
+@@ -88,6 +88,13 @@ static void synth_exe(aw_module *m)
+ #undef DIR
+ }
+
++static void protect_image(const aw_module *m)
++{
++    for (const aw_protection *p = m->protections; p && p->size; p++)
++        if (mprotect((void *)(uintptr_t)(m->base + p->rva), p->size, p->prot))
++            aw_fatal("cannot set page permissions for %s at RVA %#x", m->name, p->rva);
++}
++
+ static void registry_build(void)
+ {
+     uint32_t n = 0;
+@@ -111,6 +118,7 @@ static void registry_build(void)
+     uint32_t next = 0;
+     for (int i = 0; i < nmods; i++) {
+         const aw_module *m = mods[i].m;
++        protect_image(m);
+         if (!m->tls_rva)
+             continue;
+         const uint8_t *dir = (const uint8_t *)(uintptr_t)m->base + m->tls_rva;
+@@ -185,7 +193,8 @@ static void norm_path(const char *in, char *out, size_t n)
+         snprintf(tmp, sizeof tmp, "%s", in);
+     size_t o = 0;
+     out[0] = 0;
+-    for (char *seg = strtok(tmp, "/"); seg; seg = strtok(NULL, "/")) {
++    char *save;
++    for (char *seg = strtok_r(tmp, "/", &save); seg; seg = strtok_r(NULL, "/", &save)) {
+         if (!strcmp(seg, "."))
+             continue;
+         if (!strcmp(seg, "..")) {
+@@ -207,22 +216,26 @@ static void norm_path(const char *in, char *out, size_t n)
+         snprintf(out, n, "/");
+ }
+
+-/* A DLL below the exe's folder is named by its relative path ("sub/x.pyd"): a LoadLibrary with
+- * a path matches the module whose file that is (case-insensitively, the way Windows compares). */
++/* Resolve bundled paths against the running image, including memfd-backed child programs. */
++static void module_path(int i, char *out, size_t n)
++{
++    const char *exe = aw_image_path_unix[0] ? aw_image_path_unix : aw_exe_unix;
++    const char *sl = strrchr(exe, '/');
++    char joined[8192];
++    snprintf(joined, sizeof joined, "%.*s%s", sl ? (int)(sl - exe + 1) : 0, exe, mods[i].m->name);
++    norm_path(joined, out, n);
++}
++
+ static int find_by_path(const char *name)
+ {
+     char *u = aw_unix_path(name);
+     if (!u)
+         return -1;
+-    char want[4096], dir[4096], cand[8448];
++    char want[4096], cand[4096];
+     norm_path(u, want, sizeof want);
+     free(u);
+-    norm_path(aw_exe_unix, dir, sizeof dir);
+-    char *sl = strrchr(dir, '/');
+-    if (sl)
+-        sl[sl == dir] = 0;
+     for (int i = 1; i < nmods; i++) {
+-        snprintf(cand, sizeof cand, "%s/%s", strcmp(dir, "/") ? dir : "", mods[i].m->name);
++        module_path(i, cand, sizeof cand);
+         if (!strcasecmp(cand, want))
+             return i;
+     }
+@@ -465,6 +478,7 @@ static void restore_image_data(int i)
+             restore_range(&ph[k], a, b, fd);
+     }
+     close(fd);
++    protect_image(r->m);
+     if (r->has_tls) { /* the index variable lives in the image's data: set it again */
+         const uintptr_t *va = (const uintptr_t *)(base + r->m->tls_rva);
+         if (va[2])
+@@ -1069,7 +1083,7 @@ API(kernel32, void *, GetProcAddress, (HMODULE h, const char *name))
+     return r;
+ }
+
+-/* full path of a module: embedded DLLs sit next to the exe */
++/* full path of a module */
+ static DWORD module_name(HMODULE h, char *out, DWORD n)
+ {
+     char path[4096];
+@@ -1077,12 +1091,11 @@ static DWORD module_name(HMODULE h, char *out, DWORD n)
+     if (i == 0) {
+         snprintf(path, sizeof path, "%s", aw_exe_win);
+     } else if (i > 0) {
+-        const char *sep = strrchr(aw_exe_win, '\\');
+-        int dl = sep ? (int)(sep - aw_exe_win) + 1 : 0;
+-        snprintf(path, sizeof path, "%.*s%s", dl, aw_exe_win, mods[i].m->name);
+-        for (char *p = path + dl; *p; p++) /* "sub/x.pyd" below the exe's folder */
+-            if (*p == '/')
+-                *p = '\\';
++        char unix_path[4096];
++        module_path(i, unix_path, sizeof unix_path);
++        char *win = aw_win_path(unix_path);
++        snprintf(path, sizeof path, "%s", win);
++        free(win);
+     } else {
+         const char *fn = aw_fake_name(h);
+         if (!fn) {
+diff --git a/runtime/msvcrt.c b/runtime/msvcrt.c
+index 0de1f97e506cad1780b2a1976ba96af12b35edfe..c21e2bb25dda6fa5d5759bf0d1af631987ece411 100644
+--- a/runtime/msvcrt.c
++++ b/runtime/msvcrt.c
+@@ -1131,6 +1131,13 @@ API(msvcrt, int, _stricmp, (const char *a, const char *b))
+     }
+ }
+
++API(msvcrt, int, _stricmp_l, (const char *a, const char *b, void *loc))
++{
++    /* C and UTF-8 locales share the same single-byte case mapping. */
++    (void)loc;
++    return __aw_msvcrt__stricmp(a, b);
++}
++
+ API(msvcrt, int, toupper, (int c))
+ {
+     return (c >= 'a' && c <= 'z') ? c - 32 : c;
+diff --git a/runtime/ole32_ole.c b/runtime/ole32_ole.c
+index 39ee7bd0e673da74cb98357024f60c13a544fe29..0bfcaf8624e05a14c8b214baf74428f796e138e0 100644
+--- a/runtime/ole32_ole.c
++++ b/runtime/ole32_ole.c
+@@ -2,12 +2,13 @@
+  *
+  * OleInitialize / OleUninitialize set up the thread's COM apartment like CoInitializeEx (com.c).
+  * RegisterDragDrop keeps the window's IDropTarget (one reference) in a window property, as Windows
+- * does, until RevokeDragDrop; no drag source exists in this runtime, so the target is never called.
++ * does, until RevokeDragDrop. External file drops reach the target on the window's thread.
+  * ReleaseStgMedium frees a STGMEDIUM by its type as documented: the data is freed only when
+  * pUnkForRelease is NULL, otherwise that object is released and owns the data.
+  * No OLE server is registered, so OleCreate fails as for an unknown class, and with no other
+  * application to drop on, DoDragDrop ends as a cancelled drag. */
+ #include "user32_int.h"
++#include <strings.h>
+
+ #define S_OK 0
+ #define E_INVALIDARG ((HRESULT)0x80070057u)
+@@ -48,7 +49,15 @@ typedef struct {
+ extern HRESULT WINAPI __aw_ole32_CoInitializeEx(void *reserved, DWORD coinit);
+ extern void WINAPI __aw_ole32_CoUninitialize(void);
+ extern void WINAPI __aw_ole32_CoTaskMemFree(void *p);
++extern HGLOBAL WINAPI __aw_kernel32_GlobalAlloc(UINT flags, SIZE_T n);
++extern SIZE_T WINAPI __aw_kernel32_GlobalSize(HGLOBAL h);
++extern LPVOID WINAPI __aw_kernel32_GlobalLock(HGLOBAL h);
++extern BOOL WINAPI __aw_kernel32_GlobalUnlock(HGLOBAL h);
+ extern HGLOBAL WINAPI __aw_kernel32_GlobalFree(HGLOBAL h);
++extern BOOL WINAPI __aw_user32_OpenClipboard(HWND hwnd);
++extern BOOL WINAPI __aw_user32_CloseClipboard(void);
++extern BOOL WINAPI __aw_user32_IsClipboardFormatAvailable(UINT fmt);
++extern HANDLE WINAPI __aw_user32_GetClipboardData(UINT fmt);
+ extern BOOL WINAPI __aw_kernel32_DeleteFileW(const WCHAR *name);
+ extern BOOL WINAPI __aw_gdi32_DeleteObject(HGDIOBJ h);
+ extern BOOL WINAPI __aw_user32_SetPropW(HWND h, LPCWSTR n, HANDLE d);
+@@ -67,6 +76,132 @@ API(ole32, HRESULT, OleInitialize, (void *reserved))
+
+ API(ole32, void, OleUninitialize, (void)) { __aw_ole32_CoUninitialize(); }
+
++/* The clipboard IDataObject reads user32's clipboard on demand. GetData returns a
++ * separate block: ReleaseStgMedium must never free the clipboard owner's handle. */
++typedef struct {
++    WORD format;
++    void *device;
++    DWORD aspect;
++    LONG index;
++    DWORD tymed;
++} aw_formatetc;
++
++typedef struct {
++    const void *vtbl;
++    LONG refs;
++    HGLOBAL files; /* A drop is a snapshot independent of the system clipboard. */
++} clip_object;
++
++#define DV_E_FORMATETC ((HRESULT)0x80040064u)
++#define E_NOTIMPL ((HRESULT)0x80004001u)
++#define E_OUTOFMEMORY ((HRESULT)0x8007000eu)
++
++static ULONG WINAPI clip_addref(clip_object *obj) { return __atomic_add_fetch(&obj->refs, 1, __ATOMIC_RELAXED); }
++
++static ULONG WINAPI clip_release(clip_object *obj)
++{
++    ULONG left = __atomic_sub_fetch(&obj->refs, 1, __ATOMIC_ACQ_REL);
++    if (!left) {
++        if (obj->files)
++            __aw_kernel32_GlobalFree(obj->files);
++        free(obj);
++    }
++    return left;
++}
++
++static HRESULT WINAPI clip_qi(clip_object *obj, const void *iid, void **out)
++{
++    static const BYTE unknown[16] = {[8] = 0xc0, [15] = 0x46};
++    static const BYTE data[16] = {0x0e, 0x01, [8] = 0xc0, [15] = 0x46};
++    if (!out || !iid)
++        return E_INVALIDARG;
++    *out = NULL;
++    if (memcmp(iid, unknown, 16) && memcmp(iid, data, 16))
++        return (HRESULT)0x80004002u; /* E_NOINTERFACE */
++    clip_addref(obj);
++    *out = obj;
++    return S_OK;
++}
++
++static HRESULT WINAPI clip_query(clip_object *obj, const aw_formatetc *f)
++{
++    if (!f)
++        return E_INVALIDARG;
++    if (f->aspect != 1 /* DVASPECT_CONTENT */)
++        return (HRESULT)0x8004006bu; /* DV_E_DVASPECT */
++    if (f->index != -1)
++        return (HRESULT)0x80040068u; /* DV_E_LINDEX */
++    if (!(f->tymed & TYMED_HGLOBAL))
++        return (HRESULT)0x80040069u; /* DV_E_TYMED */
++    /* Text, DIB, HDROP and registered formats use HGLOBAL, unlike bitmap/GDI handles. */
++    WORD fmt = f->format;
++    if (obj->files)
++        return fmt == CF_HDROP ? S_OK : DV_E_FORMATETC;
++    if (fmt != 1 && fmt != 7 && fmt != 8 && fmt != 13 && fmt != 15 && fmt != 17 && fmt < 0xc000)
++        return DV_E_FORMATETC;
++    return __aw_user32_IsClipboardFormatAvailable(fmt) ? S_OK : DV_E_FORMATETC;
++}
++
++static HRESULT WINAPI clip_get(clip_object *obj, const aw_formatetc *f, aw_stgmedium *out)
++{
++    if (!out)
++        return E_INVALIDARG;
++    *out = (aw_stgmedium){0};
++    HRESULT hr = clip_query(obj, f);
++    if (hr != S_OK)
++        return hr;
++    if (!obj->files && !__aw_user32_OpenClipboard(NULL))
++        return (HRESULT)0x800401d0u; /* CLIPBRD_E_CANT_OPEN */
++    HGLOBAL src = obj->files ? obj->files : __aw_user32_GetClipboardData(f->format);
++    SIZE_T n = src ? __aw_kernel32_GlobalSize(src) : 0;
++    void *from = n ? __aw_kernel32_GlobalLock(src) : NULL;
++    HGLOBAL dst = from ? __aw_kernel32_GlobalAlloc(2 /* GMEM_MOVEABLE */, n) : NULL;
++    void *to = dst ? __aw_kernel32_GlobalLock(dst) : NULL;
++    if (to) {
++        memcpy(to, from, n);
++        __aw_kernel32_GlobalUnlock(dst);
++        out->tymed = TYMED_HGLOBAL;
++        out->u.handle = dst;
++    } else {
++        if (dst)
++            __aw_kernel32_GlobalFree(dst);
++        hr = from ? E_OUTOFMEMORY : DV_E_FORMATETC;
++    }
++    if (from)
++        __aw_kernel32_GlobalUnlock(src);
++    if (!obj->files)
++        __aw_user32_CloseClipboard();
++    return hr;
++}
++
++/* Unsupported IDataObject methods, grouped by stdcall argument count. */
++static HRESULT WINAPI clip_no2(void *p, uintptr_t a) { (void)p, (void)a; return E_NOTIMPL; }
++static HRESULT WINAPI clip_no3(void *p, uintptr_t a, uintptr_t b) { (void)b; return clip_no2(p, a); }
++static HRESULT WINAPI clip_no4(void *p, uintptr_t a, uintptr_t b, uintptr_t c) { (void)c; return clip_no3(p, a, b); }
++static HRESULT WINAPI clip_no5(void *p, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d)
++{
++    (void)d;
++    return clip_no4(p, a, b, c);
++}
++
++static HRESULT data_object(clip_object **out, HGLOBAL files)
++{
++    static const void *const vtbl[] = {
++        clip_qi, clip_addref, clip_release, clip_get, clip_no3 /* GetDataHere */, clip_query,
++        clip_no3 /* GetCanonicalFormatEtc */, clip_no4 /* SetData */, clip_no3 /* EnumFormatEtc */,
++        clip_no5 /* DAdvise */, clip_no2 /* DUnadvise */, clip_no2 /* EnumDAdvise */
++    };
++    if (!out)
++        return E_INVALIDARG;
++    *out = malloc(sizeof **out);
++    if (!*out)
++        return E_OUTOFMEMORY;
++    **out = (clip_object){vtbl, 1, files};
++    return S_OK;
++}
++
++API(ole32, HRESULT, OleGetClipboard, (clip_object **out)) { return data_object(out, NULL); }
++
+ API(ole32, HRESULT, RegisterDragDrop, (HWND hwnd, aw_unknown *target))
+ {
+     if (!target)
+@@ -80,6 +215,9 @@ API(ole32, HRESULT, RegisterDragDrop, (HWND hwnd, aw_unknown *target))
+         target->vtbl->Release(target);
+         return DRAGDROP_E_INVALIDHWND;
+     }
++    aw_win *w = aw_win_from_hwnd(hwnd);
++    if (w && w->xwin)
++        plat_drop_target(w->xwin, 1);
+     return S_OK;
+ }
+
+@@ -90,10 +228,130 @@ API(ole32, HRESULT, RevokeDragDrop, (HWND hwnd))
+     aw_unknown *target = (aw_unknown *)__aw_user32_RemovePropW(hwnd, drop_target_prop);
+     if (!target)
+         return DRAGDROP_E_NOTREGISTERED;
++    aw_win *w = aw_win_from_hwnd(hwnd);
++    if (w && w->xwin)
++        plat_drop_target(w->xwin, 0);
+     target->vtbl->Release(target);
+     return S_OK;
+ }
+
++/* Only local absolute file URIs. Decode in place after splitting lines so an
++ * escaped newline cannot introduce a second name or truncate the first. */
++static char *drop_path(char *uri)
++{
++    if (strncasecmp(uri, "file://", 7))
++        return NULL;
++    char *path = uri + 7;
++    if (!strncasecmp(path, "localhost/", 10))
++        path += 9;
++    if (*path != '/' || strpbrk(path, "?#"))
++        return NULL;
++    char *dst = path;
++    for (char *p = path; *p; p++) {
++        unsigned char c = *p;
++        if (c == '%') {
++            if (!isxdigit((unsigned char)p[1]) || !isxdigit((unsigned char)p[2]))
++                return NULL;
++            char hex[] = {p[1], p[2], 0};
++            c = strtoul(hex, NULL, 16);
++            p += 2;
++        }
++        if (!c || c == '\\' || dst - path >= 4093)
++            return NULL;
++        *dst++ = c;
++    }
++    *dst = 0;
++    return aw_win_path(path);
++}
++
++static HGLOBAL drop_files(char *uris, POINT client)
++{
++    /* Each URI loses at least seven prefix bytes and gains a drive and a NUL.
++     * The display backend caps the entire selection at 4 MiB. */
++    size_t bytes = sizeof(aw_dropfiles) + (strlen(uris) + 1) * sizeof(WCHAR);
++    HGLOBAL files = __aw_kernel32_GlobalAlloc(0x42 /* GMEM_MOVEABLE | GMEM_ZEROINIT */, bytes);
++    if (!files)
++        return NULL;
++    aw_dropfiles *drop = __aw_kernel32_GlobalLock(files);
++    if (!drop)
++        return __aw_kernel32_GlobalFree(files);
++    *drop = (aw_dropfiles){sizeof *drop, client, FALSE, TRUE};
++    WCHAR *names = (WCHAR *)(drop + 1);
++    size_t used = 0;
++    char *line;
++    while ((line = strsep(&uris, "\r\n"))) {
++        if (!*line || *line == '#')
++            continue;
++        char *path = drop_path(line);
++        if (!path) {
++            used = 0;
++            break;
++        }
++        int n = aw_u2w_buf(path, -1, names + used, strlen(path));
++        /* The general ANSI converter accepts malformed input. A drop must not
++         * silently name a different file, including via an overlong NUL. */
++        char roundtrip[4096];
++        int bytes_written = aw_w2u_buf(names + used, n, roundtrip, sizeof roundtrip);
++        int valid = bytes_written == strlen(path) && !memcmp(roundtrip, path, bytes_written);
++        free(path);
++        if (!valid) {
++            used = 0;
++            break;
++        }
++        used += n + 1;
++    }
++    __aw_kernel32_GlobalUnlock(files);
++    if (!used)
++        return __aw_kernel32_GlobalFree(files);
++    return files;
++}
++
++typedef struct {
++    aw_unknown_vtbl unknown;
++    HRESULT(WINAPI *DragEnter)(aw_unknown *, clip_object *, DWORD, POINT, DWORD *);
++    HRESULT(WINAPI *DragOver)(aw_unknown *, DWORD, POINT, DWORD *);
++    HRESULT(WINAPI *DragLeave)(aw_unknown *);
++    HRESULT(WINAPI *Drop)(aw_unknown *, clip_object *, DWORD, POINT, DWORD *);
++} drop_vtbl;
++
++int aw_ole_drop(HWND hwnd, POINT pt, DWORD time)
++{
++    aw_win *w = aw_win_from_hwnd(hwnd);
++    aw_unknown *target = w ? (aw_unknown *)__aw_user32_GetPropW(hwnd, drop_target_prop) : NULL;
++    if (!target)
++        return 0;
++    int x, y;
++    aw_screen_client_pos(w, &x, &y);
++    char *uris = plat_drop_read(time);
++    HGLOBAL files = uris ? drop_files(uris, (POINT){pt.x - x, pt.y - y}) : NULL;
++    free(uris);
++    if (!files)
++        return 0;
++    clip_object *obj;
++    if (data_object(&obj, files) != S_OK) {
++        __aw_kernel32_GlobalFree(files);
++        return 0;
++    }
++    /* Hold a reference across callbacks: the target may revoke itself. The
++     * source is external, so never offer MOVE (which would delete originals). */
++    const drop_vtbl *v = (const drop_vtbl *)target->vtbl;
++    v->unknown.AddRef(target);
++    DWORD effect = 1 /* DROPEFFECT_COPY */;
++    int copied = 0;
++    if (v->DragEnter(target, obj, MK_LBUTTON, pt, &effect) == S_OK) {
++        effect = 1;
++        if (v->DragOver(target, MK_LBUTTON, pt, &effect) == S_OK && (effect & 1)) {
++            effect = 1;
++            copied = v->Drop(target, obj, 0, pt, &effect) == S_OK && (effect & 1);
++        } else {
++            v->DragLeave(target);
++        }
++    }
++    v->unknown.Release(target);
++    clip_release(obj);
++    return copied;
++}
++
+ API(ole32, void, ReleaseStgMedium, (aw_stgmedium *m))
+ {
+     if (!m)
+diff --git a/runtime/plat.c b/runtime/plat.c
+index 640b616f9ca8a5702227ce6233ca894967f160ca..e9c3bd52d4bab08db429aa82a2a7ae5bbf8bf8e7 100644
+--- a/runtime/plat.c
++++ b/runtime/plat.c
+@@ -115,6 +115,11 @@ void plat_set_cursor(uint32_t win, int idc) { be()->set_cursor(win, idc); }
+ int plat_grab(uint32_t win, int on) { return be()->grab(win, on); }
+ void plat_clipboard_set(const char *utf8) { be()->clipboard_set(utf8); }
+ char *plat_clipboard_get(void) { return be()->clipboard_get(); }
++void plat_drop_target(uint32_t win, int on) { if (be()->drop_target) be()->drop_target(win, on); }
++char *plat_drop_read(uint32_t time) { return be()->drop_read ? be()->drop_read(time) : NULL; }
++void plat_drop_finish(uint32_t win, uint32_t source, int copied) {
++    if (be()->drop_finish) be()->drop_finish(win, source, copied);
++}
+ uint32_t plat_tray_add(int *icon_size) { return be()->tray_add(icon_size); }
+ void plat_tray_remove(uint32_t win) { be()->tray_remove(win); }
+ void plat_tray_draw(uint32_t win, const uint32_t *argb, int w, int h) { be()->tray_draw(win, argb, w, h); }
+diff --git a/runtime/plat_backend.h b/runtime/plat_backend.h
+index 08a23846c4c3bd0b0284063d958dd48d8c6ace73..662e5a681bb7570dc5919fc9dea45761f111f8fa 100644
+--- a/runtime/plat_backend.h
++++ b/runtime/plat_backend.h
+@@ -37,6 +37,9 @@ typedef struct aw_backend {
+     int (*grab)(uint32_t win, int on);
+     void (*clipboard_set)(const char *utf8);
+     char *(*clipboard_get)(void);
++    void (*drop_target)(uint32_t win, int on);
++    char *(*drop_read)(uint32_t time);
++    void (*drop_finish)(uint32_t win, uint32_t source, int copied);
+     uint32_t (*tray_add)(int *icon_size);
+     void (*tray_remove)(uint32_t win);
+     void (*tray_draw)(uint32_t win, const uint32_t *argb, int w, int h);
+diff --git a/runtime/shell32_misc.c b/runtime/shell32_misc.c
+index ebc42515aa86e64c73ee33ac89e2766f572c2a51..32073b7ccc5d0f7429cd2e5793613f3843c516a6 100644
+--- a/runtime/shell32_misc.c
++++ b/runtime/shell32_misc.c
+@@ -204,14 +204,75 @@ API(shell32, int, SHCreateDirectoryExW, (HWND hwnd, const WCHAR *path, const voi
+     return r;
+ }
+
+-/* No drag-and-drop is ever delivered (WM_DROPFILES is never posted), so there is no drop point:
+- * report the origin and FALSE, as Windows does for a drop outside the client area. */
++SIZE_T WINAPI __aw_kernel32_GlobalSize(HGLOBAL h);
++LPVOID WINAPI __aw_kernel32_GlobalLock(HGLOBAL h);
++BOOL WINAPI __aw_kernel32_GlobalUnlock(HGLOBAL h);
++HGLOBAL WINAPI __aw_kernel32_GlobalFree(HGLOBAL h);
++
++/* An HDROP is a global memory block. Never scan outside it, even for data
++ * supplied by the application rather than one of our own OLE drops. */
++static aw_dropfiles *lock_drop(HANDLE h, SIZE_T *size)
++{
++    if ((uintptr_t)h < 0x10000 || (*size = __aw_kernel32_GlobalSize(h)) < sizeof(aw_dropfiles))
++        return NULL;
++    return __aw_kernel32_GlobalLock(h);
++}
++
++API(shell32, UINT, DragQueryFileW, (HANDLE hdrop, UINT index, LPWSTR buf, UINT len))
++{
++    SIZE_T size;
++    aw_dropfiles *d = lock_drop(hdrop, &size);
++    if (!d)
++        return 0;
++    UINT result = 0, count = 0;
++    if (d->offset >= sizeof *d && d->offset < size && d->wide && !(d->offset & 1)) {
++        const WCHAR *p = (WCHAR *)((BYTE *)d + d->offset);
++        const WCHAR *end = p + (size - d->offset) / sizeof *p;
++        while (p < end) {
++            if (!*p) {
++                if (index == UINT32_MAX)
++                    result = count;
++                break;
++            }
++            const WCHAR *start = p;
++            while (p < end && *p)
++                p++;
++            if (p == end)
++                break;
++            if (index == count++) {
++                result = p - start;
++                if (buf && len) {
++                    if (result >= len)
++                        result = len - 1;
++                    memcpy(buf, start, result * sizeof *buf);
++                    buf[result] = 0;
++                }
++                break;
++            }
++            p++;
++        }
++    }
++    __aw_kernel32_GlobalUnlock(hdrop);
++    return result;
++}
++
+ API(shell32, BOOL, DragQueryPoint, (HANDLE hdrop, POINT *pt))
+ {
+-    (void)hdrop;
++    SIZE_T size;
++    aw_dropfiles *d = lock_drop(hdrop, &size);
+     if (pt)
+-        pt->x = pt->y = 0;
+-    return FALSE;
++        *pt = d ? d->pt : (POINT){0, 0};
++    if (!d)
++        return FALSE;
++    BOOL client = !d->nonclient;
++    __aw_kernel32_GlobalUnlock(hdrop);
++    return client;
++}
++
++API(shell32, void, DragFinish, (HANDLE hdrop))
++{
++    if ((uintptr_t)hdrop >= 0x10000)
++        __aw_kernel32_GlobalFree(hdrop);
+ }
+
+ /* ---- SHGetFileInfo ---------------------------------------------------------------------------
+diff --git a/runtime/shell_exec.c b/runtime/shell_exec.c
+index 75ac96139642968ebfc158a36e6440ebc2385e1b..901f5cc842cbf88317093c767478d9e56d1ad549 100644
+--- a/runtime/shell_exec.c
++++ b/runtime/shell_exec.c
+@@ -1,7 +1,7 @@
+ /* anywin runtime - shell32 launching, file operations and known folders.
+  *
+- * ShellExecute opens URLs and documents with xdg-open and runs executables directly; the child is
+- * detached (double fork) and its exec failure is reported back through a close-on-exec pipe.
++ * ShellExecute opens URLs and documents with xdg-open. A shell launch requesting a process
++ * handle uses CreateProcess for executables; other launches detach with a double fork.
+  * SHFileOperationA/W copy, move, rename and delete lists of files and directory trees; a delete
+  * with FOF_ALLOWUNDO goes to the freedesktop trash (gio trash, else a plain move into
+  * ~/.local/share/Trash/files). No confirmation or progress UI is shown. Known folders map to the environment folders
+@@ -175,8 +175,17 @@ typedef struct {
+ } SHELLEXECUTEINFOA_L;
+
+ /* file, parameters and directory in UTF-8; the result goes to hInstApp, as on Windows */
+-static BOOL shell_execute_ex(const char *f, const char *p, const char *d, HINSTANCE *inst, HANDLE *process)
++static BOOL shell_execute_ex(const char *f, const char *p, const char *d, DWORD mask, HINSTANCE *inst, HANDLE *process)
+ {
++    size_t len = f ? strlen(f) : 0;
++    if ((mask & 0x40 /* SEE_MASK_NOCLOSEPROCESS */) && len > 4 && !strcasecmp(f + len - 4, ".exe") &&
++        !strstr(f, "://") && strncasecmp(f, "mailto:", 7)) {
++        *process = aw_shell_process(f, p, d);
++        DWORD err = aw_get_last_error();
++        *inst = (HINSTANCE)(intptr_t)(*process ? SE_SUCCESS : err == 2 ? SE_ERR_FNF :
++                                     err == 5 ? SE_ERR_ACCESSDENIED : SE_ERR_NOASSOC);
++        return *process != NULL;
++    }
+     int r = run_shell(f, p, d);
+     *inst = (HINSTANCE)(intptr_t)r;
+     *process = NULL;
+@@ -193,7 +202,7 @@ API(shell32, BOOL, ShellExecuteExW, (SHELLEXECUTEINFOW_L * info))
+         return FALSE;
+     }
+     char *f = aw_w2u(info->lpFile, -1), *p = aw_w2u(info->lpParameters, -1), *d = aw_w2u(info->lpDirectory, -1);
+-    BOOL ok = shell_execute_ex(f, p, d, &info->hInstApp, &info->hProcess);
++    BOOL ok = shell_execute_ex(f, p, d, info->fMask, &info->hInstApp, &info->hProcess);
+     free(f);
+     free(p);
+     free(d);
+@@ -206,7 +215,8 @@ API(shell32, BOOL, ShellExecuteExA, (SHELLEXECUTEINFOA_L * info))
+         aw_set_last_error(87);
+         return FALSE;
+     }
+-    return shell_execute_ex(info->lpFile, info->lpParameters, info->lpDirectory, &info->hInstApp, &info->hProcess);
++    return shell_execute_ex(info->lpFile, info->lpParameters, info->lpDirectory, info->fMask,
++                            &info->hInstApp, &info->hProcess);
+ }
+
+ /* ---- SHFileOperation ------------------------------------------------------- */
+diff --git a/runtime/shlwapi.c b/runtime/shlwapi.c
+index a4e4eeeea409c0e171be4a239c33f5d67c0a09d2..e04134e3ac5c4aafa53636d6cbdba48783a22c05 100644
+--- a/runtime/shlwapi.c
++++ b/runtime/shlwapi.c
+@@ -9,6 +9,7 @@
+  * or "\\?\X:\".  A path with nothing left becomes "\", and "X:" alone becomes "X:\".  The result
+  * buffer is MAX_PATH characters; a longer path fails with ERROR_INVALID_PARAMETER. */
+ #include "aw.h"
++#include "k32.h"
+
+ #define ERR_INVALID_PARAMETER 87
+
+@@ -201,6 +202,39 @@ API(shlwapi, LONG, SHDeleteKeyW, (HKEY root, const WCHAR *sub))
+     return rc;
+ }
+
++/* Natural filename order: compare numbers without converting them to a fixed-width
++ * integer. For equal values Windows puts the run with more leading zeroes first. */
++static int digit(WCHAR c) { return c >= '0' && c <= '9'; }
++
++API(shlwapi, int, StrCmpLogicalW, (const WCHAR *a, const WCHAR *b))
++{
++    while (*a && *b) {
++        if (digit(*a) && digit(*b)) {
++            const WCHAR *pa = a, *pb = b;
++            while (*a == '0') a++;
++            while (*b == '0') b++;
++            int cmp = 0;
++            while (digit(*a) && digit(*b)) {
++                if (!cmp && *a != *b)
++                    cmp = *a < *b ? -1 : 1;
++                a++;
++                b++;
++            }
++            if (digit(*a) || digit(*b))
++                return digit(*a) ? 1 : -1;
++            if (cmp)
++                return cmp;
++            if (a - pa != b - pb)
++                return a - pa > b - pb ? -1 : 1;
++        } else {
++            WCHAR x = aw_nls_upper(*a++), y = aw_nls_upper(*b++);
++            if (x != y)
++                return x < y ? -1 : 1;
++        }
++    }
++    return (*a != 0) - (*b != 0);
++}
++
+ /* ---- StrStr / PathIsURL ------------------------------------------------------------------
+  * StrStrW is case-sensitive; StrStrIA folds ASCII letters only (the ANSI layer is UTF-8, so the
+  * bytes of a non-ASCII character are compared as they are). A NULL argument gives NULL, and an empty
+diff --git a/runtime/stk_kernel.c b/runtime/stk_kernel.c
+index fe061c3d805a0a1177bce5eaa38dcb5617254425..eee96c00d9c10ee8d033154a520819a9fbff675b 100644
+--- a/runtime/stk_kernel.c
++++ b/runtime/stk_kernel.c
+@@ -453,16 +453,14 @@ API(kernel32, BOOL, FlushViewOfFile, (void *addr, SIZE_T bytes))
+ }
+
+ /* ---- handles ------------------------------------------------------------ */
+-/* Reads and writes complete before they return; the only I/O that can be pending is an overlapped
+- * ReadDirectoryChangesW (k32_dirwatch.c) or ConnectNamedPipe (k32_pipe.c). */
+ API(kernel32, BOOL, CancelIo, (HANDLE h))
+ {
+     aw_object *o = aw_handle_object(h);
+     if (!o)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+     aw_dirwatch_cancel(o, NULL);
+-    aw_pipe_cancel(o, NULL);
+-    aw_fileov_cancel(o, NULL);
++    aw_pipe_cancel(o, NULL, 1);
++    aw_fileov_cancel(o, NULL, 1);
+     return TRUE;
+ }
+
+@@ -507,7 +505,7 @@ API(kernel32, BOOL, GetHandleInformation, (HANDLE h, DWORD *flags))
+
+ static BOOL do_lock(HANDLE h, uint64_t off, uint64_t len, int type, int wait)
+ {
+-    int fd = aw_handle_fd(h);
++    int fd = aw_handle_lock_fd(h);
+     if (fd < 0)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+     if (!len)
+diff --git a/runtime/stk_net.c b/runtime/stk_net.c
+index e833da7cd52ceeb87fbdcd226acc48260bd14056..d55c6c2c6e93ab82d6f36a41cf6e8ae01bd61e6f 100644
+--- a/runtime/stk_net.c
++++ b/runtime/stk_net.c
+@@ -1,5 +1,5 @@
+ /* anywin runtime - networking pieces for SuperTuxKart (worker B):
+- *   WS2_32   WSASendTo / WSARecvFrom   (scatter/gather datagrams over the Linux socket fds)
++ *   WS2_32   WSASendTo                (scatter/gather datagrams over the Linux socket fds)
+  *   IPHLPAPI GetAdaptersAddresses      (from getifaddrs, IP_ADAPTER_ADDRESSES_LH x64 layout)
+  *   DNSAPI   DnsQuery_W / DnsFree      (resolver of the C library: A, AAAA, CNAME, PTR, NS, MX, TXT, SRV) */
+ #include "aw.h"
+@@ -19,7 +19,7 @@
+ BOOL WINAPI __aw_kernel32_SetEvent(HANDLE h);
+
+ /* ===================================================================== */
+-/* WSASendTo / WSARecvFrom                                                 */
++/* WSASendTo                                                              */
+ /* ===================================================================== */
+ typedef struct {
+     ULONG len;
+@@ -27,9 +27,7 @@ typedef struct {
+ } WSABUF_L; /* x64: ULONG, 4 bytes padding, pointer */
+
+ #define WS_MSG_OOB 1
+-#define WS_MSG_PEEK 2
+ #define WS_MSG_DONTROUTE 4
+-#define WS_MSG_PARTIAL 0x8000
+
+ /* OVERLAPPED: Internal, InternalHigh, hEvent (AW_OV_*) */
+ static void ov_complete(void *ov, DWORD bytes)
+@@ -105,63 +103,6 @@ API(ws2_32, int, WSASendTo, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD
+     return 0;
+ }
+
+-API(ws2_32, int, WSARecvFrom, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *recvd, DWORD *flags, void *from,
+-                               int *fromlen, void *ov, void *completion))
+-{
+-    if (!bufs || !count || (!recvd && !ov) || (from && !fromlen)) {
+-        ws_set_error(WSAEFAULT);
+-        return SOCKET_ERROR;
+-    }
+-    if (completion) {
+-        ws_set_error(WSAEOPNOTSUPP);
+-        return SOCKET_ERROR;
+-    }
+-    struct iovec small[16], *iov = make_iov(bufs, count, small, 16);
+-    if (!iov) {
+-        ws_set_error(WSAENOBUFS);
+-        return SOCKET_ERROR;
+-    }
+-    struct sockaddr_storage ss;
+-    struct msghdr mh;
+-    memset(&mh, 0, sizeof mh);
+-    if (from) {
+-        mh.msg_name = &ss;
+-        mh.msg_namelen = sizeof ss;
+-    }
+-    mh.msg_iov = iov;
+-    mh.msg_iovlen = count;
+-    int lf = flags ? (int)(*flags & (WS_MSG_OOB | WS_MSG_PEEK)) : 0;
+-    ssize_t r = recvmsg((int)s, &mh, lf);
+-    int e = errno;
+-    if (iov != small)
+-        free(iov);
+-    ws_async_read_done((int)s);
+-    if (r < 0) {
+-        ws_set_error(ws_errno_wsa(e));
+-        return SOCKET_ERROR;
+-    }
+-    if (from) {
+-        int n = (int)mh.msg_namelen < *fromlen ? (int)mh.msg_namelen : *fromlen;
+-        if (ss.ss_family == AF_INET6)
+-            ss.ss_family = WS2_AF_INET6;
+-        memcpy(from, &ss, (size_t)n);
+-        *fromlen = (int)mh.msg_namelen;
+-    }
+-    if (recvd)
+-        *recvd = (DWORD)r;
+-    if (flags)
+-        *flags = 0;
+-    if (mh.msg_flags & MSG_TRUNC) { /* datagram larger than the buffers: the data is kept, the call fails */
+-        if (flags)
+-            *flags = WS_MSG_PARTIAL;
+-        ws_set_error(WSAEMSGSIZE);
+-        return SOCKET_ERROR;
+-    }
+-    if (ov)
+-        ov_complete(ov, (DWORD)r);
+-    return 0;
+-}
+-
+ /* ===================================================================== */
+ /* GetAdaptersAddresses                                                    */
+ /* ===================================================================== */
+diff --git a/runtime/stk_user.c b/runtime/stk_user.c
+index 1c52296913a03e80cb0d52ee31d84ffe442082f6..4cb53cdd928be8c8f5e9fc6c2a00286e06b45b27 100644
+--- a/runtime/stk_user.c
++++ b/runtime/stk_user.c
+@@ -8,7 +8,7 @@
+  *  - ClipCursor / GetClipCursor: pointer confinement with an X pointer grab (plat_confine_pointer)
+  *  - raw input: user32_rawinput.c
+  *  - icons: CreateIconIndirect, CreateIconFromResource, CopyImage
+- *  - IMM32: no input method, "nothing" answers; SHELL32 drag and drop: accepted, never delivered
++ *  - IMM32: no input method, "nothing" answers; SHELL32 legacy WM_DROPFILES registration
+  */
+ #include "user32_int.h"
+ #include "gdi_int.h"
+@@ -738,7 +738,7 @@ API(imm32, BOOL, ImmSetCompositionStringW, (HANDLE himc, DWORD index, void *comp
+ }
+
+ /* ====================================================================== */
+-/* SHELL32: drag and drop is accepted and never delivered                   */
++/* SHELL32: legacy WM_DROPFILES is separate from OLE drop targets.          */
+ /* ====================================================================== */
+
+ API(shell32, void, DragAcceptFiles, (HWND hwnd, BOOL accept))
+@@ -746,14 +746,3 @@ API(shell32, void, DragAcceptFiles, (HWND hwnd, BOOL accept))
+     (void)hwnd;
+     (void)accept;
+ }
+-
+-API(shell32, UINT, DragQueryFileW, (HANDLE hdrop, UINT index, LPWSTR buf, UINT len))
+-{
+-    (void)hdrop;
+-    (void)index;
+-    if (buf && len)
+-        buf[0] = 0;
+-    return 0; /* no dropped files (WM_DROPFILES is never sent) */
+-}
+-
+-API(shell32, void, DragFinish, (HANDLE hdrop)) { (void)hdrop; }
+diff --git a/runtime/sync.c b/runtime/sync.c
+index 9df8101831489009aee1085bc127d7fd15219086..a7343569ad7e9bc00dd7ceddd37542930d972d1a 100644
+--- a/runtime/sync.c
++++ b/runtime/sync.c
+@@ -11,6 +11,7 @@
+ #include <sched.h>
+ #include <signal.h>
+ #include <sys/resource.h>
++#include <sys/stat.h>
+ #include <sys/syscall.h>
+ #include <time.h>
+ #include <unistd.h>
+@@ -21,6 +22,7 @@ struct aw_object {
+     int inherit;
+     /* file */
+     int fd;
++    int lock_fd;
+     int console;
+     char *path;
+     int delete_on_close;
+@@ -206,6 +208,7 @@ aw_object *aw_object_new(int type)
+     aw_object *o = calloc(1, sizeof *o);
+     o->type = type;
+     o->fd = -1;
++    o->lock_fd = -1;
+     return o;
+ }
+
+@@ -215,6 +218,29 @@ int aw_handle_fd(HANDLE h)
+     return o && o->type == H_FILE ? o->fd : -1;
+ }
+
++/* Win32 allows exclusive byte locks on read handles and shared locks on write
++ * handles. Linux requires write/read access respectively. Keep a separate OFD
++ * for all locks on a restricted handle, never for the program's reads/writes. */
++int aw_handle_lock_fd(HANDLE h)
++{
++    rt_lock(&handle_lock);
++    aw_object *o = aw_handle_get(h, H_FILE);
++    int fd = o ? o->fd : -1;
++    if (fd >= 0 && o->lock_fd < 0) {
++        struct stat st;
++        if ((fcntl(fd, F_GETFL) & O_ACCMODE) != O_RDWR && !fstat(fd, &st) && S_ISREG(st.st_mode)) {
++            char path[48];
++            snprintf(path, sizeof path, "/proc/self/fd/%d", fd);
++            o->lock_fd = open(path, O_RDWR | O_CLOEXEC);
++        }
++        if (o->lock_fd < 0)
++            o->lock_fd = fd;
++    }
++    int result = o ? o->lock_fd : -1;
++    rt_unlock(&handle_lock);
++    return result;
++}
++
+ /* accessors used by file.c */
+ static void signal_all(void);
+ static void wake_obj(aw_object *o);
+@@ -268,6 +294,8 @@ API(kernel32, BOOL, CloseHandle, (HANDLE h))
+     int last = --o->refs == 0;
+     rt_unlock(&handle_lock);
+     if (last) {
++        if (o->lock_fd >= 0 && o->lock_fd != o->fd)
++            close(o->lock_fd);
+         if (o->type == H_FILE || o->type == H_FIND || o->type == H_MAPPING)
+             aw_file_close(o);
+         if (o->type == H_PROCESS)
+diff --git a/runtime/ucrt_locale.c b/runtime/ucrt_locale.c
+index 7fd25411736e040f5b28526865584bb5c74f463b..60de1c2899e5499d4235c53f0bf428455dfac42b 100644
+--- a/runtime/ucrt_locale.c
++++ b/runtime/ucrt_locale.c
+@@ -499,6 +499,12 @@ API(msvcrt, size_t, _mbscspn, (const unsigned char *s, const unsigned char *set)
+     return (size_t)(p - s);
+ }
+
++API(msvcrt, unsigned char *, _mbspbrk, (const unsigned char *s, const unsigned char *set))
++{
++    size_t n = __aw_msvcrt__mbscspn(s, set);
++    return s && set && s[n] ? (unsigned char *)s + n : NULL;
++}
++
+ /* copies at most n bytes; a double-byte character that does not fit is replaced by a NUL */
+ API(msvcrt, unsigned char *, _mbsnbcpy, (unsigned char *d, const unsigned char *s, size_t n))
+ {
+diff --git a/runtime/ucrt_string.c b/runtime/ucrt_string.c
+index 9c0ca2e7d1355094d77b035cbcdcb78472078d62..9e5df295e90139ae929c8891f3f2959f190c4de8 100644
+--- a/runtime/ucrt_string.c
++++ b/runtime/ucrt_string.c
+@@ -421,7 +421,8 @@ API(msvcrt, int32_t, _wtol, (const WCHAR *s)) { return (int32_t)wcs_signed(s, NU
+ API(msvcrt, long long, _wtoi64, (const WCHAR *s)) { return wcs_signed(s, NULL, 10, INT64_MIN, INT64_MAX); }
+
+ /* floating point: narrow the text (a non-ASCII character ends the number) and reuse strtod */
+-static double wcs_float(const WCHAR *s, WCHAR **end, int kind)
++extern double AWCDECL __aw_msvcrt__strtod_l(const char *s, char **end, void *loc);
++static double wcs_float(const WCHAR *s, WCHAR **end, int kind, void *loc)
+ {
+     if (end)
+         *end = (WCHAR *)s;
+@@ -439,16 +440,17 @@ static double wcs_float(const WCHAR *s, WCHAR **end, int kind)
+         t[i] = s[i] < 128 ? (char)s[i] : '\x01';
+     t[n] = 0;
+     char *te;
+-    double r = kind ? (double)strtof_l(t, &te, c_locale()) : strtod_l(t, &te, c_locale());
++    double r = kind ? (double)strtof_l(t, &te, c_locale()) : __aw_msvcrt__strtod_l(t, &te, loc);
+     if (end)
+         *end = (WCHAR *)s + (te - t);
+     free(t);
+     return r;
+ }
+-API(msvcrt, double, wcstod, (const WCHAR *s, WCHAR **e)) { return wcs_float(s, e, 0); }
+-API(msvcrt, double, wcstold, (const WCHAR *s, WCHAR **e)) { return wcs_float(s, e, 0); }
+-API(msvcrt, float, wcstof, (const WCHAR *s, WCHAR **e)) { return (float)wcs_float(s, e, 1); }
+-API(msvcrt, double, _wtof, (const WCHAR *s)) { return wcs_float(s, NULL, 0); }
++API(msvcrt, double, _wcstod_l, (const WCHAR *s, WCHAR **e, void *loc)) { return wcs_float(s, e, 0, loc); }
++API(msvcrt, double, wcstod, (const WCHAR *s, WCHAR **e)) { return wcs_float(s, e, 0, NULL); }
++API(msvcrt, double, wcstold, (const WCHAR *s, WCHAR **e)) { return wcs_float(s, e, 0, NULL); }
++API(msvcrt, float, wcstof, (const WCHAR *s, WCHAR **e)) { return (float)wcs_float(s, e, 1, NULL); }
++API(msvcrt, double, _wtof, (const WCHAR *s)) { return wcs_float(s, NULL, 0, NULL); }
+
+ API(msvcrt, int, rand_s, (unsigned *out))
+ {
+diff --git a/runtime/user32_input.c b/runtime/user32_input.c
+index 572a0fb6272f4bc052f67a6e7c28ace2bce9344b..9f40d94ffd2a50866150ab3c31cdbc7180a60e07 100644
+--- a/runtime/user32_input.c
++++ b/runtime/user32_input.c
+@@ -745,6 +745,9 @@ void aw_input_dispatch(aw_plat_event *ev)
+         if (w && !w->parent)
+             aw_on_configure(w, ev->x, ev->y, ev->w, ev->h);
+         break;
++    case PEV_DROP:
++        aw_post_drop(w, ev);
++        break;
+     case PEV_CLOSE:
+         if (w)
+             aw_post_input(w, WM_SYSCOMMAND, SC_CLOSE, 0, ev->time, 0, 0);
+diff --git a/runtime/user32_int.h b/runtime/user32_int.h
+index ff3bee016fc6299b1f9795d4201632dcbcebb4bf..ca0c2a9a57d8f41ac3776fecfc16711037953cd0 100644
+--- a/runtime/user32_int.h
++++ b/runtime/user32_int.h
+@@ -699,6 +699,14 @@
+ #define CF_HDROP 15
+ #define CF_LOCALE 16
+ #define CF_DIBV5 17
++
++/* CF_HDROP: byte offset to a double-NUL-terminated list of file names. */
++typedef struct {
++    DWORD offset;
++    POINT pt;
++    BOOL nonclient, wide;
++} aw_dropfiles;
++
+ #define CF_OWNERDISPLAY 0x0080
+ #define CF_DSPTEXT 0x0081
+ #define CF_DSPBITMAP 0x0082
+@@ -1460,6 +1468,7 @@ typedef struct aw_msg {
+     DWORD time;
+     POINT pt;
+     void *owned;           /* string buffer converted to the target charset; freed after GetMessage */
++    uint32_t drop_source;  /* internal file drop, never passed to a window procedure */
+     char key_text[8];      /* KEYDOWN/SYSKEYDOWN: UTF-8 text for TranslateMessage */
+     int has_keys;          /* keyboard and mouse input: the key state when the message was generated */
+     uint8_t keys[256];
+@@ -1571,6 +1580,8 @@ HWND aw_create_window_cs(DWORD ex, LPCWSTR cls, LPCWSTR name, DWORD style, int x
+                          HMENU menu, HINSTANCE hi, LPVOID param, int wcs);
+ /* marks a registered class as one of the runtime built-ins (window charset from the creator) */
+ void aw_class_mark_builtin(const WCHAR *name);
++void aw_post_drop(aw_win *w, const aw_plat_event *ev);
++int aw_ole_drop(HWND hwnd, POINT pt, DWORD time);
+ BOOL aw_post_input_text(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, DWORD time, int x, int y, const char *text);
+ #define aw_post_input(w, msg, wp, lp, time, x, y) aw_post_input_text((w), (msg), (wp), (lp), (time), (x), (y), NULL)
+ LRESULT aw_defwndproc(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, int unicode);
+diff --git a/runtime/user32_msg.c b/runtime/user32_msg.c
+index 55c81b01b0ae8eb267253f3a624e00a3e4f59d5c..730d87b1eeb4f8b69f13fb41093d4967837dfbcf 100644
+--- a/runtime/user32_msg.c
++++ b/runtime/user32_msg.c
+@@ -244,6 +244,27 @@ static void queue_append_locked(aw_queue *q, aw_msg *m)
+     q->tail = m;
+ }
+
++/* The display poller can be any thread. IDropTarget belongs to the window's thread. */
++void aw_post_drop(aw_win *w, const aw_plat_event *ev)
++{
++    aw_queue *q = w ? queue_for_post(w->tid) : NULL;
++    aw_msg *m = q ? calloc(1, sizeof *m) : NULL;
++    if (!m) {
++        plat_drop_finish(ev->win, ev->drop_source, 0);
++        return;
++    }
++    m->hwnd = w->hwnd;
++    m->drop_source = ev->drop_source;
++    m->w = ev->win;
++    m->time = ev->time;
++    m->pt = (POINT){ev->root_x, ev->root_y};
++    pthread_mutex_lock(&aw_wnd_lock);
++    queue_append_locked(q, m);
++    int wake = queue_sleep_locked(q);
++    pthread_mutex_unlock(&aw_wnd_lock);
++    queue_wake(wake);
++}
++
+ BOOL aw_post_input_text(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, DWORD time, int x, int y, const char *text)
+ {
+     aw_queue *q = queue_for_post(w->tid);
+@@ -705,16 +726,22 @@ static int get_message_core(aw_queue *q, MSG *m, HWND filter, UINT min, UINT max
+         /* 1. posted and input messages, FIFO */
+         pthread_mutex_lock(&aw_wnd_lock);
+         aw_msg *prev = NULL, *a = q->head;
+-        while (a && !match(filter, min, max, a->hwnd, a->msg)) {
++        while (a && !a->drop_source && !match(filter, min, max, a->hwnd, a->msg)) {
+             prev = a;
+             a = a->next;
+         }
+         if (a) {
+-            if (remove) {
++            if (remove || a->drop_source) {
+                 if (prev) prev->next = a->next; else q->head = a->next;
+                 if (q->tail == a) q->tail = prev;
+             }
+             pthread_mutex_unlock(&aw_wnd_lock);
++            if (a->drop_source) {
++                int copied = aw_ole_drop(a->hwnd, a->pt, a->time);
++                plat_drop_finish(a->w, a->drop_source, copied);
++                free(a);
++                continue;
++            }
+             fill_msg(m, a->hwnd, a->msg, a->w, a->l, a->time, a->pt.x, a->pt.y);
+             q->last = *m;
+             q->last_valid = 1;
+diff --git a/runtime/user32_sys.c b/runtime/user32_sys.c
+index bba4d476a0162ad6ca373350467f0897e9045c2b..74cb2299c2cc86c1a64f1d8c17055619dac6ba60 100644
+--- a/runtime/user32_sys.c
++++ b/runtime/user32_sys.c
+@@ -212,6 +212,39 @@ API(dwmapi, HRESULT, DwmIsCompositionEnabled, (BOOL *enabled))
+     *enabled = TRUE;
+     return 0;
+ }
++
++/* DWM_TIMING_INFO is packed on both architectures. Model the same 60 Hz desktop as
++ * EnumDisplaySettings. There are no per-window DWM presentation statistics. */
++typedef struct __attribute__((packed)) {
++    UINT size, refresh_num, refresh_den;
++    uint64_t period;
++    UINT compose_num, compose_den;
++    uint64_t vblank, refresh;
++    UINT dx_refresh;
++    uint64_t compose, frame;
++    UINT dx_present;
++    uint64_t refresh_frame;
++    uint8_t stats[292 - 76];
++} aw_dwm_timing;
++_Static_assert(sizeof(aw_dwm_timing) == 292, "DWM_TIMING_INFO");
++
++extern BOOL WINAPI __aw_kernel32_QueryPerformanceCounter(int64_t *count);
++extern BOOL WINAPI __aw_kernel32_QueryPerformanceFrequency(int64_t *freq);
++API(dwmapi, HRESULT, DwmGetCompositionTimingInfo, (HWND hwnd, aw_dwm_timing *t))
++{
++    if (hwnd || !t || t->size != sizeof *t)
++        return (HRESULT)0x80070057;
++    int64_t now, freq;
++    __aw_kernel32_QueryPerformanceFrequency(&freq);
++    __aw_kernel32_QueryPerformanceCounter(&now);
++    uint64_t frame = now * 60 / freq;
++    *t = (aw_dwm_timing){.size = sizeof *t, .refresh_num = 60, .refresh_den = 1, .period = (freq + 30) / 60,
++                         .compose_num = 60, .compose_den = 1, .vblank = frame * freq / 60, .refresh = frame,
++                         .dx_refresh = (UINT)frame, .compose = frame * freq / 60, .frame = frame,
++                         .dx_present = (UINT)frame, .refresh_frame = frame};
++    return 0;
++}
++
+ API(dwmapi, HRESULT, DwmFlush, (void)) { return 0; }
+ API(dwmapi, HRESULT, DwmEnableBlurBehindWindow, (HWND hwnd, const void *bb))
+ {
+diff --git a/runtime/util.c b/runtime/util.c
+index a2d5dbbdaed73637234cdb6b24ae0c19a608f138..dbcf8613f66ea27313eae1195649ddce182c2e73 100644
+--- a/runtime/util.c
++++ b/runtime/util.c
+@@ -279,8 +279,7 @@ char *aw_unix_path(const char *w)
+     if (n && strcmp(last, ".") && strcmp(last, ".."))
+         while (n > (size_t)(last - buf) && (buf[n - 1] == ' ' || buf[n - 1] == '.'))
+             buf[--n] = 0;
+-    if (!buf[0])
+-        strcpy(buf, "/");
++    /* An empty name must fail the host lookup. A drive root already has its slash. */
+     fix_case(buf);
+     return strdup(buf);
+ }
+diff --git a/runtime/winmm.c b/runtime/winmm.c
+index 67d5ceb9de00f25c474c6052de60168ffadaa9f2..3ad00b1ed8d6d367f39971ccae2507c048253831 100644
+--- a/runtime/winmm.c
++++ b/runtime/winmm.c
+@@ -242,7 +242,7 @@ static int audio_available(void)
+ int aw_audio_available(void) { return audio_available(); }
+
+ /* an interleaved signed 16-bit stream of `rate` Hz; `tlength_frames` of it stay queued in the
+- * server, no pre-buffering so an underrun resumes at once. NULL when it cannot be opened. */
++ * server. NULL when it cannot be opened. */
+ void *aw_audio_open(const char *role, uint32_t rate, int channels, uint32_t tlength_frames)
+ {
+     if (!audio_available() || rate < 1000 || channels < 1 || channels > 8)
+@@ -251,7 +251,9 @@ void *aw_audio_open(const char *role, uint32_t rate, int channels, uint32_t tlen
+     pa_buffer_attr_ ba;
+     ba.maxlength = (uint32_t)-1;
+     ba.tlength = tlength_frames ? tlength_frames * (uint32_t)channels * 2 : (uint32_t)-1;
+-    ba.prebuf = 0;
++    /* Restart on the next frame. With zero, PulseAudio reads past the write cursor
++     * during a pause and drops subsequent writes from a real-time mixer. */
++    ba.prebuf = (uint32_t)channels * 2;
+     ba.minreq = (uint32_t)-1;
+     ba.fragsize = (uint32_t)-1;
+     int err = 0;
+diff --git a/runtime/ws2_io.c b/runtime/ws2_io.c
+index d622f1da6ac02a7ae5d445e79d37050947ab9647..a9c51973af2dd5bb36668d18e97beff0fabe9958 100644
+--- a/runtime/ws2_io.c
++++ b/runtime/ws2_io.c
+@@ -1,4 +1,4 @@
+-/* ws2_32: WSAPoll, WSARecv and WSASend.
++/* ws2_32: WSAPoll, WSARecv, WSARecvFrom and WSASend.
+  *
+  * WSAPoll is poll(2) with the Winsock event bits translated. WSARecv/WSASend take the scatter/
+  * gather description and run sendmsg/recvmsg; without an OVERLAPPED they are synchronous. With
+@@ -6,7 +6,7 @@
+  * on the port the socket is associated with); one that would block gets STATUS_PENDING, a worker
+  * waits for readiness and completes the OVERLAPPED later, through aw_iocp_complete, so libuv can
+  * drive sockets from its completion port. Completion routines are not run (WSAEOPNOTSUPP), as for
+- * the datagram entry points in stk_net.c. */
++ * WSASendTo in stk_net.c. */
+ #include "aw.h"
+ #include "k32.h"
+ #include "ws2_int.h"
+@@ -67,12 +67,34 @@ struct op {
+     struct iovec *iov;
+     DWORD count, flags;
+     void *ov;
++    void *from;
++    int *fromlen;
+ };
+
++/* Capture the sender on the receive that actually took the datagram, before posting completion. */
++static ssize_t recv_msg(int fd, struct msghdr *mh, int flags, void *from, int *fromlen)
++{
++    struct sockaddr_storage ss;
++    if (from) {
++        mh->msg_name = &ss;
++        mh->msg_namelen = sizeof ss;
++    }
++    ssize_t r = recvmsg(fd, mh, flags);
++    if (r >= 0 && from) {
++        int n = (int)mh->msg_namelen;
++        if (n >= (int)sizeof ss.ss_family && ss.ss_family == AF_INET6)
++            ss.ss_family = WS2_AF_INET6;
++        memcpy(from, &ss, (size_t)(n < *fromlen ? n : *fromlen));
++        *fromlen = n;
++    }
++    return r;
++}
++
+ static void *op_worker(void *p)
+ {
+     struct op *o = p;
+     ssize_t r;
++    uint32_t status = 0;
+     int lf = 0;
+     if (o->write)
+         lf = (int)(o->flags & WS_MSG_DONTROUTE) | MSG_NOSIGNAL;
+@@ -87,19 +109,24 @@ static void *op_worker(void *p)
+         memset(&mh, 0, sizeof mh);
+         mh.msg_iov = o->iov;
+         mh.msg_iovlen = o->count;
+-        r = o->write ? sendmsg((int)o->s, &mh, lf) : recvmsg((int)o->s, &mh, lf);
++        r = o->write ? sendmsg((int)o->s, &mh, lf | MSG_DONTWAIT)
++                     : recv_msg((int)o->s, &mh, lf | MSG_DONTWAIT, o->from, o->fromlen);
+         if (r < 0 && (errno == EINTR || errno == EAGAIN))
+             continue; /* a readiness race or a signal: wait for the next readiness */
++        if (r < 0)
++            status = STATUS_UNSUCCESSFUL;
++        else if (mh.msg_flags & MSG_TRUNC)
++            status = 0x80000005u; /* STATUS_BUFFER_OVERFLOW */
+         break;
+     }
+-    uint32_t status = r < 0 ? STATUS_UNSUCCESSFUL : 0;
+     aw_iocp_complete((HANDLE)o->s, o->ov, status, r < 0 ? 0 : (uint64_t)r);
+     free(o->iov);
+     free(o);
+     return NULL;
+ }
+
+-static int start_pending(SOCKET s, int write, struct iovec *iov, DWORD count, DWORD flags, void *ov)
++static int start_pending(SOCKET s, int write, struct iovec *iov, DWORD count, DWORD flags, void *ov,
++                         void *from, int *fromlen)
+ {
+     struct op *o = calloc(1, sizeof *o);
+     if (!o) {
+@@ -112,6 +139,8 @@ static int start_pending(SOCKET s, int write, struct iovec *iov, DWORD count, DW
+     o->count = count;
+     o->flags = flags;
+     o->ov = ov;
++    o->from = from;
++    o->fromlen = fromlen;
+     pthread_t t;
+     pthread_attr_t a;
+     pthread_attr_init(&a);
+@@ -128,11 +157,11 @@ static int start_pending(SOCKET s, int write, struct iovec *iov, DWORD count, DW
+     return 0; /* the worker owns the request now */
+ }
+
+-/* ---- WSARecv / WSASend ----------------------------------------------------------------------- */
+-API(ws2_32, int, WSARecv, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *recvd, DWORD *flags, void *ov,
+-                           void *completion))
++/* ---- WSARecv / WSARecvFrom / WSASend --------------------------------------------------------- */
++API(ws2_32, int, WSARecvFrom, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *recvd, DWORD *flags, void *from,
++                               int *fromlen, void *ov, void *completion))
+ {
+-    if (!bufs || !count || !flags || (!recvd && !ov)) {
++    if (!bufs || !count || !flags || (!recvd && !ov) || (from && (!fromlen || *fromlen < 0))) {
+         ws_set_error(WSAEFAULT);
+         return SOCKET_ERROR;
+     }
+@@ -154,11 +183,12 @@ API(ws2_32, int, WSARecv, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *r
+     memset(&mh, 0, sizeof mh);
+     mh.msg_iov = iov;
+     mh.msg_iovlen = count;
+-    ssize_t r = recvmsg(fd, &mh, (int)(*flags & (WS_MSG_OOB | WS_MSG_PEEK)) | (ov ? MSG_DONTWAIT : 0));
++    int lf = (int)(*flags & (WS_MSG_OOB | WS_MSG_PEEK));
++    ssize_t r = recv_msg(fd, &mh, lf | (ov ? MSG_DONTWAIT : 0), from, fromlen);
+     int e = errno;
+     ws_async_read_done(fd);
+     if (r < 0 && e == EAGAIN && ov) {
+-        if (start_pending(s, 0, iov, count, *flags, ov) != 0) {
++        if (start_pending(s, 0, iov, count, *flags, ov, from, fromlen) != 0) {
+             free(iov);
+             return SOCKET_ERROR;
+         }
+@@ -189,6 +219,12 @@ API(ws2_32, int, WSARecv, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *r
+     return 0;
+ }
+
++API(ws2_32, int, WSARecv, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *recvd, DWORD *flags, void *ov,
++                           void *completion))
++{
++    return __aw_ws2_32_WSARecvFrom(s, bufs, count, recvd, flags, NULL, NULL, ov, completion);
++}
++
+ API(ws2_32, int, WSASend, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *sent, DWORD flags, void *ov,
+                            void *completion))
+ {
+@@ -221,7 +257,7 @@ API(ws2_32, int, WSASend, (SOCKET s, const WSABUF_L *bufs, DWORD count, DWORD *s
+     ssize_t r = sendmsg(fd, &mh, (int)(flags & (WS_MSG_OOB | WS_MSG_DONTROUTE)) | MSG_NOSIGNAL | (ov ? MSG_DONTWAIT : 0));
+     int e = errno;
+     if (r < 0 && e == EAGAIN && ov) {
+-        if (start_pending(s, 1, iov, count, flags, ov) != 0) {
++        if (start_pending(s, 1, iov, count, flags, ov, NULL, NULL) != 0) {
+             free(iov);
+             return SOCKET_ERROR;
+         }
+diff --git a/runtime/x11.c b/runtime/x11.c
+index 02dc99adb35abd90128cad21983dfda0c366a71d..894d3b1ae8ef1773b9341b6578c94ac5aa76c045 100644
+--- a/runtime/x11.c
++++ b/runtime/x11.c
+@@ -76,7 +76,9 @@ enum {
+     A_NET_WM_STATE_MAXIMIZED_VERT, A_NET_WM_STATE_MAXIMIZED_HORZ, A_NET_ACTIVE_WINDOW, A_NET_WM_PID,
+     A_NET_MOVERESIZE_WINDOW, A_NET_SUPPORTING_WM_CHECK, A_CLIPBOARD, A_TARGETS, A_STRING, A_ATOM,
+     A_CARDINAL, A_WINDOW, A_NET_SYSTEM_TRAY_OPCODE, A_XEMBED_INFO, A_ANYWIN_SEL, A_WM_STATE,
+-    A_MOTIF_WM_HINTS, A_NET_WM_STATE_FULLSCREEN, A_COUNT
++    A_MOTIF_WM_HINTS, A_NET_WM_STATE_FULLSCREEN, A_NET_SUPPORTED,
++    A_XDND_AWARE, A_XDND_ENTER, A_XDND_POSITION, A_XDND_LEAVE, A_XDND_DROP, A_XDND_STATUS,
++    A_XDND_SELECTION, A_XDND_FINISHED, A_XDND_COPY, A_URI_LIST, A_COUNT
+ };
+ static const char *const atom_names[A_COUNT] = {
+     "WM_PROTOCOLS", "WM_DELETE_WINDOW", "WM_CHANGE_STATE", "WM_NAME", "WM_CLASS", "WM_NORMAL_HINTS",
+@@ -85,7 +87,9 @@ static const char *const atom_names[A_COUNT] = {
+     "_NET_WM_STATE_MAXIMIZED_VERT", "_NET_WM_STATE_MAXIMIZED_HORZ", "_NET_ACTIVE_WINDOW", "_NET_WM_PID",
+     "_NET_MOVERESIZE_WINDOW", "_NET_SUPPORTING_WM_CHECK", "CLIPBOARD", "TARGETS", "STRING", "ATOM",
+     "CARDINAL", "WINDOW", "_NET_SYSTEM_TRAY_OPCODE", "_XEMBED_INFO", "ANYWIN_SELECTION", "WM_STATE",
+-    "_MOTIF_WM_HINTS", "_NET_WM_STATE_FULLSCREEN"};
++    "_MOTIF_WM_HINTS", "_NET_WM_STATE_FULLSCREEN", "_NET_SUPPORTED",
++    "XdndAware", "XdndEnter", "XdndPosition", "XdndLeave", "XdndDrop", "XdndStatus",
++    "XdndSelection", "XdndFinished", "XdndActionCopy", "text/uri-list"};
+ #define A(x) X.atoms[(x)]
+
+ #define MAX_TRAY 8
+@@ -100,7 +104,7 @@ static struct {
+     int display_num, screen_num;
+     uint32_t rid_base, rid_mask, rid_count;
+     uint32_t root, root_visual, root_w, root_h;
+-    int root_depth, img_msb, have_wm;
++    int root_depth, img_msb, have_wm, have_moveresize;
+     uint32_t max_req;      /* maximum request length, 4-byte units */
+     uint8_t min_kc, max_kc;
+     uint32_t gc, req_no;
+@@ -115,7 +119,8 @@ static struct {
+     uint32_t clip_win;
+     char *clip_text;
+     volatile int sel_done;
+-    uint32_t sel_prop;
++    uint32_t sel_prop, sel_wait;
++    struct { uint32_t source, dest, xy; int files; } drag;
+     struct { uint32_t win; int size; uint32_t *bg; } tray[MAX_TRAY];
+     int ntray;
+     uint16_t err_seq;      /* sequence number of the last X error seen */
+@@ -137,7 +142,7 @@ static int qhead, qcount;
+ /* window table (size / state needed by user32 calls) */
+ struct xwin {
+     uint32_t id;
+-    int kind, mapped, w, h, x, y, resizable;
++    int kind, mapped, w, h, x, y, resizable, drop_target;
+     int minw, minh, maxw, maxh;           /* WM_NORMAL_HINTS size limits (0: none) */
+     int frame_set, decorated, fullscreen; /* last plat_window_set_frame state (frame_set: sent once) */
+     uint32_t content_pm;                  /* background pixmap retaining layered content (0 = none) */
+@@ -988,6 +993,64 @@ static void ev_push_simple(int type, uint32_t win) {
+     q_push(&e, 0);
+ }
+
++/* Xdnd v5, copy only. Defer ConvertSelection and the COM call until after packet
++ * dispatch: this path can itself be inside an X reply wait. */
++static void drop_target(uint32_t win, int on) {
++    X_GUARD();
++    struct xwin *r = win_find(win);
++    if (!r) return;
++    r->drop_target = on;
++    if (on) {
++        uint32_t version = 5;
++        prop_write(win, A(A_XDND_AWARE), A(A_ATOM), 32, &version, 1);
++    } else {
++        rq_begin(OP_DeleteProperty, 0);
++        w32(win);
++        w32(A(A_XDND_AWARE));
++        rq_end();
++    }
++    flush_out();
++}
++
++static void drop_finish(uint32_t win, uint32_t source, int copied) {
++    X_GUARD();
++    uint32_t data[5] = {win, copied, copied ? A(A_XDND_COPY) : 0};
++    send_cm(source, 0, source, A(A_XDND_FINISHED), data);
++    flush_out();
++}
++
++static void drag_event(const uint8_t *p) {
++    uint32_t win = u32(p + 4), type = u32(p + 8), source = u32(p + 12);
++    struct xwin *r = win_find(win);
++    if (!r || !r->drop_target || !source) return;
++    if (type == A(A_XDND_ENTER)) {
++        X.drag.source = source;
++        X.drag.dest = win;
++        X.drag.xy = 0;
++        /* With an extended type list try conversion on drop. A conversion failure
++         * always refuses the drop, even if the source advertised text/uri-list. */
++        X.drag.files = (u32(p + 16) & 1) || u32(p + 20) == A(A_URI_LIST) ||
++                       u32(p + 24) == A(A_URI_LIST) || u32(p + 28) == A(A_URI_LIST);
++    } else if (source == X.drag.source && win == X.drag.dest) {
++        if (type == A(A_XDND_POSITION)) {
++            X.drag.xy = u32(p + 20);
++            uint32_t data[5] = {win, 2u | X.drag.files, 0, 0, X.drag.files ? A(A_XDND_COPY) : 0};
++            send_cm(source, 0, source, A(A_XDND_STATUS), data);
++        } else if (type == A(A_XDND_LEAVE)) {
++            X.drag.source = 0;
++        } else if (type == A(A_XDND_DROP)) {
++            X.drag.source = 0;
++            if (!X.drag.files || qcount == QCAP) {
++                drop_finish(win, source, 0);
++                return;
++            }
++            aw_plat_event e = {.type = PEV_DROP, .win = win, .drop_source = source, .time = u32(p + 20),
++                               .root_x = (int16_t)(X.drag.xy >> 16), .root_y = (int16_t)X.drag.xy};
++            q_push(&e, 0);
++        }
++    }
++}
++
+ /* ======================================================================
+  * Event dispatch.  Must not issue blocking requests (it runs inside reply waits).
+  * ====================================================================== */
+@@ -1265,8 +1328,10 @@ static void dispatch(const uint8_t *p) {
+         break;
+     }
+     case EV_SelectionNotify:
+-        X.sel_prop = u32(p + 20);
+-        X.sel_done = 1;
++        if (u32(p + 8) == X.clip_win && u32(p + 12) == X.sel_wait) {
++            X.sel_prop = u32(p + 20);
++            X.sel_done = 1;
++        }
+         break;
+     case EV_ClientMessage:
+ #ifdef AW_X11_TEST_CLIENTMSG
+@@ -1274,6 +1339,8 @@ static void dispatch(const uint8_t *p) {
+ #endif
+         if (p[1] == 32 && u32(p + 8) == A(A_WM_PROTOCOLS) && u32(p + 12) == A(A_WM_DELETE_WINDOW))
+             ev_push_simple(PEV_CLOSE, u32(p + 4));
++        else if (p[1] == 32)
++            drag_event(p);
+         break;
+     case EV_MappingNotify:
+         if (p[4] == 0 || p[4] == 1) X.kbd_dirty = 1;
+@@ -1585,6 +1652,22 @@ static void refresh_wm_presence(void) {
+     uint8_t *r = xreply(seq, NULL);
+     X.have_wm = r && r[1] == 32 && u32(r + 16) >= 1;
+     free(r);
++
++    /* XWayland WMs may support interactive _NET_WM_MOVERESIZE only. They silently
++     * ignore _NET_MOVERESIZE_WINDOW, leaving a mapped dialog at its initial size. */
++    if (!X.have_wm) return;
++    rq_begin(OP_GetProperty, 0);
++    w32(X.root);
++    w32(A(A_NET_SUPPORTED));
++    w32(A(A_ATOM));
++    w32(0);
++    w32(1024);
++    size_t len = 0;
++    r = xreply(rq_end(), &len);
++    if (r && r[1] == 32)
++        for (size_t off = 32; off + 4 <= len; off += 4)
++            if (u32(r + off) == A(A_NET_MOVERESIZE_WINDOW)) X.have_moveresize = 1;
++    free(r);
+ }
+
+ static void intern_all(void) {
+@@ -1750,7 +1833,7 @@ void x11plat_window_show(uint32_t win, int show) {
+     flush_out(); /* let the server (and the WM) act now, not at the next unrelated request */
+ }
+
+-/* Screen coordinates.  A managed, mapped window under a WM moves through _NET_MOVERESIZE_WINDOW
++/* Screen coordinates.  Use _NET_MOVERESIZE_WINDOW for mapped windows when advertised
+  * (static gravity: x/y are the client area's top-left); otherwise ConfigureWindow directly. */
+ void x11plat_window_move(uint32_t win, int x, int y, int w, int h) {
+     X_GUARD();
+@@ -1768,7 +1851,7 @@ void x11plat_window_move(uint32_t win, int x, int y, int w, int h) {
+         rec->w = w;
+         rec->h = h;
+     }
+-    if (X.have_wm && rec && rec->mapped && rec->kind != PLAT_WIN_POPUP) {
++    if (X.have_moveresize && rec && rec->mapped && rec->kind != PLAT_WIN_POPUP) {
+         uint32_t d[5] = {10 | 0xf00, (uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h};
+         send_cm(X.root, MASK_SubstructureRedirect | MASK_SubstructureNotify, win, A(A_NET_MOVERESIZE_WINDOW), d);
+         return;
+@@ -2458,20 +2541,21 @@ void x11plat_clipboard_set(const char *utf8) {
+     rq_end();
+ }
+
+-/* ConvertSelection to our own property, then read it.  Used when another client owns CLIPBOARD. */
+-static char *clipboard_fetch_remote(void) {
++/* ConvertSelection to our own property, then read it. */
++static char *selection_fetch(uint32_t selection, uint32_t target, uint32_t time) {
+     ensure_clip_win();
+     X.sel_done = 0;
+     X.sel_prop = 0;
++    X.sel_wait = selection;
+     rq_begin(OP_ConvertSelection, 0);
+     w32(X.clip_win);
+-    w32(A(A_CLIPBOARD));
+-    w32(A(A_UTF8_STRING));
++    w32(selection);
++    w32(target);
+     w32(A(A_ANYWIN_SEL));
+-    w32(0);
++    w32(time);
+     rq_end();
+     wait_flag(&X.sel_done, 1000);
+-    if (!X.sel_done || !X.sel_prop) return NULL;
++    if (!X.sel_done || X.sel_prop != A(A_ANYWIN_SEL)) return NULL;
+     rq_begin(OP_GetProperty, 1); /* delete */
+     w32(X.clip_win);
+     w32(X.sel_prop);
+@@ -2487,6 +2571,11 @@ static char *clipboard_fetch_remote(void) {
+         return NULL;
+     }
+     size_t n = (size_t)u32(r + 16);
++    if (target == A(A_URI_LIST) && (r[1] != 8 || u32(r + 8) != target || u32(r + 12) ||
++                                    n > len - 32 || memchr(r + 32, 0, n))) {
++        free(r);
++        return NULL;
++    }
+     if (r[1] != 8 || 32 + n > len) n = r[1] == 8 && len > 32 ? len - 32 : 0;
+     char *out = malloc(n + 1);
+     if (out) {
+@@ -2501,7 +2590,12 @@ char *x11plat_clipboard_get(void) {
+     X_GUARD();
+     if (!x11plat_init()) return NULL;
+     if (X.clip_text) return strdup(X.clip_text);
+-    return clipboard_fetch_remote();
++    return selection_fetch(A(A_CLIPBOARD), A(A_UTF8_STRING), 0);
++}
++
++static char *drop_read(uint32_t time) {
++    X_GUARD();
++    return selection_fetch(A(A_XDND_SELECTION), A(A_URI_LIST), time);
+ }
+
+ /* ---- system tray (XEmbed dock, opaque icon window) ---- */
+@@ -2984,6 +3078,9 @@ const aw_backend aw_backend_x11 = {
+     .grab = x11plat_grab,
+     .clipboard_set = x11plat_clipboard_set,
+     .clipboard_get = x11plat_clipboard_get,
++    .drop_target = drop_target,
++    .drop_read = drop_read,
++    .drop_finish = drop_finish,
+     .tray_add = x11plat_tray_add,
+     .tray_remove = x11plat_tray_remove,
+     .tray_draw = x11plat_tray_draw,
+@@ -2999,4 +3096,4 @@ const aw_backend aw_backend_x11 = {
+     .child_configure = x11plat_child_configure,
+     .sync = x11plat_sync,
+     .root_visual = x11plat_root_visual,
+-};
+\ No newline at end of file
++};
+diff --git a/tool/anywin.c b/tool/anywin.c
+index ee4fe93a7c10e73cf3af6fcc8c444d5d5efe1d68..3d2bde733e370955fd7cc81e3ca2985c47b0042b 100644
+--- a/tool/anywin.c
++++ b/tool/anywin.c
+@@ -28,6 +28,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <strings.h>
++#include <sys/mman.h>
+ #include <sys/stat.h>
+ #include <sys/wait.h>
+ #include <unistd.h>
+@@ -41,7 +42,7 @@
+  * so it does not compile as C. The emitted table (emit_table) follows the aw_module
+  * layout there: 80 bytes, cls at 0, flags at 4, base at 8, size at 16, entry_rva at 20,
+  * name at 24, export at 32, pdata at 40, tls at 48, why at 56, ndeps at 60, deps at 64,
+- * reserved at 72.
++ * protections at 72.
+  */
+ enum { MOD_APP = 0 };
+ enum { AW_MODF_EXE = 1, AW_MODF_DLL = 2, AW_MODF_STATIC = 4 };
+@@ -199,6 +200,7 @@ static Module *mods;
+ static int nmods, cmods;
+ static char *provided;      /* "__aw_..." symbols of the runtime, one per line */
+ static char *provided_code; /* the subset that is code (nm type T/t/W/i), one per line */
++static int opt_compact;     /* --compact: reduce the number of ELF program headers */
+ static int opt_count_calls; /* --count-calls: route runtime imports through counting thunks */
+ static char **cc_syms;      /* --count-calls: one counter per distinct runtime symbol */
+ static int ncc_syms, ccc_syms;
+@@ -519,11 +521,15 @@ static int add_module(const char *path, int why, int is_exe)
+     char *sl = strrchr(m->dir, '/');
+     if (sl)
+         sl[sl == m->dir] = 0;
+-    /* a DLL below the exe's folder is named by its relative path ("sub/x.pyd"): the runtime
+-     * maps LoadLibrary paths and GetModuleFileName onto it */
++    /* Preserve the layout below the exe and in sibling folders supplied by relative path.
++     * A separate, absolute DLL search directory stays independent of the build machine. */
+     size_t el = exe_dir_real ? strlen(exe_dir_real) : 0;
++    const char *parent = el ? strrchr(exe_dir_real, '/') : NULL;
++    size_t prefix = parent ? (size_t)(parent - exe_dir_real) + 1 : 0;
+     if (!is_exe && el && !strncmp(m->real, exe_dir_real, el) && m->real[el] == '/')
+         m->name = strdup(m->real + el + 1);
++    else if (!is_exe && path[0] != '/' && prefix && !strncmp(m->real, exe_dir_real, prefix))
++        m->name = fmtstr("../%s", m->real + prefix);
+     else
+         m->name = strdup(base_of(path));
+     m->key = dll_key(path);
+@@ -757,8 +763,10 @@ static int lookup_dep(int from, const char *dll, char **pathp)
+ {
+     if (pathp)
+         *pathp = NULL;
++    /* Only an explicit --bundle can select an app-supplied implementation
++     * over a runtime namespace. Implicit discovery still skips system DLLs. */
+     if (is_system_dll(dll))
+-        return -1;
++        return find_loaded(dll);
+     char *path = find_dll_file_from(mods[from].dir, dll);
+     if (path) {
+         int i = find_path(path);
+@@ -1832,10 +1840,23 @@ static void emit_module(FILE *o, int K, const char *bin)
+     mod_sec_name(nm, sizeof nm, K, -1);
+     fprintf(o, "\t.section %s,\"a\",@progbits\n", nm);
+     fprintf(o, "\tawroot%dh:\n", K);
+-    emit_range(o, bin, m, 0, hdr_end);
+-    if (first > hdr_end)
+-        fprintf(o, "\t.zero %u\n", first - hdr_end);
+     add_sectopt("-Wl,--section-start=%s=0x%llx", nm, (unsigned long long)m->base);
++    if (opt_compact && K) {
++        /* Adjacent prelinked DLLs share a read-only PT_LOAD instead of spending
++         * multiple program headers per DLL. Fill only the gap to the next slot. */
++        emit_range(o, bin, m, 0, m->image_size);
++        uint64_t end = m->base + m->image_size, next = UINT64_MAX;
++        for (int j = 1; j < nmods; j++)
++            if (mods[j].base >= end && mods[j].base < next)
++                next = mods[j].base;
++        if (next > end && next - end < SLOT_ALIGN)
++            fprintf(o, "\t.zero %u\n", (unsigned)(next - end));
++        fprintf(o, "\t.section .rodata\n\t.p2align 2\n.Lprot%d:\n", K);
++    } else {
++        emit_range(o, bin, m, 0, hdr_end);
++        if (first > hdr_end)
++            fprintf(o, "\t.zero %u\n", first - hdr_end);
++    }
+
+     for (int i = 0; i < m->nsects; i++) {
+         Section *s = &m->sects[i];
+@@ -1848,6 +1869,14 @@ static void emit_module(FILE *o, int K, const char *bin)
+         if (end < start)
+             end = start;
+         int x = (s->chars & 0x20000000) != 0, w = (s->chars & 0x80000000) != 0;
++        if (opt_compact && K) {
++            if (start & 0xfff)
++                die("%s: --compact requires page-aligned DLL sections", m->name);
++            if ((w || x) && end > start)
++                fprintf(o, "\t.long %u, %u, %d\n", start, end - start,
++                        PROT_READ | (w ? PROT_WRITE : 0) | (x ? PROT_EXEC : 0));
++            continue;
++        }
+         int has_data = 0;
+         for (uint32_t k = start; k < end && !has_data; k++)
+             has_data = m->image[k] != 0;
+@@ -1863,6 +1892,8 @@ static void emit_module(FILE *o, int K, const char *bin)
+             fprintf(o, "\t.zero %u\n", end - start);
+         add_sectopt("-Wl,--section-start=%s=0x%llx", nm, (unsigned long long)(m->base + start));
+     }
++    if (opt_compact && K)
++        fprintf(o, "\t.long 0, 0, 0\n");
+ }
+
+ /* the module table of runtime/modtab.h (struct layout is checked at the top) */
+@@ -1888,7 +1919,10 @@ static void emit_table(FILE *o)
+             fprintf(o, "\t%s .Lmoddeps%d\n", ptr, i);
+         else
+             fprintf(o, "\t%s 0\n", ptr);
+-        fprintf(o, "\t.quad 0\n");
++        if (opt_compact && i)
++            fprintf(o, "\t%s .Lprot%d%s\n", ptr, i, pe32 ? ", 0" : "");
++        else
++            fprintf(o, "\t.quad 0\n");
+     }
+     fprintf(o, "\t.section .rodata\n\t.globl __aw_nmodules\n\t.p2align 2\n__aw_nmodules:\n\t.long %d\n", nmods);
+     for (int i = 0; i < nmods; i++) {
+@@ -1946,6 +1980,8 @@ static void emit_gc_roots(FILE *o)
+     fprintf(o, "\t.section .rodata\n\t.p2align 3\n");
+     for (int i = 0; i < nmods; i++) {
+         fprintf(o, "\t%s awroot%dh\n", pe32 ? ".long" : ".quad", i);
++        if (opt_compact && i)
++            continue;
+         for (int k = 0; k < mods[i].nsects; k++)
+             fprintf(o, "\t%s awroot%d_%d\n", pe32 ? ".long" : ".quad", i, k);
+     }
+@@ -2132,11 +2168,12 @@ static void usage(void)
+             "                  whether the runtime implements them\n"
+             "  --no-dlls       relink only the exe (no DLL discovery, no string scan)\n"
+             "  --dll-path DIR  also search DIR for DLLs (repeatable)\n"
+-            "  --bundle FILE   embed FILE (a path, or a DLL name searched like imports) (repeatable)\n"
++            "  --bundle FILE   embed FILE (path or DLL name), preferring it to built-in exports (repeatable)\n"
+             "  --program FILE  also relink the Windows program FILE into the output; CreateProcess of a\n"
+             "                  file with the same contents runs it (repeatable)\n"
+             "  --bundle-all    embed every non-system *.dll and *.pyd in the exe's folder and its\n"
+             "                  subfolders (for programs that LoadLibrary modules by computed path)\n"
++            "  --compact       pack adjacent DLLs into shared read-only ELF segments\n"
+             "  --static        always link a static ELF\n"
+             "  --dynamic       always link a dynamic ELF (libc.so); by default only programs that use\n"
+             "                  a DLL backed by a system library (opengl32 -> libGL, vulkan-1 -> libvulkan)\n"
+@@ -2165,6 +2202,8 @@ int main(int argc, char **argv)
+             list = 1;
+         else if (!strcmp(argv[i], "--no-dlls"))
+             opt_no_dlls = 1;
++        else if (!strcmp(argv[i], "--compact"))
++            opt_compact = 1;
+         else if (!strcmp(argv[i], "--static"))
+             link_dynamic = 0;
+         else if (!strcmp(argv[i], "--dynamic"))
+@@ -2280,8 +2319,6 @@ int main(int argc, char **argv)
+         for (int j = 0; j < ndll_dirs; j++)
+             index_dir(dll_dirs[j], j, 0);
+         for (int b = 0; b < nbundles; b++) {
+-            if (is_system_dll(base_of(bundles[b])))
+-                die("--bundle %s: a system DLL (the runtime emulates it), not embedded", bundles[b]);
+             char *path = NULL;
+             if (strchr(bundles[b], '/') || !access(bundles[b], R_OK))
+                 path = strdup(bundles[b]);
+@@ -2430,10 +2467,9 @@ int main(int argc, char **argv)
+         progelfs[i] = fmtstr("%s/program%d", wd, i);
+         char self[PATH_MAX + 16];
+         snprintf(self, sizeof self, "%s/anywin", self_dir());
+-        /* the child takes the DLL search path and the link mode of this relink, so the programs
+-         * find the same DLLs and are linked the same way (--bundle and --steam name this exe's own
+-         * files and are not passed on) */
+-        char *av[16 + 2 * ndll_paths];
++        /* Share runtime overrides between programs of the same architecture, but leave
++         * application-specific bundles and --steam local to the parent. */
++        char *av[16 + 2 * (ndll_paths + nbundles)];
+         int n = 0;
+         av[n++] = self;
+         av[n++] = programs[i];
+@@ -2447,12 +2483,24 @@ int main(int argc, char **argv)
+             av[n++] = "--static";
+         else if (link_dynamic == 1)
+             av[n++] = "--dynamic";
++        if (opt_compact)
++            av[n++] = "--compact";
+         if (opt_no_dlls)
+             av[n++] = "--no-dlls";
+         for (int j = 0; j < ndll_paths; j++) {
+             av[n++] = "--dll-path";
+             av[n++] = dll_paths[j];
+         }
++        if (nbundles && (pe_machine(programs[i]) == 0x14c) == exe32) {
++            for (int j = 0; j < nbundles; j++) {
++                const char *name = base_of(bundles[j]);
++                int m = find_loaded(name);
++                if (m > 0 && is_system_dll(name)) {
++                    av[n++] = "--bundle";
++                    av[n++] = mods[m].real;
++                }
++            }
++        }
+         if (verbose)
+             av[n++] = "-v";
+         av[n] = NULL;

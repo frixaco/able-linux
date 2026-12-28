@@ -1,8 +1,0 @@
-# How the Linux build runs
-
-1. [live-suite.sh](../tools/live-suite.sh) reads the ZIP or EXE with adjacent BINs. It validates pinned innoextract and DXVK 3.2.1 downloads by SHA-256. It extracts Program, Resources and the VC redistributable. Cabextract supplies msvcp140 and msvcp140_1. Existing destinations are refused.
-2. The host compiler builds AnyWin and the x86-64 runtime. [anywin.c](../tool/anywin.c) relinks PE images ahead of time. The script explicitly bundles the VC override, Max, Max externals and device libraries. The Index, AddOns, Plugin Scanner and Web Connector executables are relinked as child programs. The indexer needs the main DLL path to resolve soxr.
-3. The compact layout coalesces adjacent DLL segments and restores image protections at startup. The [12.4 and 12.4.17 builds](README.md) have 23 and 24 program headers respectively, each 56 bytes, within the installer's 4 KiB compatibility check. The launcher resolves Linux file arguments to Z: paths before changing to Program and sets the menu height to 24.
-4. AnyWin supplies Win32 APIs. Child programs run from embedded images with resource-relative paths. DXVK translates D3D to Vulkan. X11 or XWayland presents the editor. DirectSound uses winmm and the PulseAudio interface, tested with PulseAudio on Debian and PipeWire-Pulse on Omarchy. The graphics path **is dynamically linked** to use host drivers. Static operation was tested for the compatibility probes, not for Live.
-
-No wineserver, compatibility prefix, runtime Windows installation, Push firmware or authentication replacement is part of this design. See [upstream architecture in the checkout](../docs/ARCHITECTURE.md) and [measured environment](logs/environment.txt).

@@ -1,4 +1,0 @@
-#include <windows.h>
-1 RCDATA { "one" }
-NAMEDRES RCDATA { "two" }
-STRINGTABLE { 7, "seven" }

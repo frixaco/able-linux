@@ -1,3 +1,0 @@
-LIBRARY delayed.dll
-EXPORTS
-    delay_add

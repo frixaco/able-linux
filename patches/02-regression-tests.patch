@@ -1,0 +1,909 @@
+diff --git a/tests/dll_basic.sh b/tests/dll_basic.sh
+index 14ffa1bd8aba9e15d1b60790e21fdbf48af81ac7..43688a854bd404ee23c77d0cf39a76ba7b5dd5bd 100755
+--- a/tests/dll_basic.sh
++++ b/tests/dll_basic.sh
+@@ -114,4 +114,96 @@ check "computed name, not bundled: STRICT logs the module name" \
+     "$(grep -q '\[anywin\] LoadLibrary: module not found: foo.dll' "$work/name_nob.err"; echo $?)"
+ check "computed name, not bundled: exit code 0" "$([ $rc = 0 ]; echo $?)"
+
++# Explicit bundles in sibling directories must stay distinct after moving the tree.
++mkdir -p "$work/tree"/{bin,one,two}
++for sub in one two; do cp "$work/bar.dll" "$work/tree/$sub/bar.dll"; done
++mingw -o "$work/tree/bin/paths.exe" -x c - <<'EOF' || exit 1
++#include <windows.h>
++int main(void) {
++    HMODULE a = LoadLibraryA("..\\one\\bar.dll"), b = LoadLibraryA("..\\two\\bar.dll");
++    char name[MAX_PATH], expected[MAX_PATH];
++    if (!a || !b || a == b) return 1;
++    if (!GetFullPathNameA("..\\two\\bar.dll", MAX_PATH, expected, NULL) ||
++        !GetModuleFileNameA(b, name, MAX_PATH) || lstrcmpiA(name, expected)) return 2;
++    return GetModuleHandleA(expected) != b;
++}
++EOF
++(cd "$work/tree/bin" && relink paths.exe paths --bundle ../one/bar.dll --bundle ../two/bar.dll) || exit 1
++mv "$work/tree" "$work/moved" || exit 1
++(cd "$work/moved/bin" && ./paths) >"$work/paths.out" 2>&1
++check "sibling bundles resolve distinct paths after relocation" $?
++
++# A redistributable can export more than the built-in namespace. Use the
++# existing fixture under a runtime name to test static and dynamic resolution.
++mingw -shared -o "$work/msvcp140.dll" "$src/dll_basic_bar.c" -Wl,--out-implib,"$work/libappcrt.a" || exit 1
++mingw -o "$work/appcrt.exe" -x c - -L"$work" -lappcrt <<'EOF' || exit 1
++#include <windows.h>
++__declspec(dllimport) int bar_value(void);
++int main(int argc, char **argv) {
++    HMODULE h = LoadLibraryA("MSVCP140.dll");
++    int (*lookup)(void) = (int (*)(void))GetProcAddress(h, "bar_value");
++    if (argc != 2 || lstrcmpA(argv[1], "one argument")) return 2;
++    return !lookup || bar_value() != 42 || lookup() != bar_value();
++}
++EOF
++relink "$work/appcrt.exe" "$work/builtin" --bundle-all || exit 1
++ANYWIN_STRICT=1 "$work/builtin" 'one argument' >"$work/builtin.out" 2>&1
++rc=$?
++[ "$rc" = 1 ] && grep -q 'procedure not found: msvcp140!bar_value' "$work/builtin.out"
++check "implicit discovery keeps built-in DLLs" $?
++relink "$work/appcrt.exe" "$work/explicit" --bundle msvcp140.dll || exit 1
++ANYWIN_STRICT=1 "$work/explicit" 'one argument' >"$work/explicit.out" 2>&1
++check "explicit bundle resolves both imports and GetProcAddress" $?
++
++mingw -o "$work/parent.exe" -x c - -lshell32 <<'EOF' || exit 1
++#include <windows.h>
++#include <shellapi.h>
++int main(void) {
++    SHELLEXECUTEINFOW info = {sizeof info};
++    info.fMask = SEE_MASK_NOCLOSEPROCESS;
++    info.lpFile = L"appcrt.exe";
++    info.lpParameters = L"\"one argument\"";
++    DWORD code;
++    if (!ShellExecuteExW(&info) || !info.hProcess || WaitForSingleObject(info.hProcess, 15000) != WAIT_OBJECT_0 ||
++        !GetExitCodeProcess(info.hProcess, &code)) return 1;
++    CloseHandle(info.hProcess);
++    return code;
++}
++EOF
++relink "$work/parent.exe" "$work/parent" --bundle msvcp140.dll --program "$work/appcrt.exe" || exit 1
++(cd "$work" && ANYWIN_STRICT=1 ./parent) >"$work/parent.out" 2>&1
++check "ShellExecuteEx waits for a bundled child with the same runtime override" $?
++
++# A bundle of MinGW DLLs with interior BSS pages can exceed the Linux loader's
++# one-page program-header limit. Exercise the same imports in the compact ELF.
++extra=()
++for i in {1..48}; do
++    cp "$work/bar.dll" "$work/extra$i.dll" || exit 1
++    extra+=(--bundle "$work/extra$i.dll")
++done
++relink "$work/exe_static.exe" "$work/many" --compact "${extra[@]}" || exit 1
++headers=$(LC_ALL=C readelf -h "$work/many" | awk '/Number of program headers:/ {print $NF}')
++(( headers > 0 && headers * 56 <= 4096 ))
++check "compact bundle fits the one-page Linux program header limit" $?
++"$work/many" >"$work/many.out" 2>"$work/many.err"
++check "compact bundle runs directly" $?
++same "compact bundle preserves DLL imports and notifications" "$work/static.want" "$work/many.out"
++
++mingw -o "$work/reload.exe" -x c - <<'EOF' || exit 1
++#include <windows.h>
++int main(void) {
++    for (int i = 0; i < 2; i++) {
++        HMODULE h = LoadLibraryA("bar.dll");
++        int (*value)(void) = (int (*)(void))GetProcAddress(h, "bar_value");
++        MEMORY_BASIC_INFORMATION mbi;
++        if (!value || value() != 42 || !VirtualQuery(value, &mbi, sizeof mbi) ||
++            mbi.Protect != PAGE_EXECUTE_READ || !FreeLibrary(h)) return 1;
++    }
++    return 0;
++}
++EOF
++relink "$work/reload.exe" "$work/reload" --compact || exit 1
++"$work/reload" >"$work/reload.out" 2>"$work/reload.err"
++check "compact DLL code is executable and not writable after reloading" $?
++
+ exit $status
+diff --git a/tests/dsound.sh b/tests/dsound.sh
+index e1c920dcda923fe265a8b632b2cb3441a2b07411..dfeb0e2abeb357d0970aa27ab5ce6842f947ab93 100755
+--- a/tests/dsound.sh
++++ b/tests/dsound.sh
+@@ -91,6 +91,31 @@ if relink p64dyn "$work/p64ord.exe" "$build/libanywin.o" --dynamic; then
+     else
+         echo "  skip the dynamic run with a sound server (no server)"
+     fi
++    # A stream can stay connected but output only silence after an underrun.
++    # Record only the probe, on a private null sink, never the user's desktop.
++    if command -v pulseaudio >/dev/null && command -v parec >/dev/null && command -v pactl >/dev/null; then
++        (
++            cd "$work" || exit 1
++            PULSE_RUNTIME_PATH=$(mktemp -d) || exit 1
++            trap 'rm -rf "$PULSE_RUNTIME_PATH"' EXIT
++            export PULSE_RUNTIME_PATH PULSE_SERVER=unix:$PULSE_RUNTIME_PATH/native PULSE_SINK=test
++            pulseaudio -n --daemonize=yes --exit-idle-time=15 --load='module-null-sink sink_name=test' \
++                --load=module-native-protocol-unix || exit 77
++            trap 'pactl exit; rm -rf "$PULSE_RUNTIME_PATH"' EXIT
++            timeout 15 parec -d test.monitor --rate=44100 --channels=2 --format=s16le --raw --latency-msec=30 >tone.raw 2>monitor.log &
++            monitor=$!
++            for _ in {1..80}; do [ -s tone.raw ] && break; sleep .05; done
++            timeout 10 ./p64dyn hold >restart.log 2>&1 || exit 1
++            kill -0 "$monitor" && [ "$(wc -c <tone.raw)" -ge 529200 ] || exit 1
++            # The last half second of the recording must contain the restarted tone.
++            tail -c 88200 tone.raw | od -An -v -t d2 | awk '{for(i=1;i<=NF;i++) if ($i>100 || $i< -100) n++} END {exit n<1000}'
++        )
++        case $? in
++            0) ok "audio resumes after the playback queue drains" ;;
++            77) echo "  skip private PulseAudio server (unavailable)" ;;
++            *) bad "no audio after the playback queue drains" ;;
++        esac
++    fi
+ else
+     bad "x86-64 relink (dynamic)"
+ fi
+diff --git a/tests/dsound_probe.c b/tests/dsound_probe.c
+index 4c3ca49237d13793227b94daa83f3f1290a686df..d2bf92f8bd33bf41f00a1a9370080983391681e8 100644
+--- a/tests/dsound_probe.c
++++ b/tests/dsound_probe.c
+@@ -43,16 +43,21 @@ static const GUID IID_IKsPropertySet_ = {0x31EFAC30, 0x515C, 0x11D0, {0xA9, 0xAA
+
+ static int enum_count;
+ static int enum_first_null;
++static LPGUID playback_a, playback_w;
+ static BOOL CALLBACK enum_cb(LPGUID guid, LPCSTR desc, LPCSTR mod, LPVOID ctx)
+ {
+     if (enum_count++ == 0)
+         enum_first_null = guid == NULL && desc && !strcmp(desc, "Primary Sound Driver");
++    if (guid)
++        playback_a = guid;
+     return TRUE;
+ }
+ static int wenum_count;
+ static BOOL CALLBACK wenum_cb(LPGUID guid, LPCWSTR desc, LPCWSTR mod, LPVOID ctx)
+ {
+     wenum_count++;
++    if (guid)
++        playback_w = guid;
+     return TRUE;
+ }
+
+@@ -427,6 +432,8 @@ int main(int argc, char **argv)
+     CHECK("enumerate_w", wenum_count >= 2);
+     GUID id;
+     CHECKHR("GetDeviceID", GetDeviceID(&DSDEVID_DefaultPlayback, &id), DS_OK);
++    CHECK("retained_playback_ids", playback_a && playback_w && !memcmp(playback_a, &id, sizeof id) &&
++          !memcmp(playback_w, &id, sizeof id));
+     LPDIRECTSOUNDCAPTURE cap = (LPDIRECTSOUNDCAPTURE)1;
+     CHECKHR("DirectSoundCaptureCreate_no_driver", DirectSoundCaptureCreate(NULL, &cap, NULL), DSERR_NODRIVER);
+     CHECK("DirectSoundCaptureCreate_null_out", cap == NULL);
+@@ -450,7 +457,8 @@ int main(int argc, char **argv)
+     }
+
+     if (hold) {
+-        /* keep a looping buffer playing, so the sound server shows the stream */
++        /* Let the server run dry, then reuse the same stream for a looping tone. */
++        Sleep(550);
+         IDirectSoundBuffer_SetCurrentPosition(buf, 0);
+         IDirectSoundBuffer_Play(buf, 0, 0, DSBPLAY_LOOPING);
+         printf("playing\n");
+diff --git a/tests/k32_memlayout.sh b/tests/k32_memlayout.sh
+index 363cefb28dc45a77d944a2f41a0a49215622ee1d..5cdbaffcfb8c41038cedb0047820dd524aa3c1d0 100755
+--- a/tests/k32_memlayout.sh
++++ b/tests/k32_memlayout.sh
+@@ -17,6 +17,11 @@ run() { # run NAME COMPILER RUNTIME [cflags...]
+     local name=$1 cc=$2 rt=$3
+     shift 3
+     $cc -O0 -Wall "$@" -o "$work/$name.exe" "$root/tests/k32_memlayout_probe.c" || return 1
++    if [ "$name" = fixed_high ]; then
++        # GNU ld couples HIGH_ENTROPY_VA to DYNAMIC_BASE. Set only the former in this fixture.
++        local nt=$(od -An -tu4 -j60 -N4 "$work/$name.exe")
++        printf '\040' | dd of="$work/$name.exe" bs=1 seek=$((nt + 24 + 70)) conv=notrunc status=none || return 1
++    fi
+     "$bin" "$work/$name.exe" -o "$work/$name" -r "$rt" >"$work/$name.relink" 2>&1 ||
+         { cat "$work/$name.relink"; return 1; }
+     (cd "$work" && HOME=$work/home timeout 60 "./$name") >"$work/$name.log" 2>&1 ||
+@@ -24,6 +29,7 @@ run() { # run NAME COMPILER RUNTIME [cflags...]
+     echo "k32_memlayout: $name ok ($(grep -o 'checks=[0-9]*' "$work/$name.log" | cut -d= -f2) checks)"
+ }
+ run x86_64 x86_64-w64-mingw32-gcc "$build/libanywin.o" || { echo "k32_memlayout: x86_64 FAILED"; fails=1; }
++run fixed_high x86_64-w64-mingw32-gcc "$build/libanywin.o" -DHIGH_VA || { echo "k32_memlayout: fixed_high FAILED"; fails=1; }
+ run no_aslr x86_64-w64-mingw32-gcc "$build/libanywin.o" -DLOW -Wl,--disable-dynamicbase \
+     -Wl,--disable-high-entropy-va || { echo "k32_memlayout: no_aslr FAILED"; fails=1; }
+ if [ -f "$build/libanywin32.o" ] && command -v i686-w64-mingw32-gcc >/dev/null 2>&1; then
+diff --git a/tests/k32_memlayout_probe.c b/tests/k32_memlayout_probe.c
+index 4749b7efa40beab55f3df84fa0023522d47da26b..2f20ce07c27d74800c28d64f145a125e1fa3b5b5 100644
+--- a/tests/k32_memlayout_probe.c
++++ b/tests/k32_memlayout_probe.c
+@@ -88,6 +88,11 @@ static void low_checks(void)
+     CHECK("VirtualAlloc at a high address", at == high);
+     if (at)
+         memset(at, 1, 1 << 16);
++    /* This stack cannot fit in the low range, even in an empty process. */
++    t = CreateThread(NULL, (SIZE_T)2 << 30, on_thread, &ok, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
++    CHECK("a thread can reserve a stack above low memory", t && WaitForSingleObject(t, 20000) == WAIT_OBJECT_0);
++    if (t)
++        CloseHandle(t);
+     int all = 1; /* more than fits below 2 GB */
+     for (int i = 0; i < 8; i++)
+         all &= VirtualAlloc(NULL, 512u << 20, MEM_RESERVE, PAGE_NOACCESS) != NULL;
+@@ -100,6 +105,9 @@ int main(void)
+     size_checks();
+ #ifdef LOW
+     low_checks();
++#elif defined(HIGH_VA)
++    int local;
++    CHECK("high-entropy image is not confined to low addresses", (uintptr_t)&local > UINT32_MAX);
+ #endif
+     printf("checks=%d fails=%d\n", checks, fails);
+     return fails != 0;
+diff --git a/tests/k32_more_probe.c b/tests/k32_more_probe.c
+index d70244d2484d447f97bf4573572f9494a43a9b12..13a140e079fcab62be718abf00a05e467a1d2064 100644
+--- a/tests/k32_more_probe.c
++++ b/tests/k32_more_probe.c
+@@ -292,6 +292,15 @@ static void CALLBACK mm_cb(UINT id, UINT msg, DWORD_PTR user, DWORD_PTR a, DWORD
+     SetEvent(mm_ev);
+ }
+
++static HANDLE mm_gate, mm_done;
++static DWORD mm_wait;
++static void CALLBACK mm_blocked(UINT id, UINT msg, DWORD_PTR user, DWORD_PTR a, DWORD_PTR b)
++{
++    SetEvent(mm_ev);
++    mm_wait = WaitForSingleObject(mm_gate, 500);
++    SetEvent(mm_done);
++}
++
+ static void test_timers(void)
+ {
+     HANDLE wt = CreateWaitableTimerExW(NULL, NULL, 0, TIMER_ALL_ACCESS);
+@@ -331,6 +340,23 @@ static void test_timers(void)
+     Sleep(80);
+     checkv("timeSetEvent_periodic", n >= 5 && mm_count == n, (unsigned)n);
+     check("timeKillEvent_unknown", timeKillEvent(id) != TIMERR_NOERROR);
++    /* The caller can release a running callback after killing its timer, unless
++     * it explicitly asked timeKillEvent to wait for the callback to return. */
++    mm_gate = CreateEventW(NULL, FALSE, FALSE, NULL);
++    mm_done = CreateEventW(NULL, FALSE, FALSE, NULL);
++    for (int sync = 0; sync <= 1; sync++) {
++        ResetEvent(mm_gate);
++        ResetEvent(mm_ev);
++        id = timeSetEvent(10, 1, mm_blocked, 0, TIME_PERIODIC | (sync ? TIME_KILL_SYNCHRONOUS : 0));
++        check("timer_callback_running", id && WaitForSingleObject(mm_ev, 3000) == WAIT_OBJECT_0);
++        check("kill_running_timer", timeKillEvent(id) == TIMERR_NOERROR);
++        SetEvent(mm_gate);
++        check(sync ? "timeKillEvent_sync" : "timeKillEvent_async",
++              WaitForSingleObject(mm_done, 3000) == WAIT_OBJECT_0 && mm_wait == (sync ? WAIT_TIMEOUT : WAIT_OBJECT_0));
++    }
++    CloseHandle(mm_done);
++    CloseHandle(mm_gate);
++    CloseHandle(mm_ev);
+ }
+
+ /* ---- crypto, strings, user name, registry ---- */
+@@ -365,6 +391,17 @@ static void test_misc(void)
+         same &= (un[i] == (WCHAR)(unsigned char)ua[i]);
+     check("getusernamew_matches_a", same);
+
++    {
++        HMODULE k = GetModuleHandleA("kernel32.dll");
++        void (WINAPI *fill)(void *, SIZE_T, BYTE) = (void *)GetProcAddress(k, "RtlFillMemory");
++        SIZE_T (WINAPI *equal)(const void *, const void *, SIZE_T) = (void *)GetProcAddress(k, "RtlCompareMemory");
++        BYTE a[] = {1, 0, 0, 0, 2}, b[] = {1, 0xe3, 0xe3, 0xe3, 2};
++        if (fill) fill(a + 1, 3, 0xe3);
++        check("RtlFillMemory range", fill && !memcmp(a, b, sizeof a));
++        b[3] = 0;
++        check("RtlCompareMemory prefix", equal && equal(a, b, 5) == 3 && equal(a, b, 2) == 2 && equal(b, a, 0) == 0);
++    }
++
+     check("getversion", (GetVersion() & 0xff) == 10);
+     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+     check("geterrormode", GetErrorMode() == (SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX));
+@@ -464,6 +501,10 @@ static void test_misc(void)
+ static void test_files(const WCHAR *dir)
+ {
+     WCHAR p1[MAX_PATH], p2[MAX_PATH], p3[MAX_PATH], buf[MAX_PATH];
++    check("empty_path_attributes", GetFileAttributesW(L"") == INVALID_FILE_ATTRIBUTES);
++    check("empty_path_open", CreateFileW(L"", 0, FILE_SHARE_READ, NULL, OPEN_EXISTING,
++                                        FILE_FLAG_BACKUP_SEMANTICS, NULL) == INVALID_HANDLE_VALUE);
++    check("drive_root_directory", GetFileAttributesW(L"Z:\\") == FILE_ATTRIBUTE_DIRECTORY);
+     wcopy(p1, dir); wcat(p1, L"\\Src.txt");
+     wcopy(p2, dir); wcat(p2, L"\\copy.txt");
+     wcopy(p3, dir); wcat(p3, L"\\link.txt");
+@@ -479,6 +520,9 @@ static void test_files(const WCHAR *dir)
+     check("copyfile2", CopyFile2(p1, p2, NULL) == S_OK);
+     check("setfileattributes_ro", SetFileAttributesW(p2, FILE_ATTRIBUTE_READONLY) && (GetFileAttributesW(p2) & FILE_ATTRIBUTE_READONLY));
+     check("setfileattributes_rw", SetFileAttributesW(p2, FILE_ATTRIBUTE_NORMAL) && !(GetFileAttributesW(p2) & FILE_ATTRIBUTE_READONLY));
++    check("readonly_directory", SetFileAttributesW(dir, FILE_ATTRIBUTE_READONLY) && CreateDirectoryW(p3, NULL));
++    SetFileAttributesW(dir, FILE_ATTRIBUTE_NORMAL);
++    RemoveDirectoryW(p3);
+     check("createhardlinkw", CreateHardLinkW(p3, p1, NULL));
+     DeleteFileW(p3);
+     check("createsymboliclinkw", CreateSymbolicLinkW(p3, p1, 0) != 0 && GetFileAttributesW(p3) != INVALID_FILE_ATTRIBUTES);
+diff --git a/tests/k32_pipe_overlapped_probe.c b/tests/k32_pipe_overlapped_probe.c
+index 612c93ad64a7021756bcb55892159d373a47825b..f1fcb213cd6501ea098f9e7ab5dbf5ff05bf67dc 100644
+--- a/tests/k32_pipe_overlapped_probe.c
++++ b/tests/k32_pipe_overlapped_probe.c
+@@ -138,6 +138,33 @@ static void case_cancel(void)
+     CloseHandle(srv);
+ }
+
++static DWORD WINAPI cancel_other(void *pipe)
++{
++    return CancelIo(pipe) ? 0 : GetLastError();
++}
++
++/* CancelIo only affects the issuer's requests. Check the stack OVERLAPPED before leaving its scope. */
++static void case_cancel_owner(void)
++{
++    char name[96];
++    pipe_name(name, sizeof name);
++    HANDLE srv = overlapped_server(name);
++    OVERLAPPED ov = {0};
++    ov.hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
++    check(!ConnectNamedPipe(srv, &ov) && GetLastError() == ERR_IO_PENDING, "3b: pending stack connect");
++    HANDLE t = CreateThread(NULL, 0, cancel_other, srv, 0, NULL);
++    DWORD rc;
++    check(t && WaitForSingleObject(t, WAIT_MS) == WAIT_OBJECT_0 && GetExitCodeThread(t, &rc) && !rc,
++          "3b: CancelIo on a different thread succeeds");
++    CloseHandle(t);
++    check(WaitForSingleObject(ov.hEvent, 0) == WAIT_TIMEOUT && ov.Internal == 0x103,
++          "3b: another thread cannot cancel the connect with CancelIo");
++    check(CancelIo(srv) && WaitForSingleObject(ov.hEvent, 0) == WAIT_OBJECT_0 && (DWORD)ov.Internal == 0xc0000120,
++          "3b: issuer's CancelIo completes the pending pipe connect before return");
++    CloseHandle(srv);
++    CloseHandle(ov.hEvent);
++}
++
+ /* 4: after a connection is disconnected, the instance accepts a new overlapped connect */
+ static void case_reconnect(void)
+ {
+@@ -326,6 +353,12 @@ static void case_cancel_read(void)
+     SetLastError(0);
+     BOOL r = ReadFile(srv, buf, sizeof buf, &got, &rov);
+     check(!r && GetLastError() == ERR_IO_PENDING, "8: overlapped ReadFile pending before the cancel");
++    HANDLE t = CreateThread(NULL, 0, cancel_other, srv, 0, NULL);
++    DWORD rc;
++    check(t && WaitForSingleObject(t, WAIT_MS) == WAIT_OBJECT_0 && GetExitCodeThread(t, &rc) && !rc &&
++              WaitForSingleObject(rov.hEvent, 0) == WAIT_TIMEOUT && rov.Internal == 0x103,
++          "8: another thread cannot cancel the read with CancelIo");
++    CloseHandle(t);
+     check(CancelIoEx(srv, &rov), "8: CancelIoEx of the pending read");
+     SetLastError(0);
+     r = GetOverlappedResult(srv, &rov, &got, TRUE);
+@@ -352,7 +385,8 @@ static void case_iocp_write(void)
+     DWORD wn = 0;
+     SetLastError(0);
+     BOOL r = WriteFile(srv, msg, sizeof msg, &wn, &wov);
+-    check(!r && GetLastError() == ERR_IO_PENDING, "9: overlapped WriteFile returns ERROR_IO_PENDING");
++    check(r && wn == sizeof msg && wov.Internal == 0 && wov.InternalHigh == sizeof msg,
++          "9: write fitting the empty pipe completes immediately");
+     DWORD bytes = 0;
+     ULONG_PTR got_key = 0;
+     OVERLAPPED *got_ov = NULL;
+@@ -365,6 +399,28 @@ static void case_iocp_write(void)
+     DWORD rn = 0;
+     check(ReadFile(cli, buf, sizeof buf, &rn, NULL) && rn == sizeof msg && !memcmp(buf, msg, sizeof msg),
+           "9: client reads the written bytes");
++
++    /* Only immediate completions may skip the port. Exceed the pipe capacity to force a pending write. */
++    check(SetFileCompletionNotificationModes(srv, FILE_SKIP_COMPLETION_PORT_ON_SUCCESS), "9: skip immediate packets");
++    memset(&wov, 0, sizeof wov);
++    check(WriteFile(srv, msg, sizeof msg, &wn, &wov) && wn == sizeof msg, "9: second write completes immediately");
++    check(ReadFile(cli, buf, sizeof buf, &rn, NULL) && rn == sizeof msg && !memcmp(buf, msg, sizeof msg),
++          "9: second message received");
++    check(!GetQueuedCompletionStatus(port, &bytes, &got_key, &got_ov, 0) && GetLastError() == WAIT_TIMEOUT,
++          "9: no completion packet for immediate success in skip mode");
++    static unsigned char large[1024 * 1024], received[sizeof large];
++    for (DWORD i = 0; i < sizeof large; i++)
++        large[i] = (unsigned char)(i ^ (i >> 12));
++    memset(&wov, 0, sizeof wov);
++    r = WriteFile(srv, large, sizeof large, &wn, &wov);
++    check(!r && GetLastError() == ERR_IO_PENDING, "9: overlapped WriteFile returns ERROR_IO_PENDING");
++    DWORD total = 0;
++    while (total < sizeof received && ReadFile(cli, received + total, sizeof received - total, &rn, NULL) && rn)
++        total += rn;
++    check(total == sizeof large && !memcmp(received, large, sizeof large), "9: complete pending write in order");
++    g = GetQueuedCompletionStatus(port, &bytes, &got_key, &got_ov, WAIT_MS);
++    check(g && got_ov == &wov && got_key == key && bytes == sizeof large,
++          "9: pending write still posts a completion in skip mode");
+     if (port)
+         CloseHandle(port);
+     CloseHandle(cli);
+@@ -412,6 +468,7 @@ int main(void)
+     case_pending_then_client();
+     case_client_first();
+     case_cancel();
++    case_cancel_owner();
+     case_reconnect();
+     case_iocp();
+     case_sync_client_first();
+diff --git a/tests/run.sh b/tests/run.sh
+index 4600d1cfee313f5ace30fa63ccd4a62810d29913..c5ee22d6b0674f0a478fb9227699ee79a8542216 100755
+--- a/tests/run.sh
++++ b/tests/run.sh
+@@ -43,6 +43,7 @@ run() {
+ # runs itself); the test skips when either is missing, so an X11-only machine still passes.
+ run wayland          --tool wayland-scanner -- "$root/tests/wayland.sh" "$build"
+ run wayland_stress   --tool wayland-scanner -- "$root/tests/wayland_stress.sh" "$build"
++run x11_resize       --tool Xvfb -- "$root/tests/x11_resize.sh" "$build"
+ run xkb_static        -- "$root/tests/xkb_static.sh" "$build"
+ run no_overfit       -- "$root/tests/no_overfit.sh"
+ run check_hooks_core -- "$root/tests/check_hooks_core.sh" "$build"
+@@ -164,6 +165,7 @@ run k32_datafile       --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_datafil
+ run k32_memlayout      --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_memlayout.sh" "$build"
+ run k32_resupdate      --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_resupdate.sh" "$build"
+ run win32_shell_misc   --tool x86_64-w64-mingw32-gcc -- "$root/tests/win32_shell_misc.sh" "$build"
++run win32_shell_ole    --tool x86_64-w64-mingw32-gcc -- "$root/tests/win32_shell_ole.sh" "$build"
+ run user32_misc_exports --tool x86_64-w64-mingw32-gcc -- "$root/tests/user32_misc_exports.sh" "$build"
+ run user32_menubar     --tool Xvfb -- "$root/tests/user32_menubar.sh" "$build"
+ run user32_invalidate  --tool x86_64-w64-mingw32-gcc -- "$root/tests/user32_invalidate.sh" "$build"
+diff --git a/tests/stk_kernel_probe.c b/tests/stk_kernel_probe.c
+index ee6324a5d68ec9e9d78a58fefa0d71afebd84492..52da061e29765e93cc90d518754f0663ef807e76 100644
+--- a/tests/stk_kernel_probe.c
++++ b/tests/stk_kernel_probe.c
+@@ -153,6 +153,14 @@ static void test_locks(void)
+     check("LockFile (excl, 3..13)", LockFile(h1, 3, 0, 10, 0));
+     check("UnlockFile", UnlockFile(h1, 3, 0, 10, 0));
+     check("LockFile bad handle", !LockFile((HANDLE)0x7770, 0, 0, 1, 0) && GetLastError() == 6);
++    HANDLE ro = CreateFileW(f2, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
++    check("exclusive lock on read handle", LockFileEx(ro, ex, 0, 1, 0, &o3));
++    DWORD written;
++    check("read handle stays read-only", !WriteFile(ro, "x", 1, &written, NULL));
++    check("exclusive lock on read handle blocks readers", !LockFileEx(h1, LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o3)
++          && GetLastError() == ERROR_LOCK_VIOLATION);
++    check("unlock read handle", UnlockFileEx(ro, 0, 1, 0, &o3) && LockFileEx(h1, ex, 0, 1, 0, &o3));
++    CloseHandle(ro);
+     CloseHandle(h1);
+ }
+
+diff --git a/tests/ucrt_more_probe.c b/tests/ucrt_more_probe.c
+index 22fafe6e9c2abd07692ebda1d9983afe94cbd6a3..fbf288f9040cea963917a1b1c92723c93595ac7a 100644
+--- a/tests/ucrt_more_probe.c
++++ b/tests/ucrt_more_probe.c
+@@ -47,6 +47,8 @@ static void test_locale(void)
+ {
+     _locale_t c = _create_locale(LC_ALL, "C");
+     CHECK(c != NULL);
++    CHECK(_stricmp_l("Flag", "FLAG", c) == 0 && _stricmp_l("Flag", "flags", c) < 0);
++    CHECK(_stricmp_l("b", "A", NULL) > 0);
+     char *end = NULL;
+     CHECK(_strtod_l("1.5abc", &end, c) == 1.5 && end && !strcmp(end, "abc"));
+     CHECK(_strtod_l("  -2.25e2x", &end, c) == -225.0 && !strcmp(end, "x"));
+@@ -59,6 +61,9 @@ static void test_locale(void)
+     CHECK(_strtod_l("1,5xyz", &end, de) == 1.5 && end && !strcmp(end, "xyz"));
+     CHECK(_strtod_l("1.5", &end, de) == 1.0 && !strcmp(end, ".5")); /* '.' is not the decimal point */
+     CHECK(_strtod_l("2,50", &end, de) == 2.5 && *end == 0);
++    wchar_t *wend = NULL;
++    CHECK(_wcstod_l(L" -2,75e1\x03bc", &wend, de) == -27.5 && wend && *wend == 0x03bc);
++    CHECK(_wcstod_l(L"2,75", &wend, c) == 2 && wend && *wend == L',');
+     struct lconv *lc = de ? *(struct lconv **)((char *)de->locinfo + 48) : NULL;
+     CHECK(lc && lc->decimal_point[0] == ',' && lc->thousands_sep[0] == '.');
+     CHECK(de && *(unsigned *)((char *)de->locinfo + 4) == 65001); /* the runtime's ANSI code page */
+@@ -115,6 +120,8 @@ static void test_mbs(void)
+     CHECK(_mbscspn((const unsigned char *)"abc", (const unsigned char *)"xyz") == 3);
+     CHECK(_mbscspn((const unsigned char *)"abc", (const unsigned char *)"") == 3);
+     CHECK(_mbscspn((const unsigned char *)"", (const unsigned char *)"a") == 0);
++    CHECK(_mbspbrk(h, (const unsigned char *)"ol") == h + 2);
++    CHECK(_mbspbrk(h, (const unsigned char *)"xyz") == NULL);
+
+     unsigned char d[8];
+     memset(d, 'X', sizeof d);
+@@ -497,6 +504,9 @@ static void test_paths(void)
+
+ /* ---- startup / misc ------------------------------------------------------------------------------ */
+
++/* Older MinGW UCRT headers omit this declaration. */
++__declspec(dllimport) char *__cdecl _get_narrow_winmain_command_line(void);
++
+ static void test_cmdline(void)
+ {
+     const char *s = _get_narrow_winmain_command_line();
+diff --git a/tests/user32_menubar.sh b/tests/user32_menubar.sh
+index 65a370b005af8754729b701ff41bc7a0117ef4de..e960affd32087dde53a600f6fd7f64e92ba2042b 100755
+--- a/tests/user32_menubar.sh
++++ b/tests/user32_menubar.sh
+@@ -160,6 +160,7 @@ run() { # run ARCH RUNTIME
+         sed 's/^/  /' "$d/run.log"
+         return 1
+     fi
++    (cd "$d" && HOME=$d/home ANYWIN_MENUBAR_HEIGHT=27 timeout 60 xvfb-run -a ./probe padded) || return 1
+     log=$d/gui.log
+     (cd "$d" && HOME=$d/home timeout 120 xvfb-run -a -s "-screen 0 800x600x24" "$work/drive.sh" "$d") \
+         >"$d/xvfb.log" 2>&1
+diff --git a/tests/user32_menubar_probe.c b/tests/user32_menubar_probe.c
+index 0b274905c8f3a754e155445a52eb58fbfef8aeb6..0d0a3a5f586acdf6b9f50233134913b71275d617 100644
+--- a/tests/user32_menubar_probe.c
++++ b/tests/user32_menubar_probe.c
+@@ -264,6 +264,15 @@ int main(int argc, char **argv)
+         return fails != 0;
+     }
+     HWND h = make_window("menubar_run", NULL, bar);
++    if (!strcmp(argv[1], "padded")) {
++        RECT item, adjusted = {0};
++        AdjustWindowRectEx(&adjusted, WS_OVERLAPPEDWINDOW, TRUE, 0);
++        CHECK("nominal menu height stays fixed", adjusted.bottom - adjusted.top == GetSystemMetrics(SM_CYMENU));
++        CHECK("padded menu reserves its rendered height", client_h(h) == 273 && client_y(h) == 77);
++        CHECK("padded menu item rectangle", GetMenuItemRect(h, bar, 0, &item) && item.top == 50 && item.bottom == 77);
++        DestroyWindow(h);
++        return fails != 0;
++    }
+     SetForegroundWindow(h);
+     pump();
+     for (int i = 0; i < GetMenuItemCount(bar); i++) {
+diff --git a/tests/user32_misc_exports_probe.c b/tests/user32_misc_exports_probe.c
+index f32b18d3f589d7f2348d053887db8467e581d65c..c8aecb07e98be153d83cbc1f63a412502e81eb81 100644
+--- a/tests/user32_misc_exports_probe.c
++++ b/tests/user32_misc_exports_probe.c
+@@ -2,6 +2,7 @@
+  * CharUpper/CharLower, WinHelp, SetMenu, DefFrameProcA/W and ScrollWindow. The window checks need a
+  * display. Prints "ok/FAIL <name>" and "done fails=N". */
+ #include <windows.h>
++#include <dwmapi.h>
+ #include <stdio.h>
+ #include <string.h>
+
+@@ -26,6 +27,27 @@ static void lookup_checks(void)
+         snprintf(name, sizeof name, "GetProcAddress %s", want[i]);
+         CHECK(name, h && GetProcAddress(h, want[i]) != NULL);
+     }
++    HMODULE scaling = LoadLibraryA("api-ms-win-shcore-scaling-l1-1-1.dll");
++    typedef HRESULT (WINAPI *monitor_dpi)(HMONITOR, int, UINT *, UINT *);
++    monitor_dpi dpi = scaling ? (monitor_dpi)GetProcAddress(scaling, "GetDpiForMonitor") : NULL;
++    UINT x = 0, y = 0;
++    HMONITOR mon = MonitorFromWindow(NULL, MONITOR_DEFAULTTOPRIMARY);
++    CHECK("scaling API set reports monitor DPI", dpi && dpi(mon, 0, &x, &y) == S_OK && x && y);
++
++    HMODULE dwm = LoadLibraryA("dwmapi.dll");
++    typedef HRESULT (WINAPI *timing_fn)(HWND, DWM_TIMING_INFO *);
++    timing_fn timing = dwm ? (timing_fn)GetProcAddress(dwm, "DwmGetCompositionTimingInfo") : NULL;
++    DWM_TIMING_INFO t = {0};
++    CHECK("DWM rejects an invalid structure size", timing && timing(NULL, &t) == E_INVALIDARG);
++    t.cbSize = sizeof t;
++    LARGE_INTEGER freq, now;
++    QueryPerformanceFrequency(&freq);
++    CHECK("DWM timing matches desktop refresh", timing && timing(NULL, &t) == S_OK &&
++              t.rateRefresh.uiNumerator == 60 && t.rateRefresh.uiDenominator == 1 &&
++              t.qpcRefreshPeriod == (freq.QuadPart + 30) / 60 && t.cRefresh && t.cFrame == t.cRefresh);
++    QueryPerformanceCounter(&now);
++    CHECK("DWM vblank uses QPC ticks", t.qpcVBlank && t.qpcVBlank <= now.QuadPart &&
++              now.QuadPart - t.qpcVBlank < freq.QuadPart);
+ }
+
+ static void char_checks(void)
+diff --git a/tests/win32_dll_gaps_probe.c b/tests/win32_dll_gaps_probe.c
+index c9f662840bab76e52eb73a36567377e3b3faa75d..ed18a04ccc8426df4053b03a731c2b36a1f7f2ae 100644
+--- a/tests/win32_dll_gaps_probe.c
++++ b/tests/win32_dll_gaps_probe.c
+@@ -462,6 +462,22 @@ static void test_winsock(void)
+     CHECK(GetQueuedCompletionStatus(port, &cbytes, &ckey, &cov, 2000) && cbytes == 1 && ckey == 77 && cov == &ov,
+           "overlapped receive completion packet");
+     CloseHandle(ov.hEvent);
++
++    /* A blocking UDP socket must still return immediately for an overlapped receive. */
++    nb = 0;
++    ioctlsocket(rx, FIONBIO, &nb);
++    DWORD limit = 1000;
++    setsockopt(rx, SOL_SOCKET, SO_RCVTIMEO, (const char *)&limit, sizeof limit);
++    struct sockaddr_in peer = {0}, sender = {0};
++    int plen = sizeof peer, slen = sizeof sender;
++    CHECK(getsockname(tx, (struct sockaddr *)&sender, &slen) == 0, "get UDP sender");
++    memset(&ov, 0, sizeof ov);
++    r = WSARecvFrom(rx, &b2, 1, NULL, &flags2, (struct sockaddr *)&peer, &plen, &ov, NULL);
++    CHECK(r == SOCKET_ERROR && WSAGetLastError() == WSA_IO_PENDING, "WSARecvFrom pending");
++    CHECK(send(tx, "c", 1, 0) == 1, "send after pending datagram receive");
++    CHECK(GetQueuedCompletionStatus(port, &cbytes, &ckey, &cov, 2000) && cbytes == 1 && ckey == 77 && cov == &ov &&
++              c2 == 'c' && plen == sizeof peer && peer.sin_family == AF_INET && peer.sin_port == sender.sin_port &&
++              peer.sin_addr.s_addr == sender.sin_addr.s_addr, "WSARecvFrom completes with the sender address");
+     CloseHandle(port);
+
+     DWORD sent = 0;
+diff --git a/tests/win32_shell_misc.sh b/tests/win32_shell_misc.sh
+index 78b958f08466af9bc7d7544d68d231f0bc54b87e..660f32343045ec692cf1fe4a1b8635caced2d288 100755
+--- a/tests/win32_shell_misc.sh
++++ b/tests/win32_shell_misc.sh
+@@ -2,7 +2,7 @@
+ # shell32 SHGetFileInfo, shlwapi PathAddBackslash / PathQuoteSpaces / PathCompactPath, ole32 OleCreate /
+ # OleSetContainedObject / DoDragDrop, oleaut32 DispGetParam, the gdiplus object destructors, comdlg32
+ # ChooseFontW, msvcrt abs / _itow and kernel32 WriteConsoleA (see tests/win32_shell_misc_probe.c).
+-# The font chooser is a stand-in `zenity` script on PATH: no dialog opens.
++# The file and font choosers use a stand-in `zenity` on PATH: no dialog opens.
+ # Built for x86-64 and, when the toolchain and libanywin32.o exist, x86.
+ # Usage: tests/win32_shell_misc.sh [build-dir]
+ set -u
+@@ -19,9 +19,12 @@ cat >"$work/bin/zenity" <<'END'
+ #!/bin/sh
+ # cancels when asked to start from the face "CancelMe", else picks a fixed font
+ case "$*" in
++*CancelMe*) exit 1 ;;
++*--save*--confirm-overwrite*--filename=Draft*) echo "$PWD/New Mix" ;;
++*--directory*--filename=/tmp/*) echo '/tmp/Drum Kits' ;;
++*"--file-filter=Audio | *.wav *.aif"*) echo '/tmp/Été 1.wav' ;;
+ *"--file-filter=Scripts | *.bat *.cmd"*) echo "$PWD/picked.cmd" ;;
+ *--file-selection*) exit 1 ;;
+-*CancelMe*) exit 1 ;;
+ *) echo "DejaVu Serif Bold Italic 18" ;;
+ esac
+ END
+diff --git a/tests/win32_shell_misc_probe.c b/tests/win32_shell_misc_probe.c
+index b3a6bbfc9bc8af80e680a76427b821fca2c81436..d0a34fa3d6275d5eb216c745c92e1ea8cc579149 100644
+--- a/tests/win32_shell_misc_probe.c
++++ b/tests/win32_shell_misc_probe.c
+@@ -36,6 +36,12 @@ static void check(int cond, const char *name)
+
+ static void test_paths(void)
+ {
++    check(StrCmpLogicalW(L"File2", L"file10") < 0 && StrCmpLogicalW(L"file10", L"File2") > 0,
++          "logical: compare digit runs by value");
++    check(StrCmpLogicalW(L"File010", L"file10") < 0 && StrCmpLogicalW(L"file2A", L"FILE2a") == 0,
++          "logical: leading zeroes break numeric ties, case does not");
++    check(StrCmpLogicalW(L"A2z", L"A2b") > 0 && StrCmpLogicalW(L"A2", L"A2b") < 0,
++          "logical: compare suffixes and prefixes");
+     WCHAR w[MAX_PATH];
+     wcscpy(w, L"C:\\dir");
+     WCHAR *end = PathAddBackslashW(w);
+@@ -236,6 +242,81 @@ static void test_open_file_filter(void)
+     check(GetOpenFileNameW(&ofn) && wcsstr(file, L"picked.cmd"), "GetOpenFileNameW passes each filter pattern");
+ }
+
++static void test_file_dialog(void)
++{
++    IFileDialog *dlg = NULL;
++    IShellItem *folder = NULL, *picked = NULL, *again = NULL;
++    COMDLG_FILTERSPEC filters[] = {{L"Audio", L"*.wav;*.aif"}};
++    DWORD opts = 0;
++    WCHAR *path = NULL;
++    CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
++    check(CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileDialog,
++                           (void **)&dlg) == S_OK && dlg, "create FileOpenDialog");
++    if (!dlg)
++        goto done;
++    check(IFileDialog_SetFileTypes(dlg, 1, filters) == S_OK && IFileDialog_Show(dlg, NULL) == S_OK &&
++              IFileDialog_GetResult(dlg, &picked) == S_OK && picked, "IFileDialog file filters and result");
++    check(IFileDialog_SetTitle(dlg, L"CancelMe") == S_OK &&
++              IFileDialog_Show(dlg, NULL) == HRESULT_FROM_WIN32(ERROR_CANCELLED) &&
++              FAILED(IFileDialog_GetResult(dlg, &again)) && !again, "cancel clears previous selection");
++    IFileDialog_Release(dlg);
++    check(picked && IShellItem_GetDisplayName(picked, SIGDN_FILESYSPATH, &path) == S_OK &&
++              !wcscmp(path, L"Z:\\tmp\\\u00c9t\u00e9 1.wav"), "Unicode file path outlives dialog");
++    CoTaskMemFree(path);
++    if (picked)
++        IShellItem_Release(picked);
++
++    IFileOpenDialog *open = NULL;
++    check(CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileOpenDialog,
++                           (void **)&open) == S_OK && open, "create IFileOpenDialog");
++    if (!open)
++        goto done;
++    check(SHCreateItemFromParsingName(L"Z:\\tmp", NULL, &IID_IShellItem, (void **)&folder) == S_OK &&
++              folder && IFileOpenDialog_SetFolder(open, folder) == S_OK, "set initial folder");
++    if (folder)
++        IShellItem_Release(folder);
++    path = NULL;
++    check(IFileOpenDialog_GetOptions(open, &opts) == S_OK && (opts & FOS_FILEMUSTEXIST) &&
++              IFileOpenDialog_SetOptions(open, opts | FOS_PICKFOLDERS) == S_OK &&
++              IFileOpenDialog_Show(open, NULL) == S_OK && IFileOpenDialog_GetResult(open, &again) == S_OK &&
++              again && IShellItem_GetDisplayName(again, SIGDN_FILESYSPATH, &path) == S_OK &&
++              !wcscmp(path, L"Z:\\tmp\\Drum Kits"), "folder selection with spaces");
++    CoTaskMemFree(path);
++    if (again)
++        IShellItem_Release(again);
++    IFileOpenDialog_Release(open);
++
++    IFileSaveDialog *save = NULL;
++    check(CoCreateInstance(&CLSID_FileSaveDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileSaveDialog,
++                           (void **)&save) == S_OK && save, "create IFileSaveDialog");
++    if (!save)
++        goto done;
++    picked = NULL;
++    path = NULL;
++    check(IFileSaveDialog_SetFileName(save, L"Draft") == S_OK &&
++              IFileSaveDialog_SetDefaultExtension(save, L"wav") == S_OK &&
++              IFileSaveDialog_Show(save, NULL) == S_OK && IFileSaveDialog_GetResult(save, &picked) == S_OK &&
++              picked && IShellItem_GetDisplayName(picked, SIGDN_NORMALDISPLAY, &path) == S_OK &&
++              !wcscmp(path, L"New Mix.wav"), "save uses chosen name and default extension");
++    CoTaskMemFree(path);
++    if (picked)
++        IShellItem_Release(picked);
++    COMDLG_FILTERSPEC save_types[] = {{L"Audio", L"*.wav"}, {L"Notes", L"*.txt"}};
++    picked = NULL;
++    path = NULL;
++    check(IFileSaveDialog_SetFileTypes(save, 2, save_types) == S_OK &&
++              IFileSaveDialog_SetFileTypeIndex(save, 2) == S_OK &&
++              IFileSaveDialog_Show(save, NULL) == S_OK && IFileSaveDialog_GetResult(save, &picked) == S_OK &&
++              picked && IShellItem_GetDisplayName(picked, SIGDN_NORMALDISPLAY, &path) == S_OK &&
++              !wcscmp(path, L"New Mix.txt"), "selected file type updates default extension");
++    CoTaskMemFree(path);
++    if (picked)
++        IShellItem_Release(picked);
++    IFileSaveDialog_Release(save);
++done:
++    CoUninitialize();
++}
++
+ static void test_crt(void)
+ {
+     int (*volatile pabs)(int) = abs;
+@@ -270,6 +351,7 @@ int main(void)
+     test_gdiplus();
+     test_choose_font();
+     test_open_file_filter();
++    test_file_dialog();
+     test_crt();
+     test_console();
+     printf("done fails=%d\n", fails);
+diff --git a/tests/win32_shell_ole.sh b/tests/win32_shell_ole.sh
+index 73ce822e64079d1fb4aa988f7515dde8555b75d8..4d09904846ac43fb36c36042e338b5f233820070 100755
+--- a/tests/win32_shell_ole.sh
++++ b/tests/win32_shell_ole.sh
+@@ -15,19 +15,42 @@ work=$build/win32_shell_ole
+ command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1 || { echo "win32_shell_ole: SKIP (no mingw)"; exit 77; }
+ rm -rf "$work"
+ mkdir -p "$work"
++if command -v xvfb-run >/dev/null && command -v xdotool >/dev/null && pkg-config --exists x11; then
++    cc -O2 -Wall "$root/tests/x11_drop_source.c" -o "$work/send" $(pkg-config --cflags --libs x11) || exit 1
++else
++    echo 'win32_shell_ole: Xdnd SKIP (needs xvfb-run, xdotool and Xlib headers)'
++fi
+ fails=0
+ run() { # run ARCH RUNTIME
+     local d=$work/$1 home
+     mkdir -p "$d"
+     $1-w64-mingw32-gcc -O1 -Wall -o "$d/probe.exe" "$root/tests/win32_shell_ole_probe.c" \
+-        -lshlwapi -lole32 -luser32 -lgdi32 -limm32 || return 1
++        -lshlwapi -lole32 -luser32 -lgdi32 -limm32 -lshell32 || return 1
+     "$bin" "$d/probe.exe" -o "$d/probe" -r "$2" >"$d/relink.log" 2>&1 || { cat "$d/relink.log"; return 1; }
+     if grep -q "not implemented" "$d/relink.log"; then
+         grep "not implemented" "$d/relink.log"
+         return 1
+     fi
+     home=$(mktemp -d "$d/home.XXXXXX")
+-    (cd "$d" && HOME=$home timeout 60 ./probe) >"$d/run.log" 2>&1
++    (
++        cd "$d" || exit 1
++        export HOME=$home
++        if [ -x ../send ]; then
++            timeout 30 xvfb-run -a bash -ec '
++                ANYWIN_BACKEND=x11 TEST_XDND=1 ./probe & pid=$!
++                id=$(xdotool search --sync --onlyvisible --name "anywin drop ready" | head -1)
++                for bad in file://remote/tmp/music file:///tmp/bad%00name file:///tmp/bad%2 file:///tmp/%E0%80%80; do
++                    rc=0
++                    ../send "$id" 83 71 "$bad" || rc=$?
++                    test "$rc" = 1
++                done
++                ../send "$id" 83 71 "$(printf "%b" "# files\r\nfile:///tmp/%C3%89t%C3%A9%201.wav\r\nfile://localhost/tmp/A+B%252\r\n")"
++                wait "$pid"
++            '
++        else
++            timeout 60 ./probe
++        fi
++    ) >"$d/run.log" 2>&1
+     local rc=$?
+     if [ $rc -ne 0 ] || ! grep -q '^done fails=0$' "$d/run.log"; then
+         sed 's/^/  /' "$d/run.log"
+diff --git a/tests/win32_shell_ole_probe.c b/tests/win32_shell_ole_probe.c
+index 8899d62043068f52056007125ca2c158b5c576ff..f35a81cbfd4d65de3c33fb3a51b209cb8efebfd2 100644
+--- a/tests/win32_shell_ole_probe.c
++++ b/tests/win32_shell_ole_probe.c
+@@ -11,6 +11,7 @@
+ #include <imm.h>
+ #include <objbase.h>
+ #include <ole2.h>
++#include <shellapi.h>
+ #include <shlwapi.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -77,8 +78,11 @@ static void shlwapi_checks(void)
+     DeleteFileA("exists.tmp");
+ }
+
+-/* an IDropTarget that only counts references */
++/* Accept a copy of the two local files sent by x11_drop_source. */
+ static LONG target_refs = 1;
++static DWORD owner;
++static int stage;
++static IDataObject *received;
+ static HRESULT WINAPI dt_qi(IDropTarget *t, REFIID iid, void **out)
+ {
+     (void)iid;
+@@ -90,18 +94,62 @@ static ULONG WINAPI dt_addref(IDropTarget *t) { (void)t; return InterlockedIncre
+ static ULONG WINAPI dt_release(IDropTarget *t) { (void)t; return InterlockedDecrement(&target_refs); }
+ static HRESULT WINAPI dt_enter(IDropTarget *t, IDataObject *o, DWORD k, POINTL p, DWORD *e)
+ {
+-    (void)t, (void)o, (void)k, (void)p, (void)e;
++    FORMATETC fmt = {CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
++    CHECK("enter on owner", stage == 0 && GetCurrentThreadId() == owner && k == MK_LBUTTON && *e == DROPEFFECT_COPY);
++    CHECK("file list offered", IDataObject_QueryGetData(o, &fmt) == S_OK);
++    fmt.cfFormat = CF_UNICODETEXT;
++    CHECK("drop excludes clipboard", FAILED(IDataObject_QueryGetData(o, &fmt)));
++    stage = 1;
+     return S_OK;
+ }
+ static HRESULT WINAPI dt_over(IDropTarget *t, DWORD k, POINTL p, DWORD *e)
+ {
+-    (void)t, (void)k, (void)p, (void)e;
++    CHECK("over with screen coordinates", stage == 1 && p.x == 83 && p.y == 71 && *e == DROPEFFECT_COPY);
++    stage = 2;
+     return S_OK;
+ }
+ static HRESULT WINAPI dt_leave(IDropTarget *t) { (void)t; return S_OK; }
+-static IDropTargetVtbl dt_vtbl = {dt_qi, dt_addref, dt_release, dt_enter, dt_over, dt_leave, dt_enter};
++static HRESULT WINAPI dt_drop(IDropTarget *t, IDataObject *o, DWORD k, POINTL p, DWORD *e)
++{
++    CHECK("drop on release", stage == 2 && GetCurrentThreadId() == owner && !k && *e == DROPEFFECT_COPY);
++    received = o;
++    IDataObject_AddRef(o);
++    PostQuitMessage(0);
++    return S_OK;
++}
++static IDropTargetVtbl dt_vtbl = {dt_qi, dt_addref, dt_release, dt_enter, dt_over, dt_leave, dt_drop};
+ static IDropTarget drop_target = {&dt_vtbl};
+
++static void drop_checks(HWND hwnd)
++{
++    owner = GetCurrentThreadId();
++    ShowWindow(hwnd, SW_SHOW);
++    SetWindowTextA(hwnd, "anywin drop ready");
++    MSG msg;
++    while (GetMessageA(&msg, NULL, 0, 0) > 0)
++        DispatchMessageA(&msg);
++    FORMATETC fmt = {CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
++    STGMEDIUM medium = {0};
++    CHECK("retained drop", received && IDataObject_GetData(received, &fmt, &medium) == S_OK);
++    if (received)
++        IDataObject_Release(received);
++    if (!medium.hGlobal)
++        return;
++    HDROP files = (HDROP)medium.hGlobal;
++    WCHAR buf[64];
++    const WCHAR first[] = L"Z:\\tmp\\\x00c9t\x00e9 1.wav";
++    POINT pt, client = {83, 71};
++    ScreenToClient(hwnd, &client);
++    CHECK("client drop point", DragQueryPoint(files, &pt) && pt.x == client.x && pt.y == client.y);
++    CHECK("drop count", DragQueryFileW(files, ~0u, NULL, 0) == 2);
++    CHECK("drop length", DragQueryFileW(files, 0, NULL, 0) == wcslen(first));
++    CHECK("drop UTF-8", DragQueryFileW(files, 0, buf, 64) == wcslen(first) && !wcscmp(buf, first));
++    CHECK("drop localhost", DragQueryFileW(files, 1, buf, 64) && !wcscmp(buf, L"Z:\\tmp\\A+B%2"));
++    CHECK("short buffer", DragQueryFileW(files, 1, buf, 5) == 4 && !wcscmp(buf, L"Z:\\t"));
++    CHECK("out of range", !DragQueryFileW(files, 2, buf, 64));
++    ReleaseStgMedium(&medium);
++}
++
+ static LONG unk_refs = 1;
+ static ULONG WINAPI unk_release(IUnknown *u) { (void)u; return InterlockedDecrement(&unk_refs); }
+ static ULONG WINAPI unk_addref(IUnknown *u) { (void)u; return InterlockedIncrement(&unk_refs); }
+@@ -116,7 +164,7 @@ static IUnknown unk = {&unk_vtbl};
+ static void ole32_checks(void)
+ {
+     CHECK("OleInitialize", SUCCEEDED(OleInitialize(NULL)));
+-    HWND hwnd = CreateWindowExA(0, "STATIC", "drop", WS_OVERLAPPED, 0, 0, 100, 100, NULL, NULL, NULL, NULL);
++    HWND hwnd = CreateWindowExA(0, "STATIC", "drop", WS_OVERLAPPED, 23, 19, 120, 100, NULL, NULL, NULL, NULL);
+     CHECK("window", hwnd != NULL);
+     CHECK("RevokeDragDrop before registering", RevokeDragDrop(hwnd) == DRAGDROP_E_NOTREGISTERED);
+     CHECK("RegisterDragDrop", RegisterDragDrop(hwnd, &drop_target) == S_OK);
+@@ -124,8 +172,32 @@ static void ole32_checks(void)
+     CHECK("RegisterDragDrop twice", RegisterDragDrop(hwnd, &drop_target) == DRAGDROP_E_ALREADYREGISTERED);
+     CHECK("RegisterDragDrop NULL target", RegisterDragDrop(hwnd, NULL) == E_INVALIDARG);
+     CHECK("RegisterDragDrop bad window", RegisterDragDrop((HWND)(ULONG_PTR)0x1234560, &drop_target) == DRAGDROP_E_INVALIDHWND);
++    if (getenv("TEST_XDND"))
++        drop_checks(hwnd);
+     CHECK("RevokeDragDrop", RevokeDragDrop(hwnd) == S_OK && target_refs == 1);
+     CHECK("RevokeDragDrop again", RevokeDragDrop(hwnd) == DRAGDROP_E_NOTREGISTERED);
++    const WCHAR text[] = L"clipboard \x03bb";
++    HGLOBAL src = GlobalAlloc(GMEM_MOVEABLE, sizeof text);
++    memcpy(GlobalLock(src), text, sizeof text);
++    GlobalUnlock(src);
++    CHECK("copy text", OpenClipboard(hwnd) && EmptyClipboard() && SetClipboardData(CF_UNICODETEXT, src) && CloseClipboard());
++    IDataObject *data = NULL;
++    CHECK("OleGetClipboard", OleGetClipboard(&data) == S_OK && data);
++    if (data) {
++        FORMATETC fmt = {CF_UNICODETEXT, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
++        STGMEDIUM copy = {0};
++        CHECK("query text", IDataObject_QueryGetData(data, &fmt) == S_OK);
++        CHECK("get independent text", IDataObject_GetData(data, &fmt, &copy) == S_OK &&
++              copy.tymed == TYMED_HGLOBAL && copy.hGlobal && copy.hGlobal != src);
++        CHECK("clear text", OpenClipboard(hwnd) && EmptyClipboard() && CloseClipboard());
++        CHECK("empty clipboard", FAILED(IDataObject_QueryGetData(data, &fmt)));
++        if (copy.hGlobal) {
++            CHECK("copy survives clear", !wcscmp(GlobalLock(copy.hGlobal), text));
++            GlobalUnlock(copy.hGlobal);
++            ReleaseStgMedium(&copy);
++        }
++        IDataObject_Release(data);
++    }
+     DestroyWindow(hwnd);
+
+     STGMEDIUM m;

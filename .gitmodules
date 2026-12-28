@@ -1,0 +1,3 @@
+[submodule "anywin"]
+	path = anywin
+	url = https://github.com/gringoestrangeiro/anywin.git
