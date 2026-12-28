@@ -1,0 +1,2 @@
+# Preserve the checksummed records, including their original mix of LF and CRLF.
+* -text

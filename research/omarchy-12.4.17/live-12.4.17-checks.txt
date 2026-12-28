@@ -1,0 +1,383 @@
+AnyWin on Omarchy 4.6.3, Live 12.4.17. Output measurements only; samples not retained.
+
+b1
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 44100 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 176400 L/R peaks [3168, 2881] RMS [625.5, 701.2] distinct 176223
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 44100 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+b2
+PID 49618 stream 343 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 44100 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+PID 49618 stream 343 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 176400 L/R peaks [2771, 2992] RMS [606.4, 702.5] distinct 176232
+PID 49618 stream 343 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 44100 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+c1
+PID 51379 stream 483 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 44100 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+PID 51379 stream 483 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 176400 L/R peaks [2993, 3044] RMS [613.6, 741.1] distinct 176244
+PID 51379 stream 483 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 44100 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+c1-48k
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 48000 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 576000 L/R peaks [8998, 8998] RMS [1002.9, 1000.3] distinct 547384
+silent 10ms blocks: 4
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 48000 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+c1-48k-large
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 576000 L/R peaks [8998, 8998] RMS [978.4, 957.6] distinct 549104
+silent 10ms blocks: [1120, 1121, 1122, 1123]
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 48000 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+tone
+REQUEST=1024
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 480000 L/R peaks [86, 86] RMS [61.1, 61.1] distinct 0
+silent 10ms blocks: 0
+positive crossings by second: [440, 440, 440, 440, 440, 440, 440, 440, 440, 440]
+largest step 5
+REQUEST=4096
+PID 51379 stream 530 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 480000 L/R peaks [86, 86] RMS [61.1, 61.1] distinct 0
+silent 10ms blocks: 0
+positive crossings by second: [440, 440, 440, 440, 440, 440, 440, 440, 440, 440]
+largest step 5
+
+drift
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 22050 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 26460 L/R peaks [2287, 2287] RMS [1103.0, 1103.0] distinct 0
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 26460 L/R peaks [3737, 3737] RMS [1092.3, 1092.3] distinct 0
+PID 42791 stream 221 44100 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 26460 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+c2-clip
+PID 77928 stream 805 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 28800 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+PID 77928 stream 805 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 288000 L/R peaks [1421, 1421] RMS [274.7, 274.7] distinct 0
+note onsets (10 ms units): [31, 82, 131, 181, 231, 281, 331, 381, 431, 481, 531, 581]
+estimated pitch (Hz) 235.3
+estimated pitch (Hz) 311.7
+estimated pitch (Hz) 277.5
+estimated pitch (Hz) 328.8
+estimated pitch (Hz) 235.3
+estimated pitch (Hz) 309.7
+PID 77928 stream 805 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 28800 L/R peaks [0, 0] RMS [0.0, 0.0] distinct 0
+
+c2-arr
+PID 77928 stream 805 48000 Hz on alsa_output.pci-0000_0a_00.4.analog-stereo, sink mute=False, stream mute=False
+frames 528000 L/R peaks [1378, 1378] RMS [234.0, 234.0] distinct 0
+note onsets (10 ms units): [114, 164, 214, 264, 314, 364, 414, 464, 514, 565, 614, 664, 714, 764, 814, 864]
+leading and trailing 500ms peaks 0 0
+dominant frequencies (Hz) [139, 277, 554, 831]
+dominant frequencies (Hz) [165, 329, 659, 190]
+dominant frequencies (Hz) [196, 392, 784, 416]
+dominant frequencies (Hz) [155, 311, 622, 933]
+
+GPU checks with the same x64 DXVK DLLs
+
+original-confirm
+window capture 320x240: corner (0, 0, 64) middle (159, 17, 80), clear 62%, red 1734, green 52, blue 301 px
+d3d11_dxvk[x86-64]: FAIL (presented frame not in the window)
+d3d11_dxvk: FAIL
+
+patched-confirm
+window capture 400x300: corner (0, 0, 64) middle (127, 64, 64), clear 67%, red 1734, green 1751, blue 1751 px
+d3d11_dxvk[x86-64]: PASS
+d3d11_dxvk: PASS
+
+original-vulkan_1
+vulkan_conv_probe: 33 checks, 0 failures
+vulkan_1[x86-64]: PASS
+vulkan_1: PASS
+
+vulkan_1
+vulkan_conv_probe: 33 checks, 0 failures
+vulkan_1[x86-64]: PASS
+vulkan_1: PASS
+
+Test suite: original
+wayland PASS
+wayland_stress PASS
+xkb_static PASS
+no_overfit PASS
+check_hooks_core PASS
+check_imports PASS
+managed_pinvoke SKIP
+preflight SKIP
+hello_console PASS
+hello_gui PASS
+todo_smoke PASS
+todo_p0 PASS
+core_clip SKIP
+winsock PASS
+net_exclusive PASS
+schannel PASS
+core_dialog PASS
+user32_menuinfo PASS
+user32_wndenum PASS
+user32_minmax PASS
+user32_cbt PASS
+controls_items PASS
+version_info PASS
+shell32_fileop PASS
+winmm_playsound PASS
+core_listbox PASS
+core_treeview PASS
+core_wsa_async PASS
+core_keys PASS
+core_postq SKIP
+core_wsize PASS
+core_radio PASS
+core_zorder PASS
+core_combo PASS
+dll_basic PASS
+dll_tls PASS
+dll_wrong_arch PASS
+dll_rebase_noreloc PASS
+seh_dispatch PASS
+x86_basic PASS
+k32_interlocked_x86 PASS
+k32_dll_reload PASS
+win32_gaps4 PASS
+ntdll_sysinfo PASS
+k32_cpu_info PASS
+k32_mapimage PASS
+k32_pipe_overlapped PASS
+clr_host_apis PASS
+dll_tls_late SKIP
+k32_misc_gaps PASS
+win32_import_gaps PASS
+dll_regress PASS
+perf_rt PASS
+ucrt_math SKIP
+ucrt_io SKIP
+k32_more FAIL(rc=1)
+k32_export_lookup PASS
+k32_calendar PASS
+shlwapi_paths PASS
+user32_rect PASS
+oleaut32_safearray PASS
+k32_files_time PASS
+k32_threadpool PASS
+k32_thread_priority PASS
+k32_paths PASS
+k32_fileinfo PASS
+core_stack SKIP
+k32_thread_context PASS
+k32_suspend_waits FAIL(rc=1)
+k32_sys_extras PASS
+ntdll_file PASS
+ole32_context PASS
+ntdll_time PASS
+dpnhpast PASS
+user32_display_modes PASS
+msvcp_basic SKIP
+msvcp_more SKIP
+msvcp_rtti SKIP
+msvcp_abi SKIP
+x86_cxx_names SKIP
+advapi32_crypt PASS
+bcrypt PASS
+win32_misc_more PASS
+win32_gaps2 PASS
+xinput PASS
+core_iocp PASS
+core_cs PASS
+win32_dll_gaps PASS
+win32_remaining PASS
+core_console_io PASS
+winmm_volume_unit PASS
+user32_hook PASS
+user32_fullscreen SKIP
+user32_rawinput PASS
+gdiplus_png PASS
+gdiplus_bmp PASS
+gdiplus_jpeg PASS
+gdiplus_gif PASS
+gdiplus_ico PASS
+gdiplus PASS
+gdi_stretch PASS
+gdi_shapes PASS
+gdi_objects PASS
+ucrt_more SKIP
+ucrt_extras SKIP
+msvcrt_undname SKIP
+ntdll_ldr PASS
+mmdevapi PASS
+dsound PASS
+ddraw PASS
+steam_api PASS
+win32_gaps3 PASS
+vulkan_thunks PASS
+vulkan_1 SKIP
+d3d11_dxvk SKIP
+d3d9_dxvk SKIP
+k32_dll_unbundled PASS
+k32_childprog PASS
+k32_datafile PASS
+k32_memlayout PASS
+k32_resupdate PASS
+win32_shell_misc PASS
+user32_misc_exports PASS
+user32_menubar PASS
+user32_invalidate PASS
+gdi_brush_clip PASS
+comctl32_imagelist PASS
+comctl32_toolbar PASS
+comctl32_statusbar PASS
+dwrite_custom PASS
+k32_procdup PASS
+user32_configure PASS
+---- pass=110 fail=2 skip=20
+
+Test suite: patched
+wayland PASS
+wayland_stress PASS
+x11_resize PASS
+xkb_static PASS
+no_overfit PASS
+check_hooks_core PASS
+check_imports PASS
+managed_pinvoke SKIP
+preflight SKIP
+hello_console PASS
+hello_gui PASS
+todo_smoke PASS
+todo_p0 PASS
+core_clip SKIP
+winsock PASS
+net_exclusive PASS
+schannel PASS
+core_dialog PASS
+user32_menuinfo PASS
+user32_wndenum PASS
+user32_minmax PASS
+user32_cbt PASS
+controls_items PASS
+version_info PASS
+shell32_fileop PASS
+winmm_playsound PASS
+core_listbox PASS
+core_treeview PASS
+core_wsa_async PASS
+core_keys PASS
+core_postq SKIP
+core_wsize PASS
+core_radio PASS
+core_zorder PASS
+core_combo PASS
+dll_basic PASS
+dll_tls PASS
+dll_wrong_arch PASS
+dll_rebase_noreloc PASS
+seh_dispatch PASS
+x86_basic PASS
+k32_interlocked_x86 PASS
+k32_dll_reload PASS
+win32_gaps4 PASS
+ntdll_sysinfo PASS
+k32_cpu_info PASS
+k32_mapimage PASS
+k32_pipe_overlapped PASS
+clr_host_apis PASS
+dll_tls_late SKIP
+k32_misc_gaps PASS
+win32_import_gaps PASS
+dll_regress PASS
+perf_rt PASS
+ucrt_math SKIP
+ucrt_io SKIP
+k32_more FAIL(rc=1)
+k32_export_lookup PASS
+k32_calendar PASS
+shlwapi_paths PASS
+user32_rect PASS
+oleaut32_safearray PASS
+k32_files_time PASS
+k32_threadpool PASS
+k32_thread_priority PASS
+k32_paths PASS
+k32_fileinfo PASS
+core_stack SKIP
+k32_thread_context PASS
+k32_suspend_waits PASS
+k32_sys_extras PASS
+ntdll_file PASS
+ole32_context PASS
+ntdll_time PASS
+dpnhpast PASS
+user32_display_modes PASS
+msvcp_basic SKIP
+msvcp_more SKIP
+msvcp_rtti SKIP
+msvcp_abi SKIP
+x86_cxx_names SKIP
+advapi32_crypt PASS
+bcrypt PASS
+win32_misc_more PASS
+win32_gaps2 PASS
+xinput PASS
+core_iocp PASS
+core_cs PASS
+win32_dll_gaps PASS
+win32_remaining PASS
+core_console_io PASS
+winmm_volume_unit PASS
+user32_hook PASS
+user32_fullscreen SKIP
+user32_rawinput PASS
+gdiplus_png PASS
+gdiplus_bmp PASS
+gdiplus_jpeg PASS
+gdiplus_gif PASS
+gdiplus_ico PASS
+gdiplus PASS
+gdi_stretch PASS
+gdi_shapes PASS
+gdi_objects PASS
+ucrt_more SKIP
+ucrt_extras SKIP
+msvcrt_undname SKIP
+ntdll_ldr PASS
+mmdevapi PASS
+dsound PASS
+ddraw PASS
+steam_api PASS
+win32_gaps3 PASS
+vulkan_thunks PASS
+vulkan_1 SKIP
+d3d11_dxvk SKIP
+d3d9_dxvk SKIP
+k32_dll_unbundled PASS
+k32_childprog PASS
+k32_datafile PASS
+k32_memlayout PASS
+k32_resupdate PASS
+win32_shell_misc PASS
+user32_misc_exports PASS
+user32_menubar PASS
+user32_invalidate PASS
+gdi_brush_clip PASS
+comctl32_imagelist PASS
+comctl32_toolbar PASS
+comctl32_statusbar PASS
+dwrite_custom PASS
+k32_procdup PASS
+user32_configure PASS
+---- pass=112 fail=1 skip=20

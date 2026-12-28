@@ -22,3 +22,9 @@ per_game_analysis/
 
 # proprietary programs kept out of the repository entirely (DMCA): the game folder is local only
 game/
+
+# Keep Live downloads, generated installations and offline licenses private.
+ableton_live_*_64.zip
+Ableton Live * Installer-*.bin
+live-12-suite*/
+*.auz

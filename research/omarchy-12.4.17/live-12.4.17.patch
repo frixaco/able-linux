@@ -1,0 +1,2999 @@
+diff --git a/README.md b/README.md
+index 8e06801..f3e6441 100755
+--- a/README.md
++++ b/README.md
+@@ -31,7 +31,7 @@ the memory, ran as one process instead of nine, and took 17 MB on disk instead o
+ | **Fogo Cruzado** | Playable | Nuitka/pygame, sound |
+ | **SuperTuxKart 1.5** | Partial | OpenGL; no game controllers |
+ | **PuTTY** | Partial | Config dialog and SSH sessions |
+-| [**Ableton Live 12 Suite**](docs/LIVE.md) | Partial | Windows Suite 12.4 installer to Linux ELF. Editor, Core Library browser, stereo demo playback and repeated exits tested. |
++| [**Ableton Live 12 Suite**](docs/LIVE.md) | Partial | 12.4 on Debian and 12.4.17 on Omarchy. Core Library, stereo playback and repeated exits tested. On Omarchy, open Sets, add sample folders, drop WAVs from Folio and play Drift from the computer keyboard. Saving and export unverified. |
+ | **Bat To Exe Converter** (64-bit) | Playable | Editor and command line; builds `.exe` files with icon, version information and UPX. Its Run button does not work |
+ 
+ Setup steps for each program, what works, and what is known to be broken:
+@@ -159,15 +159,15 @@ Wayland, anti-cheat) are in the [FAQ](FAQ.md).
+ 
+ ## API coverage
+ 
+-[![Windows APIs implemented](docs/img/badge-api-420d2e0558.svg)](docs/COVERAGE.md)
+-[![sample imports](docs/img/badge-imports-420d2e0558.svg)](docs/COVERAGE.md)
+-[![sample programs](docs/img/badge-programs-420d2e0558.svg)](docs/COVERAGE.md)
+-[![runtime exports](docs/img/badge-apis-420d2e0558.svg)](docs/COVERAGE.md)
++[![Windows APIs implemented](docs/img/badge-api-420d41dda4.svg)](docs/COVERAGE.md)
++[![sample imports](docs/img/badge-imports-420d41dda4.svg)](docs/COVERAGE.md)
++[![sample programs](docs/img/badge-programs-420d41dda4.svg)](docs/COVERAGE.md)
++[![runtime exports](docs/img/badge-apis-420d41dda4.svg)](docs/COVERAGE.md)
+ 
+-[![coverage map](docs/img/progress-420d2e0558.svg)](docs/COVERAGE.md)
++[![coverage map](docs/img/progress-420d41dda4.svg)](docs/COVERAGE.md)
+ 
+ <!-- coverage-text:start -->
+-**Windows APIs implemented: 2,419 / 18,319 (13.20%).** Started modules: 2,419 / 9,083 (26.63%). Sample-program imports: 2,563 / 2,563 (100.00%). Runtime exports: 4,151.
++**Windows APIs implemented: 2,420 / 18,319 (13.21%).** Started modules: 2,420 / 9,083 (26.64%). Sample-program imports: 2,566 / 2,566 (100.00%). Runtime exports: 4,180.
+ <!-- coverage-text:end -->
+ 
+ <sub>One square per API. The denominator is Microsoft's Win32 metadata
+diff --git a/docs/COMPATIBILITY.md b/docs/COMPATIBILITY.md
+index 5849b61..2666cd3 100755
+--- a/docs/COMPATIBILITY.md
++++ b/docs/COMPATIBILITY.md
+@@ -19,7 +19,7 @@ covers what the notes say: a game without anti-cheat support is not playable onl
+ 
+ | Program | Status | What works | Known blockers / workarounds | Last verified |
+ |---|---|---|---|---|
+-| [**Ableton Live 12 Suite**](LIVE.md) | Partial | Editor, opening a Set, Core Library browser, Cabinet loading, stereo demo playback and repeated clean exits in Debian 13 with Xvfb and a PulseAudio monitor | AddOns helper crashes, missing Max extensions and WebView2. License activation, save/export, hardware audio, MIDI and third-party plug-ins unverified. | 2026-12-28, 12.4, local changes on `7d426fb` |
++| [**Ableton Live 12 Suite**](LIVE.md) | Partial | Editor, Core Library, stereo demo playback and repeated clean exits. Cabinet on Debian 13. On Omarchy with a Radeon GPU: Open Live Set, Add Folder, WAV drops from Folio, saving offline instructions, Drift via computer keyboard and PipeWire playback. | AddOns helper crashes, missing Max extensions and WebView2. No audio input or hardware MIDI ports. Activation, Set saving, audio export and third-party plug-ins unverified. | 2026-12-28, 12.4 on `7d426fb` plus changes; 2026-12-29, 12.4.17 on local source |
+ | **Far Cry 5** | Playable (single-player) | Menus, cutscenes and gameplay, voices and sound effects through Core Audio, keyboard and mouse look, fullscreen on a real desktop | Put DXVK's `d3d11.dll` and `dxgi.dll` in the game folder **before relinking**; add `--bundle EasyAntiCheat/EasyAntiCheat_x64.dll` (the path is built at run time, so it is not detected). Anti-cheat and multiplayer are not supported. | 2026-12-03, `6fd5fe3` |
+ | **Grand Theft Auto: San Andreas** (Steam, 32-bit) | Playable | Main menu, settings, starting a new game and gameplay; Direct3D 9 through DXVK on the host GPU; keyboard and mouse (DirectInput 8); the game's 800x600 mode shown scaled to the full screen, centred | Put DXVK's **x32** `d3d9.dll` and `d3d8.dll` next to `gta-sa.exe` **before relinking** (the game's DirectX check loads `d3d8.dll` by name; it renders with D3D9). Sound not verified: it needs the host's 32-bit `libpulse-simple`. | 2026-12-05, `b5d4879` |
+ | **Geometry Dash 2.2** | Playable | Menus and levels, mouse and keyboard, fullscreen, FMOD sound through Core Audio, raw input, online levels over HTTPS | Steam (account, achievements) needs `--steam` and a running Steam client | 2026-12-02, `267e9fa` |
+diff --git a/docs/COVERAGE.md b/docs/COVERAGE.md
+index 481d0ff..8aa2512 100755
+--- a/docs/COVERAGE.md
++++ b/docs/COVERAGE.md
+@@ -6,10 +6,10 @@ Inventory: **Microsoft.Windows.SDK.Win32Metadata 71.0.45-preview** ([release](ht
+ 
+ | Metric | Implemented | Total | Coverage |
+ |---|---:|---:|---:|
+-| Windows APIs | 2,419 | 18,319 | 13.20% |
+-| Windows APIs in started modules | 2,419 | 9,083 | 26.63% |
+-| Sample-program imports | 2,563 | 2,563 | 100.00% |
+-| Runtime exports (including C runtime) | 4,151 | 4,151 | 100.00% |
++| Windows APIs | 2,420 | 18,319 | 13.21% |
++| Windows APIs in started modules | 2,420 | 9,083 | 26.64% |
++| Sample-program imports | 2,566 | 2,566 | 100.00% |
++| Runtime exports (including C runtime) | 4,180 | 4,180 | 100.00% |
+ 
+ The first map section is the full Win32 inventory. The second zooms in on the modules where anywin has started. Green means an implementation exists in the runtime; grey means the function is known but not implemented. The third section is the union of imports across the sample programs, so it answers a different question: whether those particular programs can resolve everything they import.
+ 
+@@ -32,7 +32,7 @@ The first map section is the full Win32 inventory. The second zooms in on the mo
+ | `crypt32` | 229 | 32 | 14.0% |
+ | `secur32` | 89 | 26 | 29.2% |
+ | `bcrypt` | 59 | 25 | 42.4% |
+-| `shell32` | 257 | 22 | 8.6% |
++| `shell32` | 257 | 23 | 8.9% |
+ | `hid` | 45 | 22 | 48.9% |
+ | `iphlpapi` | 207 | 18 | 8.7% |
+ | `setupapi` | 334 | 16 | 4.8% |
+@@ -340,27 +340,33 @@ These runtime exports are either C runtime names or functions that Microsoft's m
+ 
+ | Module | Exports | Functions |
+ |---|---:|---|
+-| `advapi32` | 7 | `RegDeleteKeyA.part.0`, `RegEnumKeyExA.part.0`, `RegEnumValueA.part.0`, `RegOpenKeyExA.part.0`, `RegSetValueA.part.0`, `RegSetValueExA.part.0`, `ReportEventW.part.0` |
++| `advapi32` | 10 | `GetUserNameA.part.0`, `GetUserNameW.part.0`, `RegDeleteKeyA.part.0`, `RegEnumKeyExA.part.0`, `RegEnumValueA.part.0`, `RegOpenKeyExA.part.0`, `RegSetValueA.part.0`, `RegSetValueExA.part.0` … (+2) |
+ | `bcrypt` | 1 | `BCryptDeriveKey.part.0` |
+ | `combase` | 10 | `CoGetApartmentType`, `CoGetContextToken`, `CoGetObjectContext`, `CoRegisterInitializeSpy`, `CoRevokeInitializeSpy`, `CoTaskMemFree`, `CoTaskMemRealloc`, `CoWaitForMultipleHandles` … (+2) |
+ | `comctl32` | 8 | `CreateStatusWindow`, `CreateToolbar`, `DrawStatusText`, `ImageList_AddIcon`, `ImageList_GetFlags`, `ImageList_GetImageRect`, `ImageList_LoadImage`, `ImageList_SetFlags` |
++| `comdlg32` | 1 | `ChooseColorA.part.0` |
++| `dbghelp` | 2 | `SymFromAddr.part.0`, `SymGetSymFromAddr64.part.0` |
+ | `ddraw` | 2 | `DllCanUnloadNow`, `DllGetClassObject` |
+ | `dinput8` | 1 | `DllCanUnloadNow` |
++| `dnsapi` | 1 | `DnsQuery_W.part.0.constprop.0` |
+ | `dpnhpast` | 3 | `DirectPlayNATHelpCreate`, `DllCanUnloadNow`, `DllGetClassObject` |
+ | `dsound` | 2 | `DllCanUnloadNow`, `DllGetClassObject` |
+-| `gdi32` | 39 | `D3DKMTCheckVidPnExclusiveOwnership`, `D3DKMTCloseAdapter`, `D3DKMTCreateDCFromMemory`, `D3DKMTCreateDevice`, `D3DKMTCreateKeyedMutex`, `D3DKMTCreateKeyedMutex2`, `D3DKMTCreateSynchronizationObject`, `D3DKMTCreateSynchronizationObject2` … (+31) |
+-| `gdiplus` | 5 | `GdipCreateBitmapFromGdiDib.part.0`, `GdipGet##Name`, `GdipInitializePalette.cold`, `GdipSet##Name`, `name` |
++| `gdi32` | 40 | `AddFontResourceW.part.0`, `D3DKMTCheckVidPnExclusiveOwnership`, `D3DKMTCloseAdapter`, `D3DKMTCreateDCFromMemory`, `D3DKMTCreateDevice`, `D3DKMTCreateKeyedMutex`, `D3DKMTCreateKeyedMutex2`, `D3DKMTCreateSynchronizationObject` … (+32) |
++| `gdiplus` | 6 | `GdipCreateBitmapFromGdiDib.part.0`, `GdipCreateBitmapFromResource.part.0`, `GdipGet##Name`, `GdipInitializePalette.cold`, `GdipSet##Name`, `name` |
+ | `iphlpapi` | 1 | `GetIfTable2Ex.part.0` |
+-| `kernel32` | 16 | `DelayLoadFailureHook`, `FindFirstFileExA.part.0`, `FreeEnvironmentStrings`, `GetEnvironmentStringsA`, `GetTempFileNameA.part.0`, `InterlockedCompareExchange`, `InterlockedCompareExchange64`, `InterlockedDecrement` … (+8) |
++| `kernel32` | 25 | `DelayLoadFailureHook`, `EnumResourceNamesW.part.0`, `FindFirstFileExA.part.0`, `FreeEnvironmentStrings`, `GetAtomNameA.part.0`, `GetComputerNameExW.part.0`, `GetEnvironmentStringsA`, `GetFullPathNameA.part.0` … (+17) |
+ | `msvcp140` | 204 | `??0?$basic_ios@DU?$char_traits@D@std@@@std@@IEAA@XZ`, `??0?$basic_iostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@@Z`, `??0?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z`, `??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z`, `??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ`, `??0_Lockit@std@@QEAA@H@Z`, `??0_Lockit@std@@QEAA@XZ`, `??1?$basic_ios@DU?$char_traits@D@std@@@std@@UEAA@XZ` … (+196) |
+-| `msvcrt` | 1080 | `??0_CancellationTokenState@details@Concurrency@@AEAA@XZ`, `??0_Condition_variable@details@Concurrency@@QEAA@XZ`, `??0_NonReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_ReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_Scoped_lock@_NonReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_Scoped_lock@_ReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_SpinLock@details@Concurrency@@QEAA@AECJ@Z`, `??0_TaskCollection@details@Concurrency@@QEAA@PEAV_CancellationTokenState@12@@Z` … (+1072) |
++| `msvcrt` | 1081 | `??0_CancellationTokenState@details@Concurrency@@AEAA@XZ`, `??0_Condition_variable@details@Concurrency@@QEAA@XZ`, `??0_NonReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_ReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_Scoped_lock@_NonReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_Scoped_lock@_ReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_SpinLock@details@Concurrency@@QEAA@AECJ@Z`, `??0_TaskCollection@details@Concurrency@@QEAA@PEAV_CancellationTokenState@12@@Z` … (+1073) |
+ | `ntdll` | 42 | `LdrRegisterDllNotification`, `LdrUnregisterDllNotification`, `NtClose`, `NtContinue`, `NtCreateFile`, `NtDelayExecution`, `NtOpenFile`, `NtQueryDirectoryFile` … (+34) |
+ | `opengl32` | 14 | `wglChoosePixelFormat`, `wglChoosePixelFormatARB`, `wglCreateContextAttribsARB`, `wglDescribePixelFormat`, `wglGetDefaultProcAddress`, `wglGetExtensionsStringARB`, `wglGetExtensionsStringEXT`, `wglGetPixelFormat` … (+6) |
+ | `quserex` | 3 | `QueueUserAPCEx`, `QueueUserAPCEx_Fini`, `QueueUserAPCEx_Init` |
+ | `setupapi` | 3 | `CM_Get_Device_IDA`, `CM_Get_Parent`, `CM_Locate_DevNodeA` |
+ | `shcore` | 3 | `GetDpiForMonitor`, `GetProcessDpiAwareness`, `SetProcessDpiAwareness` |
+-| `shlwapi` | 1 | `PathCompactPathA.part.0` |
++| `shell32` | 2 | `SHGetFileInfoA.part.0`, `SHGetFileInfoW.part.0` |
++| `shlwapi` | 3 | `PathCanonicalizeA.part.0`, `PathCanonicalizeW.part.0`, `PathCompactPathA.part.0` |
+ | `steamclient64` | 12 | `Breakpad_SteamMiniDumpInit`, `Breakpad_SteamSetAppID`, `Breakpad_SteamSetSteamID`, `Breakpad_SteamWriteMiniDumpSetComment`, `Breakpad_SteamWriteMiniDumpUsingExceptionInfoWithBuildId`, `CreateInterface`, `Steam_BGetCallback`, `Steam_FreeLastCallback` … (+4) |
++| `user32` | 4 | `EnumChildWindows.part.0`, `EnumDisplayDevicesA.part.0`, `EnumThreadWindows.part.0`, `TranslateMessage.part.0` |
++| `userenv` | 1 | `GetUserProfileDirectoryW.part.0` |
+ | `version` | 2 | `VerLanguageNameA`, `VerLanguageNameW` |
+ | `vulkan_1` | 258 | `vkAcquireNextImage2KHR`, `vkAcquireNextImageKHR`, `vkAllocateCommandBuffers`, `vkAllocateDescriptorSets`, `vkAllocateMemory`, `vkBeginCommandBuffer`, `vkBindBufferMemory`, `vkBindBufferMemory2` … (+250) |
+ | `winmm` | 2 | `PlaySound`, `name` |
+@@ -567,8 +573,8 @@ These runtime exports are either C runtime names or functions that Microsoft's m
+ | `build/win32_import_gaps/x86_64/probe.exe` | 102 | 102 | 100.0% |
+ | `build/win32_misc_more_probe.exe` | 101 | 101 | 100.0% |
+ | `build/win32_remaining_probe.exe` | 123 | 123 | 100.0% |
+-| `build/win32_shell_misc/x86_64/probe.exe` | 95 | 95 | 100.0% |
+-| `build/win32_shell_ole/x86_64/probe.exe` | 83 | 83 | 100.0% |
++| `build/win32_shell_misc/x86_64/probe.exe` | 101 | 101 | 100.0% |
++| `build/win32_shell_ole/x86_64/probe.exe` | 101 | 101 | 100.0% |
+ | `build/winmm_playsound.x86_64/winmm_playsound.exe` | 55 | 55 | 100.0% |
+ | `build/winmm_playsound/winmm_playsound.exe` | 55 | 55 | 100.0% |
+ | `build/winsock_probe.exe` | 72 | 72 | 100.0% |
+diff --git a/docs/LIVE.md b/docs/LIVE.md
+index 85c6c76..14d8323 100755
+--- a/docs/LIVE.md
++++ b/docs/LIVE.md
+@@ -10,21 +10,43 @@ Use a Linux desktop with X11 or XWayland, a Vulkan driver and PulseAudio or Pipe
+ sudo apt install build-essential binutils ca-certificates curl unzip cabextract liblzma5 libbz2-1.0 zlib1g libpulse0 libvulkan1 libxcb1 libx11-6 libgl1
+ ```
+ 
++On Omarchy, use a terminal in the Hyprland session with the GPU's Vulkan driver. If `cabextract` is missing, use `omarchy pkg add cabextract`. Remote desktops can use a different XWayland display without Vulkan presentation support.
++
+ Run these commands as your desktop user from the extracted source directory. Use your original Windows Suite ZIP. You can also pass the installer EXE if all its BIN files are beside it.
+ 
+ ```sh
+-bash tools/live-suite.sh ~/Downloads/ableton_live_suite_12.4_64.zip
+-~/live-12-suite/live
++bash tools/live-suite.sh ~/Downloads/ableton_live_suite_12.4.17_64.zip ~/live-12-suite-12.4.17
++~/live-12-suite-12.4.17/live
+ ```
+ 
+ Use the actual ZIP filename. The installer downloads and checks pinned versions of innoextract and DXVK. It takes Live, the Core Library, Max, devices, helper programs and the Microsoft runtime from your download. It prints the launcher path when ready. A second argument selects a new installation directory. Avoid hidden directories such as `.local`: the indexer can skip the Core Library there. Existing directories are never replaced.
+ 
+-Start without a Set the first time. Live sets up the Core Library and opens its demo automatically. The scan can stay at 100% for several minutes. Wait for it to finish, then check **Instruments** for Analog, Collision and Drift. To open an existing Set, close Live, then pass its `.als` filename to the launcher. Test on a copy. Keep the installed files private.
++Start without a Set the first time. Live sets up the Core Library and opens its demo automatically. The scan can stay at 100% for several minutes. Wait for it to finish, then check **Instruments** for Analog, Collision and Drift. Use **File → Open Live Set** (Ctrl+O) on a copy of a Set. Keep the installed files private.
++
++For a playback check, choose **Authorize later** and press Space once the demo opens. To play it again after the first run, quit Live and run:
++
++```sh
++~/live-12-suite-12.4.17/live "$HOME/live-12-suite-12.4.17/Resources/Core Library/Lessons/Demo Songs/Chuck Sutton - Patience (Live 12 Suite Demo).als"
++```
++
++If Learn View asks for WebView2, close that panel. For sound, check **Settings → Audio → MME/DirectX → Anywin Audio Output DX** and the output assigned to `anywin` in the desktop mixer.
++
++## Local files and offline authorization
++
++Use **Add Folder** under Places to index a sample directory, or drag a local WAV from Folio into the empty area in Session View. The X11/XWayland drop target accepts local files as copies. Open, folder and save dialogs use Zenity or KDialog if available. With neither installed, a desktop session with Python 3, PyGObject and GTK 3 can use the system file picker through the desktop portal. Omarchy opened Folio here. Without a chooser, you can still launch Live with an `.als` path as above.
++
++**Authorization, saving Sets and exporting audio have not been verified.** Choosing **Authorize later** disables saving and exporting. If you choose to spend a license authorization, follow [Ableton's offline instructions](https://help.ableton.com/hc/en-us/articles/360000573444-Authorizing-Live-Offline) from the Linux installation you plan to use. Choose **No Internet on this computer**, enter the displayed hardware code in your Ableton account and drag the downloaded `.auz` from Folio onto the authorization dialog. Ctrl+O tries to open it as a Set. Keep the code, file and saved instructions private. Ableton disables Packs downloads and updates in Live's Browser when authorized offline.
+ 
+ ## Test limits
+ 
+-Live 12.4 opened the editor and played the Suite demo through a virtual stereo output at 44.1 kHz. The official offline dialog displayed a hardware code. **Authorization was not completed.** Choosing **Authorize later** disables saving and exporting. Follow [Ableton's offline instructions](https://help.ableton.com/hc/en-us/articles/360000573444-Authorizing-Live-Offline) on the machine you intend to use. Activation can use a license seat.
++On Omarchy 4.6.3, Live 12.4.17 opened under Hyprland/XWayland with DXVK 3.2.1 on a Radeon RX 9070 XT (RADV). On a separate GPU-backed XWayland display, two fresh profiles indexed 98 devices and 8,295 Core Library entries each. Three launches, including one with the demo filename, produced distinct stereo channels at 44.1 kHz on the onboard analog PipeWire output and exited through File → Quit with status 0. Drift produced notes from Live's computer keyboard on a new MIDI track. Short 48 kHz playback checks also produced stereo output. The owner heard clean playback on wireless earbuds. Latency was not measured.
++
++A fourth launch with networking isolated retained the 48 kHz setting. In a blank Set, a four-note Drift clip played in Session View. Copying it into Arrangement View and duplicating it across four bars at 120 BPM produced 16 note attacks, about half a second apart, with silence before and after.
++
++With networking isolated, **Open Live Set** loaded a copy of the 15-track demo. **Add Folder** indexed a WAV that remained visible after a restart. Dragging a WAV with a space and an accented character in its name from Folio created an audio track and clip with a waveform. The source file stayed intact. Two launches saved identical offline instructions. Live rejected a deliberately invalid `.auz` dropped on the welcome dialog with “Failed to process .auz file.” This checks delivery only. No license was submitted.
++
++Live 12.4 opened the editor and played the Suite demo through a virtual stereo output at 44.1 kHz. The official offline dialog displayed a hardware code.
+ 
+ On Debian 13 with Xvfb, two fresh profiles each registered six places, 98 devices and 8,295 Core Library entries. Both displayed instruments in the browser. The ZIP installation played the Chuck Sutton demo and exited through File → Exit three times in a row. Eight shorter launches with existing profile data also exited normally. Earlier builds sometimes showed an empty browser or crashed on exit. These runs do not rule out intermittent failures.
+ 
+-The AddOns helper can crash independently of the editor. Online add-ons and Add Folder do not work. Learn View needs WebView2. The demo loads Max externals, but some optional extensions are missing. Physical audio, MIDI, third-party plug-ins and a hardware GPU remain unverified. This is a test build, not a production workstation.
++The AddOns helper crashed and restarted independently of the editor on all three 12.4.17 demo runs. Learn View needs WebView2. The demo loads Max externals, but some optional extensions are missing. Live reported no audio input and no external MIDI ports. Recording, hardware MIDI, third-party plug-ins, saving and exporting remain unverified. This is a test build, not a production workstation.
+diff --git a/docs/img/badge-api-420d2e0558.svg b/docs/img/badge-api-420d41dda4.svg
+old mode 100755
+new mode 100644
+similarity index 77%
+rename from docs/img/badge-api-420d2e0558.svg
+rename to docs/img/badge-api-420d41dda4.svg
+index 9171931..285ba85
+--- a/docs/img/badge-api-420d2e0558.svg
++++ b/docs/img/badge-api-420d41dda4.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="234" height="20" role="img" aria-label="Windows APIs implemented: 13.20%"><rect width="180" height="20" fill="#555"/><rect x="180" width="54" height="20" fill="#fe7d37"/><g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle"><text x="90.0" y="14">Windows APIs implemented</text><text x="207.0" y="14">13.20%</text></g></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="234" height="20" role="img" aria-label="Windows APIs implemented: 13.21%"><rect width="180" height="20" fill="#555"/><rect x="180" width="54" height="20" fill="#fe7d37"/><g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle"><text x="90.0" y="14">Windows APIs implemented</text><text x="207.0" y="14">13.21%</text></g></svg>
+\ No newline at end of file
+diff --git a/docs/img/badge-apis-420d2e0558.svg b/docs/img/badge-apis-420d41dda4.svg
+old mode 100755
+new mode 100644
+similarity index 67%
+rename from docs/img/badge-apis-420d2e0558.svg
+rename to docs/img/badge-apis-420d41dda4.svg
+index a001018..fa6592b
+--- a/docs/img/badge-apis-420d2e0558.svg
++++ b/docs/img/badge-apis-420d41dda4.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="157" height="20" role="img" aria-label="runtime exports: 4151"><rect width="117" height="20" fill="#555"/><rect x="117" width="40" height="20" fill="#007ec6"/><g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle"><text x="58.5" y="14">runtime exports</text><text x="137.0" y="14">4151</text></g></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="157" height="20" role="img" aria-label="runtime exports: 4180"><rect width="117" height="20" fill="#555"/><rect x="117" width="40" height="20" fill="#007ec6"/><g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle"><text x="58.5" y="14">runtime exports</text><text x="137.0" y="14">4180</text></g></svg>
+\ No newline at end of file
+diff --git a/docs/img/badge-imports-420d2e0558.svg b/docs/img/badge-imports-420d41dda4.svg
+old mode 100755
+new mode 100644
+similarity index 100%
+rename from docs/img/badge-imports-420d2e0558.svg
+rename to docs/img/badge-imports-420d41dda4.svg
+diff --git a/docs/img/badge-programs-420d2e0558.svg b/docs/img/badge-programs-420d41dda4.svg
+old mode 100755
+new mode 100644
+similarity index 100%
+rename from docs/img/badge-programs-420d2e0558.svg
+rename to docs/img/badge-programs-420d41dda4.svg
+diff --git a/docs/img/progress-420d2e0558.svg b/docs/img/progress-420d41dda4.svg
+old mode 100755
+new mode 100644
+similarity index 94%
+rename from docs/img/progress-420d2e0558.svg
+rename to docs/img/progress-420d41dda4.svg
+index 0b6caba..1fc90de
+--- a/docs/img/progress-420d2e0558.svg
++++ b/docs/img/progress-420d41dda4.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1224" width="1000" height="1224">
+ <rect x="0" y="0" width="1000" height="1224" fill="#0d1117"/>
+-<text x="4.00" y="21.00" font-family="sans-serif" font-size="16" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">Windows APIs implemented: 13.20% (2419/18319)</text>
++<text x="4.00" y="21.00" font-family="sans-serif" font-size="16" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">Windows APIs implemented: 13.21% (2420/18319)</text>
+ <rect x="4" y="32" width="10" height="10" fill="#2ea043"/>
+ <text x="18.00" y="41.00" font-family="sans-serif" font-size="11" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">implemented in anywin</text>
+ <rect x="179" y="32" width="10" height="10" fill="#6e7681"/>
+@@ -433,10 +433,10 @@
+ <rect x="543.08" y="48.00" width="96.35" height="92.74" fill="none" stroke="#0d1117" stroke-width="2"/>
+ <text x="548.08" y="64.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">msi</text>
+ </g>
+-<g><title>shell32: 22/257 (8%)</title>
++<g><title>shell32: 23/257 (8%)</title>
+ <rect x="640.43" y="49.00" width="91.79" height="5.67" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="640.43" y="54.67" width="28.69" height="5.67" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="669.11" y="54.67" width="63.11" height="5.67" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="640.43" y="54.67" width="34.42" height="5.67" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="674.85" y="54.67" width="57.37" height="5.67" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="640.43" y="60.34" width="91.79" height="5.67" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="640.43" y="66.01" width="91.79" height="5.67" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="640.43" y="71.68" width="91.79" height="5.67" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+@@ -2772,7 +2772,7 @@
+ <rect x="997.32" y="659.81" width="1.68" height="7.19" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="996.32" y="658.81" width="3.68" height="9.19" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+-<text x="4.00" y="699.00" font-family="sans-serif" font-size="16" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">Started modules: 26.63% (2419/9083)</text>
++<text x="4.00" y="699.00" font-family="sans-serif" font-size="16" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">Started modules: 26.64% (2420/9083)</text>
+ <rect x="4" y="710" width="10" height="10" fill="#2ea043"/>
+ <text x="18.00" y="719.00" font-family="sans-serif" font-size="11" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">implemented in anywin</text>
+ <rect x="179" y="710" width="10" height="10" fill="#6e7681"/>
+@@ -3093,10 +3093,10 @@
+ <rect x="655.07" y="726.00" width="89.73" height="101.77" fill="none" stroke="#0d1117" stroke-width="2"/>
+ <text x="660.07" y="742.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">ole32</text>
+ </g>
+-<g><title>shell32: 22/257 (8%)</title>
++<g><title>shell32: 23/257 (8%)</title>
+ <rect x="656.07" y="828.77" width="87.73" height="5.33" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="656.07" y="834.10" width="19.50" height="5.33" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="675.57" y="834.10" width="68.23" height="5.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="656.07" y="834.10" width="24.37" height="5.33" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="680.44" y="834.10" width="63.36" height="5.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="656.07" y="839.43" width="87.73" height="5.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="656.07" y="844.76" width="87.73" height="5.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="656.07" y="850.10" width="87.73" height="5.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+@@ -3473,365 +3473,365 @@
+ <rect x="994.33" y="982.71" width="4.67" height="2.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+ <rect x="993.33" y="981.71" width="6.67" height="4.29" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+-<text x="4.00" y="1017.00" font-family="sans-serif" font-size="16" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">Sample-program imports: 100.00% (2563/2563)</text>
++<text x="4.00" y="1017.00" font-family="sans-serif" font-size="16" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">Sample-program imports: 100.00% (2566/2566)</text>
+ <rect x="4" y="1028" width="10" height="10" fill="#2ea043"/>
+ <text x="18.00" y="1037.00" font-family="sans-serif" font-size="11" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">implemented</text>
+ <rect x="109" y="1028" width="10" height="10" fill="#da3633"/>
+ <text x="123.00" y="1037.00" font-family="sans-serif" font-size="11" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">missing</text>
+ <g><title>msvcrt: 588/588 (100%)</title>
+-<rect x="1.00" y="1045.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1053.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1061.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1069.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1077.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1085.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1093.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1101.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1109.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1117.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1125.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1133.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1141.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1149.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1157.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1165.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1173.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1181.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1189.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1197.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="1.00" y="1205.00" width="227.42" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="0.00" y="1044.00" width="229.42" height="170.00" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="1.00" y="1045.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1053.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1061.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1069.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1077.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1085.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1093.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1101.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1109.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1117.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1125.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1133.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1141.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1149.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1157.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1165.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1173.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1181.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1189.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1197.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="1.00" y="1205.00" width="227.15" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="0.00" y="1044.00" width="229.15" height="170.00" fill="none" stroke="#0d1117" stroke-width="2"/>
+ <text x="5.00" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">msvcrt</text>
+ </g>
+ <g><title>kernel32: 583/583 (100%)</title>
+-<rect x="230.42" y="1045.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1053.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1061.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1069.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1077.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1085.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1093.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1101.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1109.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1117.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1125.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1133.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1141.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1149.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1157.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1165.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1173.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1181.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1189.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1197.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="230.42" y="1205.00" width="225.47" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="229.42" y="1044.00" width="227.47" height="170.00" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="234.42" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">kernel32</text>
++<rect x="230.15" y="1045.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1053.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1061.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1069.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1077.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1085.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1093.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1101.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1109.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1117.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1125.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1133.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1141.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1149.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1157.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1165.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1173.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1181.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1189.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1197.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="230.15" y="1205.00" width="225.20" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="229.15" y="1044.00" width="227.20" height="170.00" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="234.15" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">kernel32</text>
+ </g>
+ <g><title>user32: 342/342 (100%)</title>
+-<rect x="457.89" y="1045.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1053.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1061.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1069.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1077.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1085.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1093.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1101.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1109.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1117.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1125.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1133.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1141.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1149.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1157.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1165.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1173.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1181.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1189.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1197.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="457.89" y="1205.00" width="131.44" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="456.89" y="1044.00" width="133.44" height="170.00" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="461.89" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">user32</text>
++<rect x="457.35" y="1045.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1053.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1061.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1069.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1077.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1085.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1093.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1101.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1109.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1117.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1125.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1133.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1141.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1149.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1157.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1165.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1173.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1181.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1189.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1197.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="457.35" y="1205.00" width="131.28" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="456.35" y="1044.00" width="133.28" height="170.00" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="461.35" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">user32</text>
+ </g>
+ <g><title>msvcp140: 192/192 (100%)</title>
+-<rect x="591.32" y="1045.00" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1053.34" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1061.69" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1070.03" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1078.38" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1086.72" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1095.07" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1103.41" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1111.76" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1120.10" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1128.45" width="133.78" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="590.32" y="1044.00" width="135.78" height="93.79" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="595.32" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">msvcp140</text>
++<rect x="590.63" y="1045.00" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1053.34" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1061.69" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1070.03" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1078.38" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1086.72" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1095.07" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1103.41" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1111.76" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1120.10" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1128.45" width="133.62" height="8.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="589.63" y="1044.00" width="135.62" height="93.79" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="594.63" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">msvcp140</text>
+ </g>
+ <g><title>gdi32: 156/156 (100%)</title>
+-<rect x="591.32" y="1138.79" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1147.04" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1155.28" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1163.53" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1171.77" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1180.02" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1188.26" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1196.51" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="591.32" y="1204.75" width="133.78" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="590.32" y="1137.79" width="135.78" height="76.21" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="595.32" y="1153.79" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">gdi32</text>
++<rect x="590.63" y="1138.79" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1147.04" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1155.28" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1163.53" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1171.77" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1180.02" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1188.26" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1196.51" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="590.63" y="1204.75" width="133.62" height="8.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="589.63" y="1137.79" width="135.62" height="76.21" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="594.63" y="1153.79" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">gdi32</text>
+ </g>
+ <g><title>advapi32: 116/116 (100%)</title>
+-<rect x="727.10" y="1045.00" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1053.22" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1061.44" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1069.65" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1077.87" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1086.09" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1094.31" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1102.52" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1110.74" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1118.96" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1127.18" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1135.39" width="74.47" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="726.10" y="1044.00" width="76.47" height="100.61" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="731.10" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">advapi</text>
++<rect x="726.25" y="1045.00" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1053.22" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1061.44" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1069.65" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1077.87" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1086.09" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1094.31" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1102.52" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1110.74" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1118.96" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1127.18" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1135.39" width="74.38" height="8.22" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="725.25" y="1044.00" width="76.38" height="100.61" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="730.25" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">advapi</text>
+ </g>
+ <g><title>gdiplus: 80/80 (100%)</title>
+-<rect x="727.10" y="1145.61" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1153.10" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1160.59" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1168.07" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1175.56" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1183.05" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1190.54" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1198.02" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="727.10" y="1205.51" width="74.47" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="726.10" y="1144.61" width="76.47" height="69.39" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="731.10" y="1160.61" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">gdiplus</text>
++<rect x="726.25" y="1145.61" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1153.10" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1160.59" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1168.07" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1175.56" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1183.05" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1190.54" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1198.02" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="726.25" y="1205.51" width="74.38" height="7.49" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="725.25" y="1144.61" width="76.38" height="69.39" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="730.25" y="1160.61" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">gdiplus</text>
+ </g>
+ <g><title>ws2_32: 70/70 (100%)</title>
+-<rect x="803.58" y="1045.00" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1052.71" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1060.43" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1068.14" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1075.86" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1083.57" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1091.29" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1099.00" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1106.72" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1114.43" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1122.15" width="51.45" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="802.58" y="1044.00" width="53.45" height="86.86" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="807.58" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">ws2_32</text>
++<rect x="802.64" y="1045.00" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1052.71" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1060.43" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1068.14" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1075.86" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1083.57" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1091.29" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1099.00" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1106.72" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1114.43" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1122.15" width="51.39" height="7.71" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="801.64" y="1044.00" width="53.39" height="86.86" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="806.64" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">ws2_32</text>
+ </g>
+ <g><title>winmm: 67/67 (100%)</title>
+-<rect x="803.58" y="1131.86" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1139.98" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1148.09" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1156.20" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1164.32" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1172.43" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1180.54" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1188.66" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1196.77" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="803.58" y="1204.89" width="51.45" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="802.58" y="1130.86" width="53.45" height="83.14" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="807.58" y="1146.86" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">winmm</text>
++<rect x="802.64" y="1131.86" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1139.98" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1148.09" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1156.20" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1164.32" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1172.43" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1180.54" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1188.66" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1196.77" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="802.64" y="1204.89" width="51.39" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="801.64" y="1130.86" width="53.39" height="83.14" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="806.64" y="1146.86" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">winmm</text>
+ </g>
+-<g><title>ole32: 35/35 (100%)</title>
+-<rect x="857.03" y="1045.00" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1052.58" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1060.15" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1067.73" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1075.30" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1082.88" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="856.03" y="1044.00" width="48.92" height="47.45" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="861.03" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">ole32</text>
++<g><title>ole32: 36/36 (100%)</title>
++<rect x="856.03" y="1045.00" width="48.18" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1052.59" width="48.18" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1060.18" width="48.18" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1067.76" width="48.18" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1075.35" width="48.18" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1082.94" width="48.18" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="855.03" y="1044.00" width="50.18" height="47.53" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="860.03" y="1060.00" font-family="sans-serif" font-size="12" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">ole32</text>
+ </g>
+ <g><title>opengl32: 35/35 (100%)</title>
+-<rect x="905.95" y="1045.00" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="905.95" y="1052.58" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="905.95" y="1060.15" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="905.95" y="1067.73" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="905.95" y="1075.30" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="905.95" y="1082.88" width="46.92" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="904.95" y="1044.00" width="48.92" height="47.45" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="909.95" y="1060.00" font-family="sans-serif" font-size="8" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">opengl32</text>
++<rect x="906.21" y="1045.00" width="46.79" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="906.21" y="1052.59" width="46.79" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="906.21" y="1060.18" width="46.79" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="906.21" y="1067.76" width="46.79" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="906.21" y="1075.35" width="46.79" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="906.21" y="1082.94" width="46.79" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="905.21" y="1044.00" width="48.79" height="47.53" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="910.21" y="1060.00" font-family="sans-serif" font-size="8" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">opengl32</text>
+ </g>
+ <g><title>comctl32: 33/33 (100%)</title>
+-<rect x="954.87" y="1045.00" width="44.13" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="954.87" y="1052.58" width="44.13" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="954.87" y="1060.15" width="44.13" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="954.87" y="1067.73" width="44.13" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="954.87" y="1075.30" width="44.13" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="954.87" y="1082.88" width="44.13" height="7.58" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="953.87" y="1044.00" width="46.13" height="47.45" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="955.00" y="1045.00" width="44.00" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="955.00" y="1052.59" width="44.00" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="955.00" y="1060.18" width="44.00" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="955.00" y="1067.76" width="44.00" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="955.00" y="1075.35" width="44.00" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="955.00" y="1082.94" width="44.00" height="7.59" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="954.00" y="1044.00" width="46.00" height="47.53" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>oleaut32: 33/33 (100%)</title>
+-<rect x="857.03" y="1092.45" width="50.50" height="7.94" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1100.39" width="50.50" height="7.94" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1108.33" width="50.50" height="7.94" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1116.27" width="50.50" height="7.94" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1124.21" width="50.50" height="7.94" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="856.03" y="1091.45" width="52.50" height="41.69" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="861.03" y="1107.45" font-family="sans-serif" font-size="8" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">oleaut32</text>
++<rect x="856.03" y="1092.53" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1100.38" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1108.22" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1116.07" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1123.92" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="855.03" y="1091.53" width="53.01" height="41.24" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="860.03" y="1107.53" font-family="sans-serif" font-size="8" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">oleaut32</text>
++</g>
++<g><title>shlwapi: 33/33 (100%)</title>
++<rect x="856.03" y="1133.77" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1141.62" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1149.46" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1157.31" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1165.16" width="51.01" height="7.85" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="855.03" y="1132.77" width="53.01" height="41.24" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="860.03" y="1148.77" font-family="sans-serif" font-size="10" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">shlwapi</text>
+ </g>
+ <g><title>crypt32: 32/32 (100%)</title>
+-<rect x="857.03" y="1134.14" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1141.83" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1149.52" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1157.20" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1164.89" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="856.03" y="1133.14" width="52.50" height="40.43" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="861.03" y="1149.14" font-family="sans-serif" font-size="10" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">crypt32</text>
+-</g>
+-<g><title>shlwapi: 32/32 (100%)</title>
+-<rect x="857.03" y="1174.57" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1182.26" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1189.94" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1197.63" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="857.03" y="1205.31" width="50.50" height="7.69" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="856.03" y="1173.57" width="52.50" height="40.43" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="861.03" y="1189.57" font-family="sans-serif" font-size="10" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">shlwapi</text>
++<rect x="856.03" y="1175.01" width="51.01" height="7.60" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1182.61" width="51.01" height="7.60" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1190.21" width="51.01" height="7.60" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1197.80" width="51.01" height="7.60" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="856.03" y="1205.40" width="51.01" height="7.60" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="855.03" y="1174.01" width="53.01" height="39.99" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="860.03" y="1190.01" font-family="sans-serif" font-size="10" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">crypt32</text>
+ </g>
+ <g><title>bcrypt: 25/25 (100%)</title>
+-<rect x="909.53" y="1092.45" width="48.82" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1100.11" width="48.82" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1107.77" width="48.82" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1115.43" width="48.82" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="908.53" y="1091.45" width="50.82" height="32.63" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="913.53" y="1107.45" font-family="sans-serif" font-size="11" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">bcrypt</text>
++<rect x="909.04" y="1092.53" width="47.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1100.31" width="47.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1108.10" width="47.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1115.88" width="47.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="908.04" y="1091.53" width="49.98" height="33.14" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="913.04" y="1107.53" font-family="sans-serif" font-size="11" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">bcrypt</text>
+ </g>
+-<g><title>shell32: 20/20 (100%)</title>
+-<rect x="960.35" y="1092.45" width="38.65" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="960.35" y="1100.11" width="38.65" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="960.35" y="1107.77" width="38.65" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="960.35" y="1115.43" width="38.65" height="7.66" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="959.35" y="1091.45" width="40.65" height="32.63" fill="none" stroke="#0d1117" stroke-width="2"/>
+-<text x="964.35" y="1107.45" font-family="sans-serif" font-size="10" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">shell</text>
++<g><title>shell32: 21/21 (100%)</title>
++<rect x="959.02" y="1092.53" width="39.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="959.02" y="1100.31" width="39.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="959.02" y="1108.10" width="39.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="959.02" y="1115.88" width="39.98" height="7.78" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="958.02" y="1091.53" width="41.98" height="33.14" fill="none" stroke="#0d1117" stroke-width="2"/>
++<text x="963.02" y="1107.53" font-family="sans-serif" font-size="10" fill="#ffffff" stroke="#0d1117" stroke-width="3" paint-order="stroke">shell</text>
+ </g>
+ <g><title>ntdll: 15/15 (100%)</title>
+-<rect x="909.53" y="1125.08" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1132.25" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1139.41" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1146.57" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="908.53" y="1124.08" width="32.46" height="30.65" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="909.04" y="1125.67" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1132.78" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1139.89" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1147.01" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="908.04" y="1124.67" width="32.63" height="30.45" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>setupapi: 15/15 (100%)</title>
+-<rect x="909.53" y="1155.74" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1162.90" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1170.06" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1177.23" width="30.46" height="7.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="908.53" y="1154.74" width="32.46" height="30.65" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="909.04" y="1156.12" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1163.23" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1170.35" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1177.46" width="30.63" height="7.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="908.04" y="1155.12" width="32.63" height="30.45" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>imm32: 14/14 (100%)</title>
+-<rect x="909.53" y="1186.39" width="30.46" height="8.87" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1195.26" width="30.46" height="8.87" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="909.53" y="1204.13" width="30.46" height="8.87" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="908.53" y="1185.39" width="32.46" height="28.61" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="909.04" y="1186.58" width="30.63" height="8.81" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1195.38" width="30.63" height="8.81" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="909.04" y="1204.19" width="30.63" height="8.81" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="908.04" y="1185.58" width="32.63" height="28.42" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>dbghelp: 10/10 (100%)</title>
+-<rect x="941.99" y="1125.08" width="30.79" height="9.12" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="941.99" y="1134.20" width="30.79" height="9.12" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="940.99" y="1124.08" width="32.79" height="20.23" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="941.67" y="1125.67" width="30.96" height="9.05" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="941.67" y="1134.72" width="30.96" height="9.05" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="940.67" y="1124.67" width="32.96" height="20.10" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>comdlg32: 8/8 (100%)</title>
+-<rect x="974.77" y="1125.08" width="24.23" height="9.12" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="974.77" y="1134.20" width="24.23" height="9.12" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="973.77" y="1124.08" width="26.23" height="20.23" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="974.63" y="1125.67" width="24.37" height="9.05" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="974.63" y="1134.72" width="24.37" height="9.05" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="973.63" y="1124.67" width="26.37" height="20.10" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>iphlpapi: 7/7 (100%)</title>
+-<rect x="941.99" y="1145.31" width="19.74" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="941.99" y="1151.77" width="19.74" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="941.99" y="1158.22" width="19.74" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="940.99" y="1144.31" width="21.74" height="21.36" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="941.67" y="1145.77" width="19.86" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="941.67" y="1152.17" width="19.86" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="941.67" y="1158.58" width="19.86" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="940.67" y="1144.77" width="21.86" height="21.22" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>dsound: 6/6 (100%)</title>
+-<rect x="963.73" y="1145.31" width="16.64" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="963.73" y="1151.77" width="16.64" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="963.73" y="1158.22" width="16.64" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="962.73" y="1144.31" width="18.64" height="21.36" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="963.53" y="1145.77" width="16.74" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="963.53" y="1152.17" width="16.74" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="963.53" y="1158.58" width="16.74" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="962.53" y="1144.77" width="18.74" height="21.22" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>ncrypt: 6/6 (100%)</title>
+-<rect x="982.36" y="1145.31" width="16.64" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="982.36" y="1151.77" width="16.64" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="982.36" y="1158.22" width="16.64" height="6.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="981.36" y="1144.31" width="18.64" height="21.36" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="982.26" y="1145.77" width="16.74" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="982.26" y="1152.17" width="16.74" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="982.26" y="1158.58" width="16.74" height="6.41" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="981.26" y="1144.77" width="18.74" height="21.22" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>version: 6/6 (100%)</title>
+-<rect x="941.99" y="1166.67" width="19.96" height="8.06" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="941.99" y="1174.73" width="19.96" height="8.06" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="940.99" y="1165.67" width="21.96" height="18.12" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="941.67" y="1166.98" width="20.08" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="941.67" y="1174.99" width="20.08" height="8.00" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="940.67" y="1165.98" width="22.08" height="18.01" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>hid: 5/5 (100%)</title>
+-<rect x="941.99" y="1184.79" width="19.96" height="6.55" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="941.99" y="1191.35" width="19.96" height="6.55" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="940.99" y="1183.79" width="21.96" height="15.10" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="941.67" y="1184.99" width="20.08" height="6.50" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="941.67" y="1191.49" width="20.08" height="6.50" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="940.67" y="1183.99" width="22.08" height="15.01" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>rpcrt4: 5/5 (100%)</title>
+-<rect x="941.99" y="1199.90" width="19.96" height="6.55" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="941.99" y="1206.45" width="19.96" height="6.55" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="940.99" y="1198.90" width="21.96" height="15.10" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="941.67" y="1199.99" width="20.08" height="6.50" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="941.67" y="1206.50" width="20.08" height="6.50" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="940.67" y="1198.99" width="22.08" height="15.01" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>ddraw: 4/4 (100%)</title>
+-<rect x="963.95" y="1166.67" width="16.53" height="6.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="963.95" y="1172.83" width="16.53" height="6.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="962.95" y="1165.67" width="18.53" height="14.32" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="963.75" y="1166.98" width="16.63" height="6.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="963.75" y="1173.10" width="16.63" height="6.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="962.75" y="1165.98" width="18.63" height="14.23" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>usp10: 4/4 (100%)</title>
+-<rect x="982.47" y="1166.67" width="16.53" height="6.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="982.47" y="1172.83" width="16.53" height="6.16" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="981.47" y="1165.67" width="18.53" height="14.32" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="982.37" y="1166.98" width="16.63" height="6.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="982.37" y="1173.10" width="16.63" height="6.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="981.37" y="1165.98" width="18.63" height="14.23" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>winhttp: 4/4 (100%)</title>
+-<rect x="963.95" y="1180.99" width="11.65" height="8.72" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="963.95" y="1189.71" width="11.65" height="8.72" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="962.95" y="1179.99" width="13.65" height="19.43" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="963.75" y="1181.21" width="11.72" height="8.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="963.75" y="1189.86" width="11.72" height="8.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="962.75" y="1180.21" width="13.72" height="19.31" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>secur32: 3/3 (100%)</title>
+-<rect x="963.95" y="1200.42" width="11.65" height="6.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="963.95" y="1206.71" width="11.65" height="6.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="962.95" y="1199.42" width="13.65" height="14.58" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="963.75" y="1200.52" width="11.72" height="6.24" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="963.75" y="1206.76" width="11.72" height="6.24" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="962.75" y="1199.52" width="13.72" height="14.48" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>dnsapi: 2/2 (100%)</title>
+-<rect x="977.60" y="1180.99" width="9.70" height="9.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="976.60" y="1179.99" width="11.70" height="11.34" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="977.47" y="1181.21" width="9.76" height="9.26" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="976.47" y="1180.21" width="11.76" height="11.26" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>xinput1_4: 2/2 (100%)</title>
+-<rect x="989.30" y="1180.99" width="9.70" height="9.34" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="988.30" y="1179.99" width="11.70" height="11.34" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="989.24" y="1181.21" width="9.76" height="9.26" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="988.24" y="1180.21" width="11.76" height="11.26" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>cfgmgr32: 1/1 (100%)</title>
+-<rect x="977.60" y="1192.33" width="6.78" height="5.56" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="976.60" y="1191.33" width="8.78" height="7.56" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="977.47" y="1192.47" width="6.82" height="5.51" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="976.47" y="1191.47" width="8.82" height="7.51" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>combase: 1/1 (100%)</title>
+-<rect x="977.60" y="1199.88" width="6.78" height="5.56" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="976.60" y="1198.88" width="8.78" height="7.56" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="977.47" y="1199.98" width="6.82" height="5.51" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="976.47" y="1198.98" width="8.82" height="7.51" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>dinput8: 1/1 (100%)</title>
+-<rect x="977.60" y="1207.44" width="6.78" height="5.56" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="976.60" y="1206.44" width="8.78" height="7.56" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="977.47" y="1207.49" width="6.82" height="5.51" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="976.47" y="1206.49" width="8.82" height="7.51" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>dwrite: 1/1 (100%)</title>
+-<rect x="986.37" y="1192.33" width="5.31" height="7.07" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="985.37" y="1191.33" width="7.31" height="9.07" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="986.29" y="1192.47" width="5.35" height="7.01" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="985.29" y="1191.47" width="7.35" height="9.01" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>propsys: 1/1 (100%)</title>
+-<rect x="993.69" y="1192.33" width="5.31" height="7.07" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="992.69" y="1191.33" width="7.31" height="9.07" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="993.65" y="1192.47" width="5.35" height="7.01" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="992.65" y="1191.47" width="7.35" height="9.01" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>userenv: 1/1 (100%)</title>
+-<rect x="986.37" y="1201.40" width="7.75" height="4.80" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="985.37" y="1200.40" width="9.75" height="6.80" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="986.29" y="1201.48" width="7.80" height="4.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="985.29" y="1200.48" width="9.80" height="6.76" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>wintrust: 1/1 (100%)</title>
+-<rect x="986.37" y="1208.20" width="7.75" height="4.80" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="985.37" y="1207.20" width="9.75" height="6.80" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="986.29" y="1208.24" width="7.80" height="4.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="985.29" y="1207.24" width="9.80" height="6.76" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ <g><title>xinput1_3: 1/1 (100%)</title>
+-<rect x="996.12" y="1201.40" width="2.88" height="11.60" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+-<rect x="995.12" y="1200.40" width="4.88" height="13.60" fill="none" stroke="#0d1117" stroke-width="2"/>
++<rect x="996.10" y="1201.48" width="2.90" height="11.52" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
++<rect x="995.10" y="1200.48" width="4.90" height="13.52" fill="none" stroke="#0d1117" stroke-width="2"/>
+ </g>
+ </svg>
+diff --git a/runtime/com.c b/runtime/com.c
+index 1873586..d4a8891 100755
+--- a/runtime/com.c
++++ b/runtime/com.c
+@@ -1,7 +1,7 @@
+ /* anywin runtime - COM and OLE Automation basics (ole32, combase, oleaut32, comctl32).
+- * The registered classes are Core Audio's MMDeviceEnumerator (mmdevapi.c), DirectSound and DirectSound8
+- * (dsound.c) and DirectDraw (ddraw.c); creating any other object fails with REGDB_E_CLASSNOTREG, and
+- * initialization succeeds. BSTRs use the standard layout: a 32-bit byte count followed by the UTF-16
++ * Registered classes: MMDeviceEnumerator, DirectSound and DirectSound8, DirectDraw and the file
++ * dialogs. Unknown classes fail with REGDB_E_CLASSNOTREG. Initialization succeeds.
++ * BSTRs use the standard layout: a 32-bit byte count followed by the UTF-16
+  * characters and a terminator, so SysStringLen reads the length back. */
+ #include "aw.h"
+ #include <stdlib.h>
+@@ -35,6 +35,7 @@ ALIAS(kernel32, RoUninitialize, __aw_combase_RoUninitialize);
+ HRESULT aw_mmdevapi_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
+ HRESULT aw_dsound_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
+ HRESULT aw_ddraw_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
++HRESULT aw_file_dialog_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out);
+ 
+ API(ole32, HRESULT, CoCreateInstance, (const void *clsid, void *outer, DWORD ctx, const void *iid, void **out))
+ {
+@@ -43,6 +44,8 @@ API(ole32, HRESULT, CoCreateInstance, (const void *clsid, void *outer, DWORD ctx
+         hr = aw_dsound_create(clsid, outer, ctx, iid, out);
+     if (hr == REGDB_E_CLASSNOTREG)
+         hr = aw_ddraw_create(clsid, outer, ctx, iid, out);
++    if (hr == REGDB_E_CLASSNOTREG)
++        hr = aw_file_dialog_create(clsid, outer, ctx, iid, out);
+     return hr; /* REGDB_E_CLASSNOTREG for other classes */
+ }
+ 
+diff --git a/runtime/comdlg32.c b/runtime/comdlg32.c
+index baf307b..e15be00 100755
+--- a/runtime/comdlg32.c
++++ b/runtime/comdlg32.c
+@@ -1,5 +1,5 @@
+ /* comdlg32: file open/save and color/font choosers. The runtime has no widget toolkit of its own,
+- * so each dialog runs the desktop's chooser program (zenity, else kdialog) and reads the answer
++ * so each dialog runs a desktop chooser (zenity, kdialog or the desktop portal) and reads the answer
+  * from its standard output. When no chooser is installed the dialog reports cancel
+  * (FALSE with CommDlgExtendedError 0), which is what a user who dismisses it would see. */
+ #include "aw.h"
+@@ -89,6 +89,7 @@ API(comdlg32, DWORD, CommDlgExtendedError, (void)) { return cderr; }
+  * (cancel), -1 when the program could not be started. */
+ static int run_capture(char *const argv[], char *out, size_t cap)
+ {
++    out[0] = 0;
+     int ep[2], op[2];
+     if (pipe2(ep, O_CLOEXEC) != 0)
+         return -1;
+@@ -142,8 +143,10 @@ static int run_capture(char *const argv[], char *out, size_t cap)
+     out[len] = 0;
+     close(op[0]);
+     int st = 0;
+-    waitpid(pid, &st, 0);
+-    return WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 0 : 1;
++    while (waitpid(pid, &st, 0) < 0)
++        if (errno != EINTR)
++            return 1;
++    return len + 1 < cap && WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 0 : 1;
+ }
+ 
+ /* Runs the first chooser installed; returns the run_capture result of that chooser */
+@@ -203,25 +206,52 @@ static void filters_parse(filters_t *f, const void *list, int wide)
+     f->count = n / 2;
+ }
+ 
++enum file_mode { OPEN_FILE, SAVE_FILE, PICK_FOLDER };
++
++/* Optional desktop fallback when neither chooser command is installed. GTK runs in an
++ * isolated child, never in the ELF. Pass all application data as argv, not as source. */
++static const char portal_chooser[] =
++    "import os, sys\n"
++    "os.environ['GTK_USE_PORTAL']='1'\n"
++    "try:\n"
++    " import gi\n"
++    " gi.require_version('Gtk','3.0')\n"
++    " from gi.repository import Gtk\n"
++    "except (ImportError, ValueError): sys.exit(1)\n"
++    "action, title, initial = sys.argv[1:4]\n"
++    "d = Gtk.FileChooserNative.new(title, None, getattr(Gtk.FileChooserAction,action), None, None)\n"
++    "if initial:\n"
++    " folder, name = os.path.split(initial)\n"
++    " if folder: d.set_current_folder(folder)\n"
++    " if action=='SAVE': d.set_current_name(name)\n"
++    " elif name: d.set_filename(initial)\n"
++    "d.set_do_overwrite_confirmation(True)\n"
++    "for label, patterns in zip(sys.argv[4::2],sys.argv[5::2]):\n"
++    " f = Gtk.FileFilter()\n"
++    " f.set_name(label)\n"
++    " for p in patterns.split(): f.add_pattern('*' if p=='*.*' else p)\n"
++    " d.add_filter(f)\n"
++    "if d.run()!=Gtk.ResponseType.ACCEPT or not d.get_filename(): sys.exit(1)\n"
++    "print(d.get_filename())\n";
++
+ /* Runs the file chooser. On success *result is a malloc'd Windows path. Returns 1 or 0. */
+-static int file_dialog(int save, int overwrite, const char *title, const char *dir_win, const char *file_win,
++static int file_dialog(enum file_mode mode, int overwrite, const char *title, const char *dir_win, const char *file_win,
+                        filters_t *f, DWORD index, char **result)
+ {
++    int save = mode == SAVE_FILE, folder = mode == PICK_FOLDER;
+     char initial[4096] = "";
+-    if (file_win && *file_win) {
+-        char *fu = aw_unix_path(file_win);
+-        snprintf(initial, sizeof initial, "%s", fu ? fu : "");
+-        free(fu);
+-    } else if (dir_win && *dir_win) {
+-        char *du = aw_unix_path(dir_win);
+-        snprintf(initial, sizeof initial, "%s/", du ? du : "");
+-        free(du);
+-    }
++    char *file = aw_unix_path(file_win), *dir = aw_unix_path(dir_win);
++    if (dir && *dir && (!file || *file != '/'))
++        snprintf(initial, sizeof initial, "%s/%s", dir, file ? file : "");
++    else if (file)
++        snprintf(initial, sizeof initial, "%s", file);
++    free(file);
++    free(dir);
+     /* the selected filter is offered first */
+-    int sel = index >= 1 && (int)index <= f->count ? (int)index - 1 : 0;
++    int sel = index >= 1 && index <= (DWORD)f->count ? (int)index - 1 : 0;
+     char *filt[32][2];
+     int nf = 0;
+-    if (f->count) {
++    if (!folder && f->count) {
+         filt[nf][0] = f->items[sel * 2];
+         filt[nf][1] = f->items[sel * 2 + 1];
+         nf++;
+@@ -242,7 +272,10 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
+     z[zi++] = "zenity";
+     z[zi++] = "--file-selection";
+     z[zi++] = "--title";
+-    z[zi++] = (char *)(title && *title ? title : save ? "Save As" : "Open");
++    char *caption = (char *)(title && *title ? title : save ? "Save As" : "Open");
++    z[zi++] = caption;
++    if (folder)
++        z[zi++] = "--directory";
+     if (save)
+         z[zi++] = "--save";
+     if (save && overwrite)
+@@ -258,7 +291,7 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
+     z[zi] = NULL;
+     /* kdialog takes a start folder and a filter line of "patterns|name" */
+     k[ki++] = "kdialog";
+-    k[ki++] = save ? "--getsavefilename" : "--getopenfilename";
++    k[ki++] = folder ? "--getexistingdirectory" : save ? "--getsavefilename" : "--getopenfilename";
+     k[ki++] = initial[0] ? initial : (char *)".";
+     if (nf) {
+         snprintf(bufs[bi], sizeof bufs[bi], "%s|%s", filt[0][1], filt[0][0]);
+@@ -268,9 +301,18 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
+     char out[8192];
+     int used_kde = 0;
+     int r = run_chooser(z, k, out, sizeof out, &used_kde);
+-    (void)used_kde;
++    if (r == -1 && getenv("DBUS_SESSION_BUS_ADDRESS")) {
++        char *args[8 + 2 * 32] = {"python3", "-I", "-c", (char *)portal_chooser,
++                                 folder ? "SELECT_FOLDER" : save ? "SAVE" : "OPEN", caption, initial};
++        for (int i = 0; i < nf; i++) {
++            args[7 + 2 * i] = filt[i][0];
++            args[8 + 2 * i] = filt[i][1];
++        }
++        r = run_capture(args, out, sizeof out);
++    }
+     strip_eol(out);
+-    if (r != 0 || !out[0]) {
++    /* aw_win_path adds a drive prefix. Never truncate a selected save path. */
++    if (r != 0 || !out[0] || strlen(out) > 4093) {
+         cderr = 0;
+         return 0;
+     }
+@@ -333,8 +375,8 @@ static int common_file(OPENFILENAME_L *o, int wide, int save)
+     filters_t f;
+     filters_parse(&f, o->lpstrFilter, wide);
+     char *result = NULL;
+-    int ok = file_dialog(save, (o->Flags & OFN_OVERWRITEPROMPT) != 0, title, dir, file, &f, o->nFilterIndex,
+-                         &result);
++    int ok = file_dialog(save ? SAVE_FILE : OPEN_FILE, (o->Flags & OFN_OVERWRITEPROMPT) != 0,
++                         title, dir, file, &f, o->nFilterIndex, &result);
+     if (ok && result) {
+         ok = store_file(o, wide, result);
+     }
+@@ -351,6 +393,303 @@ API(comdlg32, BOOL, GetOpenFileNameW, (OPENFILENAME_L * o)) { return common_file
+ API(comdlg32, BOOL, GetSaveFileNameA, (OPENFILENAME_L * o)) { return common_file(o, 0, 1); }
+ API(comdlg32, BOOL, GetSaveFileNameW, (OPENFILENAME_L * o)) { return common_file(o, 1, 1); }
+ 
++/* ---- Common Item Dialog: a single filesystem file or folder -------------------------- */
++#define E_NOTIMPL ((HRESULT)0x80004001u)
++#define E_NOINTERFACE ((HRESULT)0x80004002u)
++#define E_POINTER ((HRESULT)0x80004003u)
++#define E_FAIL ((HRESULT)0x80004005u)
++#define E_OUTOFMEMORY ((HRESULT)0x8007000eu)
++#define E_INVALIDARG ((HRESULT)0x80070057u)
++#define FOS_PICKFOLDERS 0x20
++#define SIGDN_FILESYSPATH 0x80058000u
++
++typedef struct { DWORD a; WORD b, c; BYTE d[8]; } GUID;
++static const GUID CLSID_FileOpenDialog = {0xdc1c5a9c, 0xe88a, 0x4dde, {0xa5,0xa1,0x60,0xf8,0x2a,0x20,0xae,0xf7}};
++static const GUID CLSID_FileSaveDialog = {0xc0b4e2f3, 0xba21, 0x4773, {0x8d,0xba,0x33,0x5e,0xc9,0x46,0xeb,0x8b}};
++static const GUID IID_IUnknown = {0, 0, 0, {0xc0,0,0,0,0,0,0,0x46}};
++static const GUID IID_IShellItem = {0x43826d1e, 0xe718, 0x42ee, {0xbc,0x55,0xa1,0xe2,0x61,0xc3,0x7b,0xfe}};
++static const GUID IID_IModalWindow = {0xb4db1657, 0x70d7, 0x485e, {0x8e,0x3e,0x6f,0xcb,0x5a,0x5c,0x18,0x02}};
++static const GUID IID_IFileDialog = {0x42f85136, 0xdb7e, 0x439c, {0x85,0xf1,0xe4,0x07,0x5d,0x13,0x5f,0xc8}};
++static const GUID IID_IFileOpenDialog = {0xd57c7288, 0xd4ad, 0x4768, {0xbe,0x02,0x9d,0x96,0x95,0x32,0xd9,0x60}};
++static const GUID IID_IFileSaveDialog = {0x84bccd23, 0x5fde, 0x4cdb, {0xae,0xa4,0xaf,0x64,0xb8,0x3d,0x78,0xab}};
++
++/* Unsupported vtable slots still have to pop the right number of arguments on i386. */
++static HRESULT WINAPI ni0(void *t) { return E_NOTIMPL; }
++static HRESULT WINAPI ni1(void *t, ULONG_PTR a) { return E_NOTIMPL; }
++static HRESULT WINAPI ni2(void *t, ULONG_PTR a, ULONG_PTR b) { return E_NOTIMPL; }
++static HRESULT WINAPI ni3(void *t, ULONG_PTR a, ULONG_PTR b, ULONG_PTR c) { return E_NOTIMPL; }
++static HRESULT WINAPI ni4(void *t, ULONG_PTR a, ULONG_PTR b, ULONG_PTR c, ULONG_PTR d) { return E_NOTIMPL; }
++
++typedef struct {
++    const void *const *vt;
++    LONG refs;
++    char path[];
++} shell_item;
++
++static ULONG WINAPI item_addref(shell_item *s) { return __atomic_add_fetch(&s->refs, 1, __ATOMIC_RELAXED); }
++static ULONG WINAPI item_release(shell_item *s)
++{
++    ULONG n = __atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL);
++    if (!n)
++        free(s);
++    return n;
++}
++
++static HRESULT WINAPI item_query(shell_item *s, const GUID *iid, void **out)
++{
++    if (!out || !iid)
++        return E_POINTER;
++    *out = NULL;
++    if (memcmp(iid, &IID_IShellItem, 16) && memcmp(iid, &IID_IUnknown, 16))
++        return E_NOINTERFACE;
++    item_addref(s);
++    *out = s;
++    return 0;
++}
++
++static HRESULT WINAPI item_name(shell_item *s, DWORD format, WCHAR **out)
++{
++    if (!out)
++        return E_POINTER;
++    *out = NULL;
++    const char *name = s->path;
++    if (!format || format == 0x80018001u || format == 0x80080001u) {
++        const char *p = strrchr(name, '\\');
++        if (p && p[1])
++            name = p + 1;
++    } else if (format != SIGDN_FILESYSPATH && format != 0x80028000u)
++        return E_NOTIMPL;
++    *out = aw_u2w(name, -1); /* CoTaskMemFree */
++    return 0;
++}
++
++static const void *const item_vt[] = {item_query, item_addref, item_release, ni4, ni1, item_name, ni2, ni3};
++
++static HRESULT make_item(const char *path, const GUID *iid, void **out)
++{
++    if (!out)
++        return E_POINTER;
++    *out = NULL;
++    if (!path)
++        return E_FAIL;
++    shell_item *s = malloc(sizeof *s + strlen(path) + 1);
++    if (!s)
++        return E_OUTOFMEMORY;
++    s->vt = item_vt;
++    s->refs = 1;
++    strcpy(s->path, path);
++    HRESULT hr = item_query(s, iid, out);
++    item_release(s);
++    return hr;
++}
++
++API(shell32, HRESULT, SHCreateItemFromParsingName, (const WCHAR *name, void *ctx, const GUID *iid, void **out))
++{
++    if (!out)
++        return E_POINTER;
++    *out = NULL;
++    if (!name || !*name)
++        return E_INVALIDARG;
++    char *path = aw_unix_pathW(name);
++    char *full = path ? realpath(path, NULL) : NULL;
++    free(path);
++    if (!full)
++        return (HRESULT)0x80070002u; /* ERROR_FILE_NOT_FOUND */
++    char *win = aw_win_path(full);
++    free(full);
++    HRESULT hr = make_item(win, iid, out);
++    free(win);
++    return hr;
++}
++
++typedef struct {
++    const void *const *vt;
++    LONG refs;
++    BOOL save;
++    DWORD options, index;
++    filters_t filters;
++    char *title, *folder, *name, *ext, *result;
++} file_dlg;
++
++static ULONG WINAPI fd_addref(file_dlg *d) { return __atomic_add_fetch(&d->refs, 1, __ATOMIC_RELAXED); }
++static ULONG WINAPI fd_release(file_dlg *d)
++{
++    ULONG n = __atomic_sub_fetch(&d->refs, 1, __ATOMIC_ACQ_REL);
++    if (!n) {
++        filters_free(&d->filters);
++        free(d->title);
++        free(d->folder);
++        free(d->name);
++        free(d->ext);
++        free(d->result);
++        free(d);
++    }
++    return n;
++}
++
++static HRESULT WINAPI fd_query(file_dlg *d, const GUID *iid, void **out)
++{
++    if (!out || !iid)
++        return E_POINTER;
++    *out = NULL;
++    if (memcmp(iid, &IID_IUnknown, 16) && memcmp(iid, &IID_IModalWindow, 16) &&
++        memcmp(iid, &IID_IFileDialog, 16) && memcmp(iid, d->save ? &IID_IFileSaveDialog : &IID_IFileOpenDialog, 16))
++        return E_NOINTERFACE;
++    fd_addref(d);
++    *out = d;
++    return 0;
++}
++
++static HRESULT WINAPI fd_show(file_dlg *d, HWND owner)
++{
++    free(d->result);
++    d->result = NULL;
++    enum file_mode mode = d->save ? SAVE_FILE : d->options & FOS_PICKFOLDERS ? PICK_FOLDER : OPEN_FILE;
++    int overwrite = d->options & OFN_OVERWRITEPROMPT;
++    if (!file_dialog(mode, overwrite, d->title, d->folder, d->name, &d->filters, d->index, &d->result))
++        return (HRESULT)0x800704c7u; /* HRESULT_FROM_WIN32(ERROR_CANCELLED) */
++    const char *leaf = strrchr(d->result, '\\');
++    if (d->save && d->ext && *d->ext && !strchr(leaf ? leaf + 1 : d->result, '.')) {
++        /* A selected file type with one literal suffix updates the default.
++         * Keep SetDefaultExtension for wildcards and ambiguous pattern lists. */
++        const char *ext = d->ext;
++        if (d->index && d->index <= d->filters.count) {
++            const char *pattern = d->filters.items[2 * d->index - 1];
++            if (!strncmp(pattern, "*.", 2) && pattern[2] && !strpbrk(pattern + 2, "*?; /\\"))
++                ext = pattern + 2;
++        }
++        char *full = NULL;
++        int len = asprintf(&full, "%s.%s", d->result, ext);
++        free(d->result);
++        d->result = NULL;
++        if (len < 0)
++            return E_OUTOFMEMORY;
++        /* The chooser only confirmed the typed name, not the extended one. */
++        char *path = aw_unix_path(full);
++        int exists = path && access(path, F_OK) == 0;
++        free(path);
++        if (overwrite && exists) {
++            free(full);
++            return (HRESULT)0x80070050u; /* ERROR_FILE_EXISTS */
++        }
++        d->result = full;
++    }
++    return 0;
++}
++
++typedef struct { const WCHAR *name, *spec; } filter_spec;
++static HRESULT WINAPI fd_types(file_dlg *d, UINT n, const filter_spec *specs)
++{
++    if (!specs || !n || n > 64)
++        return E_INVALIDARG;
++    if (d->filters.items)
++        return (HRESULT)0x8000ffffu; /* SetFileTypes can only be called once */
++    for (UINT i = 0; i < n; i++)
++        if (!specs[i].name || !specs[i].spec)
++            return E_INVALIDARG;
++    d->filters.items = calloc(2 * n + 1, sizeof(char *));
++    if (!d->filters.items)
++        return E_OUTOFMEMORY;
++    d->filters.count = n;
++    for (UINT i = 0; i < n; i++) {
++        d->filters.items[2 * i] = aw_w2u(specs[i].name, -1);
++        d->filters.items[2 * i + 1] = aw_w2u(specs[i].spec, -1);
++    }
++    return 0;
++}
++
++static HRESULT WINAPI fd_set_index(file_dlg *d, UINT index)
++{
++    if (!index || index > (UINT)d->filters.count)
++        return E_INVALIDARG;
++    d->index = index;
++    return 0;
++}
++static HRESULT WINAPI fd_get_index(file_dlg *d, UINT *index)
++{
++    if (!index)
++        return E_POINTER;
++    *index = d->index;
++    return 0;
++}
++static HRESULT WINAPI fd_set_options(file_dlg *d, DWORD opts) { d->options = opts; return 0; }
++static HRESULT WINAPI fd_get_options(file_dlg *d, DWORD *opts)
++{
++    if (!opts)
++        return E_POINTER;
++    *opts = d->options;
++    return 0;
++}
++static HRESULT WINAPI fd_set_folder(file_dlg *d, shell_item *s)
++{
++    if (!s)
++        return E_INVALIDARG;
++    /* The incoming IShellItem can belong to another implementation. */
++    HRESULT (WINAPI *get_name)(shell_item *, DWORD, WCHAR **) = s->vt[5];
++    WCHAR *w = NULL;
++    HRESULT hr = get_name(s, SIGDN_FILESYSPATH, &w);
++    if (hr < 0)
++        return hr;
++    free(d->folder);
++    d->folder = aw_w2u(w, -1);
++    free(w);
++    return 0;
++}
++static HRESULT WINAPI fd_folder(file_dlg *d, void **out) { return make_item(d->folder, &IID_IShellItem, out); }
++static HRESULT WINAPI fd_result(file_dlg *d, void **out) { return make_item(d->result, &IID_IShellItem, out); }
++static HRESULT WINAPI fd_set_name(file_dlg *d, const WCHAR *name)
++{
++    free(d->name);
++    d->name = aw_w2u(name, -1);
++    return 0;
++}
++static HRESULT WINAPI fd_ext(file_dlg *d, const WCHAR *ext)
++{
++    free(d->ext);
++    d->ext = aw_w2u(ext, -1);
++    return 0;
++}
++static HRESULT WINAPI fd_title(file_dlg *d, const WCHAR *title)
++{
++    free(d->title);
++    d->title = aw_w2u(title, -1);
++    return 0;
++}
++
++static const void *const fd_vt[] = {
++    fd_query, fd_addref, fd_release, fd_show,
++    fd_types, fd_set_index, fd_get_index, ni2, ni1, /* Advise, Unadvise */
++    fd_set_options, fd_get_options, fd_set_folder, fd_set_folder, fd_folder, fd_result,
++    fd_set_name, ni1, fd_title, ni1, ni1, fd_result,
++    ni2, fd_ext, ni1, ni1, ni0, ni1, /* AddPlace through SetFilter */
++    ni1, ni1, /* GetResults, GetSelectedItems or SetSaveAsItem, SetProperties */
++    ni2, ni1, ni4 /* SetCollectedProperties, GetProperties, ApplyProperties */
++};
++
++HRESULT aw_file_dialog_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out)
++{
++    BOOL save = clsid && !memcmp(clsid, &CLSID_FileSaveDialog, 16);
++    if (!clsid || (!save && memcmp(clsid, &CLSID_FileOpenDialog, 16)) || !(ctx & 1))
++        return (HRESULT)0x80040154u; /* REGDB_E_CLASSNOTREG */
++    if (!out || !iid)
++        return E_POINTER;
++    *out = NULL;
++    if (outer)
++        return (HRESULT)0x80040110u; /* CLASS_E_NOAGGREGATION */
++    file_dlg *d = calloc(1, sizeof *d);
++    if (!d)
++        return E_OUTOFMEMORY;
++    d->vt = fd_vt;
++    d->refs = 1;
++    d->index = 1;
++    d->save = save;
++    /* PATHMUSTEXIST and either OVERWRITEPROMPT | NOREADONLYRETURN or FILEMUSTEXIST. */
++    d->options = 0x800 | (save ? 0x8002 : 0x1000);
++    HRESULT hr = fd_query(d, iid, out);
++    fd_release(d);
++    return hr;
++}
++
+ /* ---- color chooser -------------------------------------------------------------------- */
+ API(comdlg32, BOOL, ChooseColorA, (CHOOSECOLOR_L * cc))
+ {
+diff --git a/runtime/gui.h b/runtime/gui.h
+index 5d0a3ae..c83ea7c 100755
+--- a/runtime/gui.h
++++ b/runtime/gui.h
+@@ -88,6 +88,7 @@ enum {
+ enum {
+     PEV_NONE, PEV_EXPOSE, PEV_CONFIGURE, PEV_CLOSE, PEV_KEYDOWN, PEV_KEYUP, PEV_BUTTONDOWN, PEV_BUTTONUP,
+     PEV_MOTION, PEV_WHEEL, PEV_ENTER, PEV_LEAVE, PEV_FOCUSIN, PEV_FOCUSOUT, PEV_MAP, PEV_UNMAP,
++    PEV_DROP,    /* drop_source, root_x/y, time: read the URI list on the target's thread */
+     PEV_WMSTATE, /* x: ICCCM WM_STATE of a managed window (1 normal, 3 iconic, 0 withdrawn) */
+     PEV_KEYMAP,  /* the keyboard's state after a focus change (plat_keymap_held), to release keys whose
+                     release went elsewhere, such as to the window manager's grab during Alt+Tab */
+@@ -112,6 +113,7 @@ typedef struct aw_plat_event {
+                           EXPOSE: rect origin.  CONFIGURE: root position of the window's top-left */
+     int w, h;          /* EXPOSE: rect size.  CONFIGURE: new window size */
+     int root_x, root_y;/* pointer events: root (screen) position */
++    uint32_t drop_source;
+     int button;        /* BUTTONDOWN/UP: 1 left, 2 middle, 3 right, 4 X1, 5 X2 */
+     int wheel_delta;   /* PEV_WHEEL: +120 away from user / -120 toward user */
+     int wheel_horizontal;
+@@ -164,6 +166,9 @@ void plat_set_cursor(uint32_t win, int idc);         /* IDC_* numeric id (32512
+ int  plat_grab(uint32_t win, int on);                /* pointer+keyboard grab (popup menus) */
+ void plat_clipboard_set(const char *utf8);           /* take CLIPBOARD ownership */
+ char *plat_clipboard_get(void);                      /* malloc'd UTF-8 or NULL */
++void plat_drop_target(uint32_t win, int on);
++char *plat_drop_read(uint32_t time);                 /* malloc'd text/uri-list or NULL */
++void plat_drop_finish(uint32_t win, uint32_t source, int copied);
+ /* XEmbed system tray icon window (X11); 0 if no tray.  Wayland has no tray protocol here: 0. */
+ uint32_t plat_tray_add(int *icon_size);
+ void plat_tray_remove(uint32_t win);
+diff --git a/runtime/ole32_ole.c b/runtime/ole32_ole.c
+index 0bf4937..0bfcaf8 100755
+--- a/runtime/ole32_ole.c
++++ b/runtime/ole32_ole.c
+@@ -2,12 +2,13 @@
+  *
+  * OleInitialize / OleUninitialize set up the thread's COM apartment like CoInitializeEx (com.c).
+  * RegisterDragDrop keeps the window's IDropTarget (one reference) in a window property, as Windows
+- * does, until RevokeDragDrop; no drag source exists in this runtime, so the target is never called.
++ * does, until RevokeDragDrop. External file drops reach the target on the window's thread.
+  * ReleaseStgMedium frees a STGMEDIUM by its type as documented: the data is freed only when
+  * pUnkForRelease is NULL, otherwise that object is released and owns the data.
+  * No OLE server is registered, so OleCreate fails as for an unknown class, and with no other
+  * application to drop on, DoDragDrop ends as a cancelled drag. */
+ #include "user32_int.h"
++#include <strings.h>
+ 
+ #define S_OK 0
+ #define E_INVALIDARG ((HRESULT)0x80070057u)
+@@ -88,6 +89,7 @@ typedef struct {
+ typedef struct {
+     const void *vtbl;
+     LONG refs;
++    HGLOBAL files; /* A drop is a snapshot independent of the system clipboard. */
+ } clip_object;
+ 
+ #define DV_E_FORMATETC ((HRESULT)0x80040064u)
+@@ -99,8 +101,11 @@ static ULONG WINAPI clip_addref(clip_object *obj) { return __atomic_add_fetch(&o
+ static ULONG WINAPI clip_release(clip_object *obj)
+ {
+     ULONG left = __atomic_sub_fetch(&obj->refs, 1, __ATOMIC_ACQ_REL);
+-    if (!left)
++    if (!left) {
++        if (obj->files)
++            __aw_kernel32_GlobalFree(obj->files);
+         free(obj);
++    }
+     return left;
+ }
+ 
+@@ -120,7 +125,6 @@ static HRESULT WINAPI clip_qi(clip_object *obj, const void *iid, void **out)
+ 
+ static HRESULT WINAPI clip_query(clip_object *obj, const aw_formatetc *f)
+ {
+-    (void)obj;
+     if (!f)
+         return E_INVALIDARG;
+     if (f->aspect != 1 /* DVASPECT_CONTENT */)
+@@ -131,6 +135,8 @@ static HRESULT WINAPI clip_query(clip_object *obj, const aw_formatetc *f)
+         return (HRESULT)0x80040069u; /* DV_E_TYMED */
+     /* Text, DIB, HDROP and registered formats use HGLOBAL, unlike bitmap/GDI handles. */
+     WORD fmt = f->format;
++    if (obj->files)
++        return fmt == CF_HDROP ? S_OK : DV_E_FORMATETC;
+     if (fmt != 1 && fmt != 7 && fmt != 8 && fmt != 13 && fmt != 15 && fmt != 17 && fmt < 0xc000)
+         return DV_E_FORMATETC;
+     return __aw_user32_IsClipboardFormatAvailable(fmt) ? S_OK : DV_E_FORMATETC;
+@@ -144,9 +150,9 @@ static HRESULT WINAPI clip_get(clip_object *obj, const aw_formatetc *f, aw_stgme
+     HRESULT hr = clip_query(obj, f);
+     if (hr != S_OK)
+         return hr;
+-    if (!__aw_user32_OpenClipboard(NULL))
++    if (!obj->files && !__aw_user32_OpenClipboard(NULL))
+         return (HRESULT)0x800401d0u; /* CLIPBRD_E_CANT_OPEN */
+-    HGLOBAL src = __aw_user32_GetClipboardData(f->format);
++    HGLOBAL src = obj->files ? obj->files : __aw_user32_GetClipboardData(f->format);
+     SIZE_T n = src ? __aw_kernel32_GlobalSize(src) : 0;
+     void *from = n ? __aw_kernel32_GlobalLock(src) : NULL;
+     HGLOBAL dst = from ? __aw_kernel32_GlobalAlloc(2 /* GMEM_MOVEABLE */, n) : NULL;
+@@ -163,7 +169,8 @@ static HRESULT WINAPI clip_get(clip_object *obj, const aw_formatetc *f, aw_stgme
+     }
+     if (from)
+         __aw_kernel32_GlobalUnlock(src);
+-    __aw_user32_CloseClipboard();
++    if (!obj->files)
++        __aw_user32_CloseClipboard();
+     return hr;
+ }
+ 
+@@ -177,7 +184,7 @@ static HRESULT WINAPI clip_no5(void *p, uintptr_t a, uintptr_t b, uintptr_t c, u
+     return clip_no4(p, a, b, c);
+ }
+ 
+-API(ole32, HRESULT, OleGetClipboard, (clip_object **out))
++static HRESULT data_object(clip_object **out, HGLOBAL files)
+ {
+     static const void *const vtbl[] = {
+         clip_qi, clip_addref, clip_release, clip_get, clip_no3 /* GetDataHere */, clip_query,
+@@ -189,10 +196,12 @@ API(ole32, HRESULT, OleGetClipboard, (clip_object **out))
+     *out = malloc(sizeof **out);
+     if (!*out)
+         return E_OUTOFMEMORY;
+-    **out = (clip_object){vtbl, 1};
++    **out = (clip_object){vtbl, 1, files};
+     return S_OK;
+ }
+ 
++API(ole32, HRESULT, OleGetClipboard, (clip_object **out)) { return data_object(out, NULL); }
++
+ API(ole32, HRESULT, RegisterDragDrop, (HWND hwnd, aw_unknown *target))
+ {
+     if (!target)
+@@ -206,6 +215,9 @@ API(ole32, HRESULT, RegisterDragDrop, (HWND hwnd, aw_unknown *target))
+         target->vtbl->Release(target);
+         return DRAGDROP_E_INVALIDHWND;
+     }
++    aw_win *w = aw_win_from_hwnd(hwnd);
++    if (w && w->xwin)
++        plat_drop_target(w->xwin, 1);
+     return S_OK;
+ }
+ 
+@@ -216,10 +228,130 @@ API(ole32, HRESULT, RevokeDragDrop, (HWND hwnd))
+     aw_unknown *target = (aw_unknown *)__aw_user32_RemovePropW(hwnd, drop_target_prop);
+     if (!target)
+         return DRAGDROP_E_NOTREGISTERED;
++    aw_win *w = aw_win_from_hwnd(hwnd);
++    if (w && w->xwin)
++        plat_drop_target(w->xwin, 0);
+     target->vtbl->Release(target);
+     return S_OK;
+ }
+ 
++/* Only local absolute file URIs. Decode in place after splitting lines so an
++ * escaped newline cannot introduce a second name or truncate the first. */
++static char *drop_path(char *uri)
++{
++    if (strncasecmp(uri, "file://", 7))
++        return NULL;
++    char *path = uri + 7;
++    if (!strncasecmp(path, "localhost/", 10))
++        path += 9;
++    if (*path != '/' || strpbrk(path, "?#"))
++        return NULL;
++    char *dst = path;
++    for (char *p = path; *p; p++) {
++        unsigned char c = *p;
++        if (c == '%') {
++            if (!isxdigit((unsigned char)p[1]) || !isxdigit((unsigned char)p[2]))
++                return NULL;
++            char hex[] = {p[1], p[2], 0};
++            c = strtoul(hex, NULL, 16);
++            p += 2;
++        }
++        if (!c || c == '\\' || dst - path >= 4093)
++            return NULL;
++        *dst++ = c;
++    }
++    *dst = 0;
++    return aw_win_path(path);
++}
++
++static HGLOBAL drop_files(char *uris, POINT client)
++{
++    /* Each URI loses at least seven prefix bytes and gains a drive and a NUL.
++     * The display backend caps the entire selection at 4 MiB. */
++    size_t bytes = sizeof(aw_dropfiles) + (strlen(uris) + 1) * sizeof(WCHAR);
++    HGLOBAL files = __aw_kernel32_GlobalAlloc(0x42 /* GMEM_MOVEABLE | GMEM_ZEROINIT */, bytes);
++    if (!files)
++        return NULL;
++    aw_dropfiles *drop = __aw_kernel32_GlobalLock(files);
++    if (!drop)
++        return __aw_kernel32_GlobalFree(files);
++    *drop = (aw_dropfiles){sizeof *drop, client, FALSE, TRUE};
++    WCHAR *names = (WCHAR *)(drop + 1);
++    size_t used = 0;
++    char *line;
++    while ((line = strsep(&uris, "\r\n"))) {
++        if (!*line || *line == '#')
++            continue;
++        char *path = drop_path(line);
++        if (!path) {
++            used = 0;
++            break;
++        }
++        int n = aw_u2w_buf(path, -1, names + used, strlen(path));
++        /* The general ANSI converter accepts malformed input. A drop must not
++         * silently name a different file, including via an overlong NUL. */
++        char roundtrip[4096];
++        int bytes_written = aw_w2u_buf(names + used, n, roundtrip, sizeof roundtrip);
++        int valid = bytes_written == strlen(path) && !memcmp(roundtrip, path, bytes_written);
++        free(path);
++        if (!valid) {
++            used = 0;
++            break;
++        }
++        used += n + 1;
++    }
++    __aw_kernel32_GlobalUnlock(files);
++    if (!used)
++        return __aw_kernel32_GlobalFree(files);
++    return files;
++}
++
++typedef struct {
++    aw_unknown_vtbl unknown;
++    HRESULT(WINAPI *DragEnter)(aw_unknown *, clip_object *, DWORD, POINT, DWORD *);
++    HRESULT(WINAPI *DragOver)(aw_unknown *, DWORD, POINT, DWORD *);
++    HRESULT(WINAPI *DragLeave)(aw_unknown *);
++    HRESULT(WINAPI *Drop)(aw_unknown *, clip_object *, DWORD, POINT, DWORD *);
++} drop_vtbl;
++
++int aw_ole_drop(HWND hwnd, POINT pt, DWORD time)
++{
++    aw_win *w = aw_win_from_hwnd(hwnd);
++    aw_unknown *target = w ? (aw_unknown *)__aw_user32_GetPropW(hwnd, drop_target_prop) : NULL;
++    if (!target)
++        return 0;
++    int x, y;
++    aw_screen_client_pos(w, &x, &y);
++    char *uris = plat_drop_read(time);
++    HGLOBAL files = uris ? drop_files(uris, (POINT){pt.x - x, pt.y - y}) : NULL;
++    free(uris);
++    if (!files)
++        return 0;
++    clip_object *obj;
++    if (data_object(&obj, files) != S_OK) {
++        __aw_kernel32_GlobalFree(files);
++        return 0;
++    }
++    /* Hold a reference across callbacks: the target may revoke itself. The
++     * source is external, so never offer MOVE (which would delete originals). */
++    const drop_vtbl *v = (const drop_vtbl *)target->vtbl;
++    v->unknown.AddRef(target);
++    DWORD effect = 1 /* DROPEFFECT_COPY */;
++    int copied = 0;
++    if (v->DragEnter(target, obj, MK_LBUTTON, pt, &effect) == S_OK) {
++        effect = 1;
++        if (v->DragOver(target, MK_LBUTTON, pt, &effect) == S_OK && (effect & 1)) {
++            effect = 1;
++            copied = v->Drop(target, obj, 0, pt, &effect) == S_OK && (effect & 1);
++        } else {
++            v->DragLeave(target);
++        }
++    }
++    v->unknown.Release(target);
++    clip_release(obj);
++    return copied;
++}
++
+ API(ole32, void, ReleaseStgMedium, (aw_stgmedium *m))
+ {
+     if (!m)
+diff --git a/runtime/plat.c b/runtime/plat.c
+index 640b616..e9c3bd5 100755
+--- a/runtime/plat.c
++++ b/runtime/plat.c
+@@ -115,6 +115,11 @@ void plat_set_cursor(uint32_t win, int idc) { be()->set_cursor(win, idc); }
+ int plat_grab(uint32_t win, int on) { return be()->grab(win, on); }
+ void plat_clipboard_set(const char *utf8) { be()->clipboard_set(utf8); }
+ char *plat_clipboard_get(void) { return be()->clipboard_get(); }
++void plat_drop_target(uint32_t win, int on) { if (be()->drop_target) be()->drop_target(win, on); }
++char *plat_drop_read(uint32_t time) { return be()->drop_read ? be()->drop_read(time) : NULL; }
++void plat_drop_finish(uint32_t win, uint32_t source, int copied) {
++    if (be()->drop_finish) be()->drop_finish(win, source, copied);
++}
+ uint32_t plat_tray_add(int *icon_size) { return be()->tray_add(icon_size); }
+ void plat_tray_remove(uint32_t win) { be()->tray_remove(win); }
+ void plat_tray_draw(uint32_t win, const uint32_t *argb, int w, int h) { be()->tray_draw(win, argb, w, h); }
+diff --git a/runtime/plat_backend.h b/runtime/plat_backend.h
+index 08a2384..662e5a6 100755
+--- a/runtime/plat_backend.h
++++ b/runtime/plat_backend.h
+@@ -37,6 +37,9 @@ typedef struct aw_backend {
+     int (*grab)(uint32_t win, int on);
+     void (*clipboard_set)(const char *utf8);
+     char *(*clipboard_get)(void);
++    void (*drop_target)(uint32_t win, int on);
++    char *(*drop_read)(uint32_t time);
++    void (*drop_finish)(uint32_t win, uint32_t source, int copied);
+     uint32_t (*tray_add)(int *icon_size);
+     void (*tray_remove)(uint32_t win);
+     void (*tray_draw)(uint32_t win, const uint32_t *argb, int w, int h);
+diff --git a/runtime/shell32_misc.c b/runtime/shell32_misc.c
+index ebc4251..32073b7 100755
+--- a/runtime/shell32_misc.c
++++ b/runtime/shell32_misc.c
+@@ -204,14 +204,75 @@ API(shell32, int, SHCreateDirectoryExW, (HWND hwnd, const WCHAR *path, const voi
+     return r;
+ }
+ 
+-/* No drag-and-drop is ever delivered (WM_DROPFILES is never posted), so there is no drop point:
+- * report the origin and FALSE, as Windows does for a drop outside the client area. */
++SIZE_T WINAPI __aw_kernel32_GlobalSize(HGLOBAL h);
++LPVOID WINAPI __aw_kernel32_GlobalLock(HGLOBAL h);
++BOOL WINAPI __aw_kernel32_GlobalUnlock(HGLOBAL h);
++HGLOBAL WINAPI __aw_kernel32_GlobalFree(HGLOBAL h);
++
++/* An HDROP is a global memory block. Never scan outside it, even for data
++ * supplied by the application rather than one of our own OLE drops. */
++static aw_dropfiles *lock_drop(HANDLE h, SIZE_T *size)
++{
++    if ((uintptr_t)h < 0x10000 || (*size = __aw_kernel32_GlobalSize(h)) < sizeof(aw_dropfiles))
++        return NULL;
++    return __aw_kernel32_GlobalLock(h);
++}
++
++API(shell32, UINT, DragQueryFileW, (HANDLE hdrop, UINT index, LPWSTR buf, UINT len))
++{
++    SIZE_T size;
++    aw_dropfiles *d = lock_drop(hdrop, &size);
++    if (!d)
++        return 0;
++    UINT result = 0, count = 0;
++    if (d->offset >= sizeof *d && d->offset < size && d->wide && !(d->offset & 1)) {
++        const WCHAR *p = (WCHAR *)((BYTE *)d + d->offset);
++        const WCHAR *end = p + (size - d->offset) / sizeof *p;
++        while (p < end) {
++            if (!*p) {
++                if (index == UINT32_MAX)
++                    result = count;
++                break;
++            }
++            const WCHAR *start = p;
++            while (p < end && *p)
++                p++;
++            if (p == end)
++                break;
++            if (index == count++) {
++                result = p - start;
++                if (buf && len) {
++                    if (result >= len)
++                        result = len - 1;
++                    memcpy(buf, start, result * sizeof *buf);
++                    buf[result] = 0;
++                }
++                break;
++            }
++            p++;
++        }
++    }
++    __aw_kernel32_GlobalUnlock(hdrop);
++    return result;
++}
++
+ API(shell32, BOOL, DragQueryPoint, (HANDLE hdrop, POINT *pt))
+ {
+-    (void)hdrop;
++    SIZE_T size;
++    aw_dropfiles *d = lock_drop(hdrop, &size);
+     if (pt)
+-        pt->x = pt->y = 0;
+-    return FALSE;
++        *pt = d ? d->pt : (POINT){0, 0};
++    if (!d)
++        return FALSE;
++    BOOL client = !d->nonclient;
++    __aw_kernel32_GlobalUnlock(hdrop);
++    return client;
++}
++
++API(shell32, void, DragFinish, (HANDLE hdrop))
++{
++    if ((uintptr_t)hdrop >= 0x10000)
++        __aw_kernel32_GlobalFree(hdrop);
+ }
+ 
+ /* ---- SHGetFileInfo ---------------------------------------------------------------------------
+diff --git a/runtime/stk_user.c b/runtime/stk_user.c
+index 1c52296..4cb53cd 100755
+--- a/runtime/stk_user.c
++++ b/runtime/stk_user.c
+@@ -8,7 +8,7 @@
+  *  - ClipCursor / GetClipCursor: pointer confinement with an X pointer grab (plat_confine_pointer)
+  *  - raw input: user32_rawinput.c
+  *  - icons: CreateIconIndirect, CreateIconFromResource, CopyImage
+- *  - IMM32: no input method, "nothing" answers; SHELL32 drag and drop: accepted, never delivered
++ *  - IMM32: no input method, "nothing" answers; SHELL32 legacy WM_DROPFILES registration
+  */
+ #include "user32_int.h"
+ #include "gdi_int.h"
+@@ -738,7 +738,7 @@ API(imm32, BOOL, ImmSetCompositionStringW, (HANDLE himc, DWORD index, void *comp
+ }
+ 
+ /* ====================================================================== */
+-/* SHELL32: drag and drop is accepted and never delivered                   */
++/* SHELL32: legacy WM_DROPFILES is separate from OLE drop targets.          */
+ /* ====================================================================== */
+ 
+ API(shell32, void, DragAcceptFiles, (HWND hwnd, BOOL accept))
+@@ -746,14 +746,3 @@ API(shell32, void, DragAcceptFiles, (HWND hwnd, BOOL accept))
+     (void)hwnd;
+     (void)accept;
+ }
+-
+-API(shell32, UINT, DragQueryFileW, (HANDLE hdrop, UINT index, LPWSTR buf, UINT len))
+-{
+-    (void)hdrop;
+-    (void)index;
+-    if (buf && len)
+-        buf[0] = 0;
+-    return 0; /* no dropped files (WM_DROPFILES is never sent) */
+-}
+-
+-API(shell32, void, DragFinish, (HANDLE hdrop)) { (void)hdrop; }
+diff --git a/runtime/user32_input.c b/runtime/user32_input.c
+index 572a0fb..9f40d94 100755
+--- a/runtime/user32_input.c
++++ b/runtime/user32_input.c
+@@ -745,6 +745,9 @@ void aw_input_dispatch(aw_plat_event *ev)
+         if (w && !w->parent)
+             aw_on_configure(w, ev->x, ev->y, ev->w, ev->h);
+         break;
++    case PEV_DROP:
++        aw_post_drop(w, ev);
++        break;
+     case PEV_CLOSE:
+         if (w)
+             aw_post_input(w, WM_SYSCOMMAND, SC_CLOSE, 0, ev->time, 0, 0);
+diff --git a/runtime/user32_int.h b/runtime/user32_int.h
+index ff3bee0..ca0c2a9 100755
+--- a/runtime/user32_int.h
++++ b/runtime/user32_int.h
+@@ -699,6 +699,14 @@
+ #define CF_HDROP 15
+ #define CF_LOCALE 16
+ #define CF_DIBV5 17
++
++/* CF_HDROP: byte offset to a double-NUL-terminated list of file names. */
++typedef struct {
++    DWORD offset;
++    POINT pt;
++    BOOL nonclient, wide;
++} aw_dropfiles;
++
+ #define CF_OWNERDISPLAY 0x0080
+ #define CF_DSPTEXT 0x0081
+ #define CF_DSPBITMAP 0x0082
+@@ -1460,6 +1468,7 @@ typedef struct aw_msg {
+     DWORD time;
+     POINT pt;
+     void *owned;           /* string buffer converted to the target charset; freed after GetMessage */
++    uint32_t drop_source;  /* internal file drop, never passed to a window procedure */
+     char key_text[8];      /* KEYDOWN/SYSKEYDOWN: UTF-8 text for TranslateMessage */
+     int has_keys;          /* keyboard and mouse input: the key state when the message was generated */
+     uint8_t keys[256];
+@@ -1571,6 +1580,8 @@ HWND aw_create_window_cs(DWORD ex, LPCWSTR cls, LPCWSTR name, DWORD style, int x
+                          HMENU menu, HINSTANCE hi, LPVOID param, int wcs);
+ /* marks a registered class as one of the runtime built-ins (window charset from the creator) */
+ void aw_class_mark_builtin(const WCHAR *name);
++void aw_post_drop(aw_win *w, const aw_plat_event *ev);
++int aw_ole_drop(HWND hwnd, POINT pt, DWORD time);
+ BOOL aw_post_input_text(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, DWORD time, int x, int y, const char *text);
+ #define aw_post_input(w, msg, wp, lp, time, x, y) aw_post_input_text((w), (msg), (wp), (lp), (time), (x), (y), NULL)
+ LRESULT aw_defwndproc(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, int unicode);
+diff --git a/runtime/user32_msg.c b/runtime/user32_msg.c
+index 55c81b0..730d87b 100755
+--- a/runtime/user32_msg.c
++++ b/runtime/user32_msg.c
+@@ -244,6 +244,27 @@ static void queue_append_locked(aw_queue *q, aw_msg *m)
+     q->tail = m;
+ }
+ 
++/* The display poller can be any thread. IDropTarget belongs to the window's thread. */
++void aw_post_drop(aw_win *w, const aw_plat_event *ev)
++{
++    aw_queue *q = w ? queue_for_post(w->tid) : NULL;
++    aw_msg *m = q ? calloc(1, sizeof *m) : NULL;
++    if (!m) {
++        plat_drop_finish(ev->win, ev->drop_source, 0);
++        return;
++    }
++    m->hwnd = w->hwnd;
++    m->drop_source = ev->drop_source;
++    m->w = ev->win;
++    m->time = ev->time;
++    m->pt = (POINT){ev->root_x, ev->root_y};
++    pthread_mutex_lock(&aw_wnd_lock);
++    queue_append_locked(q, m);
++    int wake = queue_sleep_locked(q);
++    pthread_mutex_unlock(&aw_wnd_lock);
++    queue_wake(wake);
++}
++
+ BOOL aw_post_input_text(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, DWORD time, int x, int y, const char *text)
+ {
+     aw_queue *q = queue_for_post(w->tid);
+@@ -705,16 +726,22 @@ static int get_message_core(aw_queue *q, MSG *m, HWND filter, UINT min, UINT max
+         /* 1. posted and input messages, FIFO */
+         pthread_mutex_lock(&aw_wnd_lock);
+         aw_msg *prev = NULL, *a = q->head;
+-        while (a && !match(filter, min, max, a->hwnd, a->msg)) {
++        while (a && !a->drop_source && !match(filter, min, max, a->hwnd, a->msg)) {
+             prev = a;
+             a = a->next;
+         }
+         if (a) {
+-            if (remove) {
++            if (remove || a->drop_source) {
+                 if (prev) prev->next = a->next; else q->head = a->next;
+                 if (q->tail == a) q->tail = prev;
+             }
+             pthread_mutex_unlock(&aw_wnd_lock);
++            if (a->drop_source) {
++                int copied = aw_ole_drop(a->hwnd, a->pt, a->time);
++                plat_drop_finish(a->w, a->drop_source, copied);
++                free(a);
++                continue;
++            }
+             fill_msg(m, a->hwnd, a->msg, a->w, a->l, a->time, a->pt.x, a->pt.y);
+             q->last = *m;
+             q->last_valid = 1;
+diff --git a/runtime/x11.c b/runtime/x11.c
+index 02dc99a..894d3b1 100755
+--- a/runtime/x11.c
++++ b/runtime/x11.c
+@@ -76,7 +76,9 @@ enum {
+     A_NET_WM_STATE_MAXIMIZED_VERT, A_NET_WM_STATE_MAXIMIZED_HORZ, A_NET_ACTIVE_WINDOW, A_NET_WM_PID,
+     A_NET_MOVERESIZE_WINDOW, A_NET_SUPPORTING_WM_CHECK, A_CLIPBOARD, A_TARGETS, A_STRING, A_ATOM,
+     A_CARDINAL, A_WINDOW, A_NET_SYSTEM_TRAY_OPCODE, A_XEMBED_INFO, A_ANYWIN_SEL, A_WM_STATE,
+-    A_MOTIF_WM_HINTS, A_NET_WM_STATE_FULLSCREEN, A_COUNT
++    A_MOTIF_WM_HINTS, A_NET_WM_STATE_FULLSCREEN, A_NET_SUPPORTED,
++    A_XDND_AWARE, A_XDND_ENTER, A_XDND_POSITION, A_XDND_LEAVE, A_XDND_DROP, A_XDND_STATUS,
++    A_XDND_SELECTION, A_XDND_FINISHED, A_XDND_COPY, A_URI_LIST, A_COUNT
+ };
+ static const char *const atom_names[A_COUNT] = {
+     "WM_PROTOCOLS", "WM_DELETE_WINDOW", "WM_CHANGE_STATE", "WM_NAME", "WM_CLASS", "WM_NORMAL_HINTS",
+@@ -85,7 +87,9 @@ static const char *const atom_names[A_COUNT] = {
+     "_NET_WM_STATE_MAXIMIZED_VERT", "_NET_WM_STATE_MAXIMIZED_HORZ", "_NET_ACTIVE_WINDOW", "_NET_WM_PID",
+     "_NET_MOVERESIZE_WINDOW", "_NET_SUPPORTING_WM_CHECK", "CLIPBOARD", "TARGETS", "STRING", "ATOM",
+     "CARDINAL", "WINDOW", "_NET_SYSTEM_TRAY_OPCODE", "_XEMBED_INFO", "ANYWIN_SELECTION", "WM_STATE",
+-    "_MOTIF_WM_HINTS", "_NET_WM_STATE_FULLSCREEN"};
++    "_MOTIF_WM_HINTS", "_NET_WM_STATE_FULLSCREEN", "_NET_SUPPORTED",
++    "XdndAware", "XdndEnter", "XdndPosition", "XdndLeave", "XdndDrop", "XdndStatus",
++    "XdndSelection", "XdndFinished", "XdndActionCopy", "text/uri-list"};
+ #define A(x) X.atoms[(x)]
+ 
+ #define MAX_TRAY 8
+@@ -100,7 +104,7 @@ static struct {
+     int display_num, screen_num;
+     uint32_t rid_base, rid_mask, rid_count;
+     uint32_t root, root_visual, root_w, root_h;
+-    int root_depth, img_msb, have_wm;
++    int root_depth, img_msb, have_wm, have_moveresize;
+     uint32_t max_req;      /* maximum request length, 4-byte units */
+     uint8_t min_kc, max_kc;
+     uint32_t gc, req_no;
+@@ -115,7 +119,8 @@ static struct {
+     uint32_t clip_win;
+     char *clip_text;
+     volatile int sel_done;
+-    uint32_t sel_prop;
++    uint32_t sel_prop, sel_wait;
++    struct { uint32_t source, dest, xy; int files; } drag;
+     struct { uint32_t win; int size; uint32_t *bg; } tray[MAX_TRAY];
+     int ntray;
+     uint16_t err_seq;      /* sequence number of the last X error seen */
+@@ -137,7 +142,7 @@ static int qhead, qcount;
+ /* window table (size / state needed by user32 calls) */
+ struct xwin {
+     uint32_t id;
+-    int kind, mapped, w, h, x, y, resizable;
++    int kind, mapped, w, h, x, y, resizable, drop_target;
+     int minw, minh, maxw, maxh;           /* WM_NORMAL_HINTS size limits (0: none) */
+     int frame_set, decorated, fullscreen; /* last plat_window_set_frame state (frame_set: sent once) */
+     uint32_t content_pm;                  /* background pixmap retaining layered content (0 = none) */
+@@ -988,6 +993,64 @@ static void ev_push_simple(int type, uint32_t win) {
+     q_push(&e, 0);
+ }
+ 
++/* Xdnd v5, copy only. Defer ConvertSelection and the COM call until after packet
++ * dispatch: this path can itself be inside an X reply wait. */
++static void drop_target(uint32_t win, int on) {
++    X_GUARD();
++    struct xwin *r = win_find(win);
++    if (!r) return;
++    r->drop_target = on;
++    if (on) {
++        uint32_t version = 5;
++        prop_write(win, A(A_XDND_AWARE), A(A_ATOM), 32, &version, 1);
++    } else {
++        rq_begin(OP_DeleteProperty, 0);
++        w32(win);
++        w32(A(A_XDND_AWARE));
++        rq_end();
++    }
++    flush_out();
++}
++
++static void drop_finish(uint32_t win, uint32_t source, int copied) {
++    X_GUARD();
++    uint32_t data[5] = {win, copied, copied ? A(A_XDND_COPY) : 0};
++    send_cm(source, 0, source, A(A_XDND_FINISHED), data);
++    flush_out();
++}
++
++static void drag_event(const uint8_t *p) {
++    uint32_t win = u32(p + 4), type = u32(p + 8), source = u32(p + 12);
++    struct xwin *r = win_find(win);
++    if (!r || !r->drop_target || !source) return;
++    if (type == A(A_XDND_ENTER)) {
++        X.drag.source = source;
++        X.drag.dest = win;
++        X.drag.xy = 0;
++        /* With an extended type list try conversion on drop. A conversion failure
++         * always refuses the drop, even if the source advertised text/uri-list. */
++        X.drag.files = (u32(p + 16) & 1) || u32(p + 20) == A(A_URI_LIST) ||
++                       u32(p + 24) == A(A_URI_LIST) || u32(p + 28) == A(A_URI_LIST);
++    } else if (source == X.drag.source && win == X.drag.dest) {
++        if (type == A(A_XDND_POSITION)) {
++            X.drag.xy = u32(p + 20);
++            uint32_t data[5] = {win, 2u | X.drag.files, 0, 0, X.drag.files ? A(A_XDND_COPY) : 0};
++            send_cm(source, 0, source, A(A_XDND_STATUS), data);
++        } else if (type == A(A_XDND_LEAVE)) {
++            X.drag.source = 0;
++        } else if (type == A(A_XDND_DROP)) {
++            X.drag.source = 0;
++            if (!X.drag.files || qcount == QCAP) {
++                drop_finish(win, source, 0);
++                return;
++            }
++            aw_plat_event e = {.type = PEV_DROP, .win = win, .drop_source = source, .time = u32(p + 20),
++                               .root_x = (int16_t)(X.drag.xy >> 16), .root_y = (int16_t)X.drag.xy};
++            q_push(&e, 0);
++        }
++    }
++}
++
+ /* ======================================================================
+  * Event dispatch.  Must not issue blocking requests (it runs inside reply waits).
+  * ====================================================================== */
+@@ -1265,8 +1328,10 @@ static void dispatch(const uint8_t *p) {
+         break;
+     }
+     case EV_SelectionNotify:
+-        X.sel_prop = u32(p + 20);
+-        X.sel_done = 1;
++        if (u32(p + 8) == X.clip_win && u32(p + 12) == X.sel_wait) {
++            X.sel_prop = u32(p + 20);
++            X.sel_done = 1;
++        }
+         break;
+     case EV_ClientMessage:
+ #ifdef AW_X11_TEST_CLIENTMSG
+@@ -1274,6 +1339,8 @@ static void dispatch(const uint8_t *p) {
+ #endif
+         if (p[1] == 32 && u32(p + 8) == A(A_WM_PROTOCOLS) && u32(p + 12) == A(A_WM_DELETE_WINDOW))
+             ev_push_simple(PEV_CLOSE, u32(p + 4));
++        else if (p[1] == 32)
++            drag_event(p);
+         break;
+     case EV_MappingNotify:
+         if (p[4] == 0 || p[4] == 1) X.kbd_dirty = 1;
+@@ -1585,6 +1652,22 @@ static void refresh_wm_presence(void) {
+     uint8_t *r = xreply(seq, NULL);
+     X.have_wm = r && r[1] == 32 && u32(r + 16) >= 1;
+     free(r);
++
++    /* XWayland WMs may support interactive _NET_WM_MOVERESIZE only. They silently
++     * ignore _NET_MOVERESIZE_WINDOW, leaving a mapped dialog at its initial size. */
++    if (!X.have_wm) return;
++    rq_begin(OP_GetProperty, 0);
++    w32(X.root);
++    w32(A(A_NET_SUPPORTED));
++    w32(A(A_ATOM));
++    w32(0);
++    w32(1024);
++    size_t len = 0;
++    r = xreply(rq_end(), &len);
++    if (r && r[1] == 32)
++        for (size_t off = 32; off + 4 <= len; off += 4)
++            if (u32(r + off) == A(A_NET_MOVERESIZE_WINDOW)) X.have_moveresize = 1;
++    free(r);
+ }
+ 
+ static void intern_all(void) {
+@@ -1750,7 +1833,7 @@ void x11plat_window_show(uint32_t win, int show) {
+     flush_out(); /* let the server (and the WM) act now, not at the next unrelated request */
+ }
+ 
+-/* Screen coordinates.  A managed, mapped window under a WM moves through _NET_MOVERESIZE_WINDOW
++/* Screen coordinates.  Use _NET_MOVERESIZE_WINDOW for mapped windows when advertised
+  * (static gravity: x/y are the client area's top-left); otherwise ConfigureWindow directly. */
+ void x11plat_window_move(uint32_t win, int x, int y, int w, int h) {
+     X_GUARD();
+@@ -1768,7 +1851,7 @@ void x11plat_window_move(uint32_t win, int x, int y, int w, int h) {
+         rec->w = w;
+         rec->h = h;
+     }
+-    if (X.have_wm && rec && rec->mapped && rec->kind != PLAT_WIN_POPUP) {
++    if (X.have_moveresize && rec && rec->mapped && rec->kind != PLAT_WIN_POPUP) {
+         uint32_t d[5] = {10 | 0xf00, (uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h};
+         send_cm(X.root, MASK_SubstructureRedirect | MASK_SubstructureNotify, win, A(A_NET_MOVERESIZE_WINDOW), d);
+         return;
+@@ -2458,20 +2541,21 @@ void x11plat_clipboard_set(const char *utf8) {
+     rq_end();
+ }
+ 
+-/* ConvertSelection to our own property, then read it.  Used when another client owns CLIPBOARD. */
+-static char *clipboard_fetch_remote(void) {
++/* ConvertSelection to our own property, then read it. */
++static char *selection_fetch(uint32_t selection, uint32_t target, uint32_t time) {
+     ensure_clip_win();
+     X.sel_done = 0;
+     X.sel_prop = 0;
++    X.sel_wait = selection;
+     rq_begin(OP_ConvertSelection, 0);
+     w32(X.clip_win);
+-    w32(A(A_CLIPBOARD));
+-    w32(A(A_UTF8_STRING));
++    w32(selection);
++    w32(target);
+     w32(A(A_ANYWIN_SEL));
+-    w32(0);
++    w32(time);
+     rq_end();
+     wait_flag(&X.sel_done, 1000);
+-    if (!X.sel_done || !X.sel_prop) return NULL;
++    if (!X.sel_done || X.sel_prop != A(A_ANYWIN_SEL)) return NULL;
+     rq_begin(OP_GetProperty, 1); /* delete */
+     w32(X.clip_win);
+     w32(X.sel_prop);
+@@ -2487,6 +2571,11 @@ static char *clipboard_fetch_remote(void) {
+         return NULL;
+     }
+     size_t n = (size_t)u32(r + 16);
++    if (target == A(A_URI_LIST) && (r[1] != 8 || u32(r + 8) != target || u32(r + 12) ||
++                                    n > len - 32 || memchr(r + 32, 0, n))) {
++        free(r);
++        return NULL;
++    }
+     if (r[1] != 8 || 32 + n > len) n = r[1] == 8 && len > 32 ? len - 32 : 0;
+     char *out = malloc(n + 1);
+     if (out) {
+@@ -2501,7 +2590,12 @@ char *x11plat_clipboard_get(void) {
+     X_GUARD();
+     if (!x11plat_init()) return NULL;
+     if (X.clip_text) return strdup(X.clip_text);
+-    return clipboard_fetch_remote();
++    return selection_fetch(A(A_CLIPBOARD), A(A_UTF8_STRING), 0);
++}
++
++static char *drop_read(uint32_t time) {
++    X_GUARD();
++    return selection_fetch(A(A_XDND_SELECTION), A(A_URI_LIST), time);
+ }
+ 
+ /* ---- system tray (XEmbed dock, opaque icon window) ---- */
+@@ -2984,6 +3078,9 @@ const aw_backend aw_backend_x11 = {
+     .grab = x11plat_grab,
+     .clipboard_set = x11plat_clipboard_set,
+     .clipboard_get = x11plat_clipboard_get,
++    .drop_target = drop_target,
++    .drop_read = drop_read,
++    .drop_finish = drop_finish,
+     .tray_add = x11plat_tray_add,
+     .tray_remove = x11plat_tray_remove,
+     .tray_draw = x11plat_tray_draw,
+@@ -2999,4 +3096,4 @@ const aw_backend aw_backend_x11 = {
+     .child_configure = x11plat_child_configure,
+     .sync = x11plat_sync,
+     .root_visual = x11plat_root_visual,
+-};
+\ No newline at end of file
++};
+diff --git a/tests/run.sh b/tests/run.sh
+index 4600d1c..c5ee22d 100755
+--- a/tests/run.sh
++++ b/tests/run.sh
+@@ -43,6 +43,7 @@ run() {
+ # runs itself); the test skips when either is missing, so an X11-only machine still passes.
+ run wayland          --tool wayland-scanner -- "$root/tests/wayland.sh" "$build"
+ run wayland_stress   --tool wayland-scanner -- "$root/tests/wayland_stress.sh" "$build"
++run x11_resize       --tool Xvfb -- "$root/tests/x11_resize.sh" "$build"
+ run xkb_static        -- "$root/tests/xkb_static.sh" "$build"
+ run no_overfit       -- "$root/tests/no_overfit.sh"
+ run check_hooks_core -- "$root/tests/check_hooks_core.sh" "$build"
+@@ -164,6 +165,7 @@ run k32_datafile       --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_datafil
+ run k32_memlayout      --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_memlayout.sh" "$build"
+ run k32_resupdate      --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_resupdate.sh" "$build"
+ run win32_shell_misc   --tool x86_64-w64-mingw32-gcc -- "$root/tests/win32_shell_misc.sh" "$build"
++run win32_shell_ole    --tool x86_64-w64-mingw32-gcc -- "$root/tests/win32_shell_ole.sh" "$build"
+ run user32_misc_exports --tool x86_64-w64-mingw32-gcc -- "$root/tests/user32_misc_exports.sh" "$build"
+ run user32_menubar     --tool Xvfb -- "$root/tests/user32_menubar.sh" "$build"
+ run user32_invalidate  --tool x86_64-w64-mingw32-gcc -- "$root/tests/user32_invalidate.sh" "$build"
+diff --git a/tests/win32_shell_misc.sh b/tests/win32_shell_misc.sh
+index 78b958f..660f323 100755
+--- a/tests/win32_shell_misc.sh
++++ b/tests/win32_shell_misc.sh
+@@ -2,7 +2,7 @@
+ # shell32 SHGetFileInfo, shlwapi PathAddBackslash / PathQuoteSpaces / PathCompactPath, ole32 OleCreate /
+ # OleSetContainedObject / DoDragDrop, oleaut32 DispGetParam, the gdiplus object destructors, comdlg32
+ # ChooseFontW, msvcrt abs / _itow and kernel32 WriteConsoleA (see tests/win32_shell_misc_probe.c).
+-# The font chooser is a stand-in `zenity` script on PATH: no dialog opens.
++# The file and font choosers use a stand-in `zenity` on PATH: no dialog opens.
+ # Built for x86-64 and, when the toolchain and libanywin32.o exist, x86.
+ # Usage: tests/win32_shell_misc.sh [build-dir]
+ set -u
+@@ -19,9 +19,12 @@ cat >"$work/bin/zenity" <<'END'
+ #!/bin/sh
+ # cancels when asked to start from the face "CancelMe", else picks a fixed font
+ case "$*" in
++*CancelMe*) exit 1 ;;
++*--save*--confirm-overwrite*--filename=Draft*) echo "$PWD/New Mix" ;;
++*--directory*--filename=/tmp/*) echo '/tmp/Drum Kits' ;;
++*"--file-filter=Audio | *.wav *.aif"*) echo '/tmp/Été 1.wav' ;;
+ *"--file-filter=Scripts | *.bat *.cmd"*) echo "$PWD/picked.cmd" ;;
+ *--file-selection*) exit 1 ;;
+-*CancelMe*) exit 1 ;;
+ *) echo "DejaVu Serif Bold Italic 18" ;;
+ esac
+ END
+diff --git a/tests/win32_shell_misc_probe.c b/tests/win32_shell_misc_probe.c
+index b890e15..d0a34fa 100755
+--- a/tests/win32_shell_misc_probe.c
++++ b/tests/win32_shell_misc_probe.c
+@@ -242,6 +242,81 @@ static void test_open_file_filter(void)
+     check(GetOpenFileNameW(&ofn) && wcsstr(file, L"picked.cmd"), "GetOpenFileNameW passes each filter pattern");
+ }
+ 
++static void test_file_dialog(void)
++{
++    IFileDialog *dlg = NULL;
++    IShellItem *folder = NULL, *picked = NULL, *again = NULL;
++    COMDLG_FILTERSPEC filters[] = {{L"Audio", L"*.wav;*.aif"}};
++    DWORD opts = 0;
++    WCHAR *path = NULL;
++    CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
++    check(CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileDialog,
++                           (void **)&dlg) == S_OK && dlg, "create FileOpenDialog");
++    if (!dlg)
++        goto done;
++    check(IFileDialog_SetFileTypes(dlg, 1, filters) == S_OK && IFileDialog_Show(dlg, NULL) == S_OK &&
++              IFileDialog_GetResult(dlg, &picked) == S_OK && picked, "IFileDialog file filters and result");
++    check(IFileDialog_SetTitle(dlg, L"CancelMe") == S_OK &&
++              IFileDialog_Show(dlg, NULL) == HRESULT_FROM_WIN32(ERROR_CANCELLED) &&
++              FAILED(IFileDialog_GetResult(dlg, &again)) && !again, "cancel clears previous selection");
++    IFileDialog_Release(dlg);
++    check(picked && IShellItem_GetDisplayName(picked, SIGDN_FILESYSPATH, &path) == S_OK &&
++              !wcscmp(path, L"Z:\\tmp\\\u00c9t\u00e9 1.wav"), "Unicode file path outlives dialog");
++    CoTaskMemFree(path);
++    if (picked)
++        IShellItem_Release(picked);
++
++    IFileOpenDialog *open = NULL;
++    check(CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileOpenDialog,
++                           (void **)&open) == S_OK && open, "create IFileOpenDialog");
++    if (!open)
++        goto done;
++    check(SHCreateItemFromParsingName(L"Z:\\tmp", NULL, &IID_IShellItem, (void **)&folder) == S_OK &&
++              folder && IFileOpenDialog_SetFolder(open, folder) == S_OK, "set initial folder");
++    if (folder)
++        IShellItem_Release(folder);
++    path = NULL;
++    check(IFileOpenDialog_GetOptions(open, &opts) == S_OK && (opts & FOS_FILEMUSTEXIST) &&
++              IFileOpenDialog_SetOptions(open, opts | FOS_PICKFOLDERS) == S_OK &&
++              IFileOpenDialog_Show(open, NULL) == S_OK && IFileOpenDialog_GetResult(open, &again) == S_OK &&
++              again && IShellItem_GetDisplayName(again, SIGDN_FILESYSPATH, &path) == S_OK &&
++              !wcscmp(path, L"Z:\\tmp\\Drum Kits"), "folder selection with spaces");
++    CoTaskMemFree(path);
++    if (again)
++        IShellItem_Release(again);
++    IFileOpenDialog_Release(open);
++
++    IFileSaveDialog *save = NULL;
++    check(CoCreateInstance(&CLSID_FileSaveDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileSaveDialog,
++                           (void **)&save) == S_OK && save, "create IFileSaveDialog");
++    if (!save)
++        goto done;
++    picked = NULL;
++    path = NULL;
++    check(IFileSaveDialog_SetFileName(save, L"Draft") == S_OK &&
++              IFileSaveDialog_SetDefaultExtension(save, L"wav") == S_OK &&
++              IFileSaveDialog_Show(save, NULL) == S_OK && IFileSaveDialog_GetResult(save, &picked) == S_OK &&
++              picked && IShellItem_GetDisplayName(picked, SIGDN_NORMALDISPLAY, &path) == S_OK &&
++              !wcscmp(path, L"New Mix.wav"), "save uses chosen name and default extension");
++    CoTaskMemFree(path);
++    if (picked)
++        IShellItem_Release(picked);
++    COMDLG_FILTERSPEC save_types[] = {{L"Audio", L"*.wav"}, {L"Notes", L"*.txt"}};
++    picked = NULL;
++    path = NULL;
++    check(IFileSaveDialog_SetFileTypes(save, 2, save_types) == S_OK &&
++              IFileSaveDialog_SetFileTypeIndex(save, 2) == S_OK &&
++              IFileSaveDialog_Show(save, NULL) == S_OK && IFileSaveDialog_GetResult(save, &picked) == S_OK &&
++              picked && IShellItem_GetDisplayName(picked, SIGDN_NORMALDISPLAY, &path) == S_OK &&
++              !wcscmp(path, L"New Mix.txt"), "selected file type updates default extension");
++    CoTaskMemFree(path);
++    if (picked)
++        IShellItem_Release(picked);
++    IFileSaveDialog_Release(save);
++done:
++    CoUninitialize();
++}
++
+ static void test_crt(void)
+ {
+     int (*volatile pabs)(int) = abs;
+@@ -276,6 +351,7 @@ int main(void)
+     test_gdiplus();
+     test_choose_font();
+     test_open_file_filter();
++    test_file_dialog();
+     test_crt();
+     test_console();
+     printf("done fails=%d\n", fails);
+diff --git a/tests/win32_shell_ole.sh b/tests/win32_shell_ole.sh
+index 73ce822..4d09904 100755
+--- a/tests/win32_shell_ole.sh
++++ b/tests/win32_shell_ole.sh
+@@ -15,19 +15,42 @@ work=$build/win32_shell_ole
+ command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1 || { echo "win32_shell_ole: SKIP (no mingw)"; exit 77; }
+ rm -rf "$work"
+ mkdir -p "$work"
++if command -v xvfb-run >/dev/null && command -v xdotool >/dev/null && pkg-config --exists x11; then
++    cc -O2 -Wall "$root/tests/x11_drop_source.c" -o "$work/send" $(pkg-config --cflags --libs x11) || exit 1
++else
++    echo 'win32_shell_ole: Xdnd SKIP (needs xvfb-run, xdotool and Xlib headers)'
++fi
+ fails=0
+ run() { # run ARCH RUNTIME
+     local d=$work/$1 home
+     mkdir -p "$d"
+     $1-w64-mingw32-gcc -O1 -Wall -o "$d/probe.exe" "$root/tests/win32_shell_ole_probe.c" \
+-        -lshlwapi -lole32 -luser32 -lgdi32 -limm32 || return 1
++        -lshlwapi -lole32 -luser32 -lgdi32 -limm32 -lshell32 || return 1
+     "$bin" "$d/probe.exe" -o "$d/probe" -r "$2" >"$d/relink.log" 2>&1 || { cat "$d/relink.log"; return 1; }
+     if grep -q "not implemented" "$d/relink.log"; then
+         grep "not implemented" "$d/relink.log"
+         return 1
+     fi
+     home=$(mktemp -d "$d/home.XXXXXX")
+-    (cd "$d" && HOME=$home timeout 60 ./probe) >"$d/run.log" 2>&1
++    (
++        cd "$d" || exit 1
++        export HOME=$home
++        if [ -x ../send ]; then
++            timeout 30 xvfb-run -a bash -ec '
++                ANYWIN_BACKEND=x11 TEST_XDND=1 ./probe & pid=$!
++                id=$(xdotool search --sync --onlyvisible --name "anywin drop ready" | head -1)
++                for bad in file://remote/tmp/music file:///tmp/bad%00name file:///tmp/bad%2 file:///tmp/%E0%80%80; do
++                    rc=0
++                    ../send "$id" 83 71 "$bad" || rc=$?
++                    test "$rc" = 1
++                done
++                ../send "$id" 83 71 "$(printf "%b" "# files\r\nfile:///tmp/%C3%89t%C3%A9%201.wav\r\nfile://localhost/tmp/A+B%252\r\n")"
++                wait "$pid"
++            '
++        else
++            timeout 60 ./probe
++        fi
++    ) >"$d/run.log" 2>&1
+     local rc=$?
+     if [ $rc -ne 0 ] || ! grep -q '^done fails=0$' "$d/run.log"; then
+         sed 's/^/  /' "$d/run.log"
+diff --git a/tests/win32_shell_ole_probe.c b/tests/win32_shell_ole_probe.c
+index ed3b423..f35a81c 100755
+--- a/tests/win32_shell_ole_probe.c
++++ b/tests/win32_shell_ole_probe.c
+@@ -11,6 +11,7 @@
+ #include <imm.h>
+ #include <objbase.h>
+ #include <ole2.h>
++#include <shellapi.h>
+ #include <shlwapi.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -77,8 +78,11 @@ static void shlwapi_checks(void)
+     DeleteFileA("exists.tmp");
+ }
+ 
+-/* an IDropTarget that only counts references */
++/* Accept a copy of the two local files sent by x11_drop_source. */
+ static LONG target_refs = 1;
++static DWORD owner;
++static int stage;
++static IDataObject *received;
+ static HRESULT WINAPI dt_qi(IDropTarget *t, REFIID iid, void **out)
+ {
+     (void)iid;
+@@ -90,18 +94,62 @@ static ULONG WINAPI dt_addref(IDropTarget *t) { (void)t; return InterlockedIncre
+ static ULONG WINAPI dt_release(IDropTarget *t) { (void)t; return InterlockedDecrement(&target_refs); }
+ static HRESULT WINAPI dt_enter(IDropTarget *t, IDataObject *o, DWORD k, POINTL p, DWORD *e)
+ {
+-    (void)t, (void)o, (void)k, (void)p, (void)e;
++    FORMATETC fmt = {CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
++    CHECK("enter on owner", stage == 0 && GetCurrentThreadId() == owner && k == MK_LBUTTON && *e == DROPEFFECT_COPY);
++    CHECK("file list offered", IDataObject_QueryGetData(o, &fmt) == S_OK);
++    fmt.cfFormat = CF_UNICODETEXT;
++    CHECK("drop excludes clipboard", FAILED(IDataObject_QueryGetData(o, &fmt)));
++    stage = 1;
+     return S_OK;
+ }
+ static HRESULT WINAPI dt_over(IDropTarget *t, DWORD k, POINTL p, DWORD *e)
+ {
+-    (void)t, (void)k, (void)p, (void)e;
++    CHECK("over with screen coordinates", stage == 1 && p.x == 83 && p.y == 71 && *e == DROPEFFECT_COPY);
++    stage = 2;
+     return S_OK;
+ }
+ static HRESULT WINAPI dt_leave(IDropTarget *t) { (void)t; return S_OK; }
+-static IDropTargetVtbl dt_vtbl = {dt_qi, dt_addref, dt_release, dt_enter, dt_over, dt_leave, dt_enter};
++static HRESULT WINAPI dt_drop(IDropTarget *t, IDataObject *o, DWORD k, POINTL p, DWORD *e)
++{
++    CHECK("drop on release", stage == 2 && GetCurrentThreadId() == owner && !k && *e == DROPEFFECT_COPY);
++    received = o;
++    IDataObject_AddRef(o);
++    PostQuitMessage(0);
++    return S_OK;
++}
++static IDropTargetVtbl dt_vtbl = {dt_qi, dt_addref, dt_release, dt_enter, dt_over, dt_leave, dt_drop};
+ static IDropTarget drop_target = {&dt_vtbl};
+ 
++static void drop_checks(HWND hwnd)
++{
++    owner = GetCurrentThreadId();
++    ShowWindow(hwnd, SW_SHOW);
++    SetWindowTextA(hwnd, "anywin drop ready");
++    MSG msg;
++    while (GetMessageA(&msg, NULL, 0, 0) > 0)
++        DispatchMessageA(&msg);
++    FORMATETC fmt = {CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
++    STGMEDIUM medium = {0};
++    CHECK("retained drop", received && IDataObject_GetData(received, &fmt, &medium) == S_OK);
++    if (received)
++        IDataObject_Release(received);
++    if (!medium.hGlobal)
++        return;
++    HDROP files = (HDROP)medium.hGlobal;
++    WCHAR buf[64];
++    const WCHAR first[] = L"Z:\\tmp\\\x00c9t\x00e9 1.wav";
++    POINT pt, client = {83, 71};
++    ScreenToClient(hwnd, &client);
++    CHECK("client drop point", DragQueryPoint(files, &pt) && pt.x == client.x && pt.y == client.y);
++    CHECK("drop count", DragQueryFileW(files, ~0u, NULL, 0) == 2);
++    CHECK("drop length", DragQueryFileW(files, 0, NULL, 0) == wcslen(first));
++    CHECK("drop UTF-8", DragQueryFileW(files, 0, buf, 64) == wcslen(first) && !wcscmp(buf, first));
++    CHECK("drop localhost", DragQueryFileW(files, 1, buf, 64) && !wcscmp(buf, L"Z:\\tmp\\A+B%2"));
++    CHECK("short buffer", DragQueryFileW(files, 1, buf, 5) == 4 && !wcscmp(buf, L"Z:\\t"));
++    CHECK("out of range", !DragQueryFileW(files, 2, buf, 64));
++    ReleaseStgMedium(&medium);
++}
++
+ static LONG unk_refs = 1;
+ static ULONG WINAPI unk_release(IUnknown *u) { (void)u; return InterlockedDecrement(&unk_refs); }
+ static ULONG WINAPI unk_addref(IUnknown *u) { (void)u; return InterlockedIncrement(&unk_refs); }
+@@ -116,7 +164,7 @@ static IUnknown unk = {&unk_vtbl};
+ static void ole32_checks(void)
+ {
+     CHECK("OleInitialize", SUCCEEDED(OleInitialize(NULL)));
+-    HWND hwnd = CreateWindowExA(0, "STATIC", "drop", WS_OVERLAPPED, 0, 0, 100, 100, NULL, NULL, NULL, NULL);
++    HWND hwnd = CreateWindowExA(0, "STATIC", "drop", WS_OVERLAPPED, 23, 19, 120, 100, NULL, NULL, NULL, NULL);
+     CHECK("window", hwnd != NULL);
+     CHECK("RevokeDragDrop before registering", RevokeDragDrop(hwnd) == DRAGDROP_E_NOTREGISTERED);
+     CHECK("RegisterDragDrop", RegisterDragDrop(hwnd, &drop_target) == S_OK);
+@@ -124,6 +172,8 @@ static void ole32_checks(void)
+     CHECK("RegisterDragDrop twice", RegisterDragDrop(hwnd, &drop_target) == DRAGDROP_E_ALREADYREGISTERED);
+     CHECK("RegisterDragDrop NULL target", RegisterDragDrop(hwnd, NULL) == E_INVALIDARG);
+     CHECK("RegisterDragDrop bad window", RegisterDragDrop((HWND)(ULONG_PTR)0x1234560, &drop_target) == DRAGDROP_E_INVALIDHWND);
++    if (getenv("TEST_XDND"))
++        drop_checks(hwnd);
+     CHECK("RevokeDragDrop", RevokeDragDrop(hwnd) == S_OK && target_refs == 1);
+     CHECK("RevokeDragDrop again", RevokeDragDrop(hwnd) == DRAGDROP_E_NOTREGISTERED);
+     const WCHAR text[] = L"clipboard \x03bb";
+diff --git a/tests/x11_drop_source.c b/tests/x11_drop_source.c
+new file mode 100644
+index 0000000..802a5fa
+--- /dev/null
++++ b/tests/x11_drop_source.c
+@@ -0,0 +1,70 @@
++/* Test-only Xdnd v5 source. Give it a target XID, root coordinates and a URI list. */
++#include <X11/Xatom.h>
++#include <X11/Xlib.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++static Display *d;
++static Window dest, src;
++#define ATOM(name) XInternAtom(d, name, False)
++
++static void message(const char *name, long flags, long value, long action)
++{
++    XEvent e = {.xclient = {.type = ClientMessage, .display = d, .window = dest,
++                            .message_type = ATOM(name), .format = 32,
++                            .data.l = {src, flags, value, CurrentTime, action}}};
++    XSendEvent(d, dest, False, NoEventMask, &e);
++}
++
++int main(int argc, char **argv)
++{
++    if (argc != 5 || !(d = XOpenDisplay(NULL)))
++        return 2;
++    dest = strtoul(argv[1], NULL, 0);
++    src = XCreateSimpleWindow(d, DefaultRootWindow(d), 0, 0, 1, 1, 0, 0, 0);
++    Atom selection = ATOM("XdndSelection"), files = ATOM("text/uri-list"), copy = ATOM("XdndActionCopy");
++    Atom type;
++    int format;
++    unsigned long count, left;
++    unsigned char *value;
++    if (XGetWindowProperty(d, dest, ATOM("XdndAware"), 0, 1, False, XA_ATOM, &type, &format,
++                           &count, &left, &value) || format != 32 || count != 1 || *(long *)value != 5)
++        return 2;
++    XFree(value);
++    XSetSelectionOwner(d, selection, src, CurrentTime);
++    message("XdndEnter", 5L << 24, files, None);
++    message("XdndPosition", 0, (atoi(argv[2]) << 16) | atoi(argv[3]), copy);
++    for (;;) {
++        XEvent e;
++        XNextEvent(d, &e);
++        if (e.type == SelectionRequest) {
++            XSelectionRequestEvent *r = &e.xselectionrequest;
++            if (r->selection != selection)
++                return 2;
++            if (r->target == ATOM("TARGETS"))
++                XChangeProperty(d, r->requestor, r->property, XA_ATOM, 32, PropModeReplace,
++                                (unsigned char *)&files, 1);
++            else if (r->target == files)
++                XChangeProperty(d, r->requestor, r->property, files, 8, PropModeReplace,
++                                (unsigned char *)argv[4], strlen(argv[4]));
++            else
++                r->property = None;
++            XEvent reply = {.xselection = {.type = SelectionNotify, .display = d, .requestor = r->requestor,
++                                           .target = r->target, .property = r->property, .selection = selection,
++                                           .time = r->time}};
++            XSendEvent(d, r->requestor, False, NoEventMask, &reply);
++        } else if (e.type == ClientMessage && e.xclient.data.l[0] == dest) {
++            long *a = e.xclient.data.l;
++            if (e.xclient.message_type == ATOM("XdndStatus")) {
++                if (!(a[1] & 1) || a[4] != copy)
++                    return 3;
++                message("XdndDrop", 0, CurrentTime, None);
++            } else if (e.xclient.message_type == ATOM("XdndFinished")) {
++                if (!a[1] && !a[2])
++                    return 1;
++                return a[1] == 1 && a[2] == copy ? 0 : 4;
++            }
++        }
++    }
++}
+diff --git a/tests/x11_resize.c b/tests/x11_resize.c
+new file mode 100644
+index 0000000..bfcbef8
+--- /dev/null
++++ b/tests/x11_resize.c
+@@ -0,0 +1,23 @@
++/* A managed dialog can start tiny and request its real size after it has been mapped. */
++#include "plat_backend.h"
++
++int aw_debug;
++void aw_log(const char *fmt, ...) { (void)fmt; }
++
++int main(void)
++{
++    if (!x11plat_init()) return 1;
++    uint32_t win = x11plat_window_create(10, 10, 1, 1, PLAT_WIN_DIALOG, 0);
++    x11plat_window_show(win, 1);
++    x11plat_sync();
++    x11plat_window_move(win, 83, 57, 317, 193);
++    x11plat_flush();
++
++    aw_plat_event ev;
++    for (int i = 0; i < 50; i++) {
++        if (x11plat_poll(&ev, 20) && ev.win == win && ev.type == PEV_CONFIGURE && ev.w == 317 && ev.h == 193)
++            return 0;
++    }
++    fprintf(stderr, "Mapped dialog never received its requested size\n");
++    return 1;
++}
+diff --git a/tests/x11_resize.sh b/tests/x11_resize.sh
+new file mode 100755
+index 0000000..a6c9262
+--- /dev/null
++++ b/tests/x11_resize.sh
+@@ -0,0 +1,17 @@
++#!/bin/bash
++# Advertise an EWMH window manager without support for programmatic move/resize.
++set -eu
++root=$(cd "$(dirname "$0")/.." && pwd)
++work=${1:-$root/build}/tests/x11_resize
++for tool in xvfb-run xprop; do
++    command -v "$tool" >/dev/null || { echo "SKIP (no $tool)"; exit 77; }
++done
++mkdir -p "$work"
++cc -O2 -Wall -I"$root/runtime" "$root/tests/x11_resize.c" "$root/tests/itrace_stub.c" \
++    "$root/runtime/x11.c" "$root/runtime/keys.c" -o "$work/probe" -pthread
++# Keep the root properties when xprop disconnects before the probe starts.
++timeout 10 xvfb-run -a -s '-screen 0 800x600x24 -noreset' sh -ec '
++    xprop -root -f _NET_SUPPORTING_WM_CHECK 32x -set _NET_SUPPORTING_WM_CHECK 1
++    xprop -root -f _NET_SUPPORTED 32a -set _NET_SUPPORTED _NET_WM_MOVERESIZE
++    exec "$1"
++' sh "$work/probe"
+diff --git a/tools/coverage/data/corpus.json b/tools/coverage/data/corpus.json
+index 326b3b9..d961225 100755
+--- a/tools/coverage/data/corpus.json
++++ b/tools/coverage/data/corpus.json
+@@ -1,5 +1,5 @@
+ {
+- "generated": "2026-12-16",
++ "generated": "2026-12-28",
+  "programs": {
+   "todo.exe": [
+    [
+@@ -59066,6 +59066,10 @@
+     "kernel32",
+     "FreeLibrary"
+    ],
++   [
++    "kernel32",
++    "GetCurrentThreadId"
++   ],
+    [
+     "kernel32",
+     "GetFileAttributesA"
+@@ -59090,10 +59094,18 @@
+     "kernel32",
+     "GlobalFree"
+    ],
++   [
++    "kernel32",
++    "GlobalLock"
++   ],
+    [
+     "kernel32",
+     "GlobalSize"
+    ],
++   [
++    "kernel32",
++    "GlobalUnlock"
++   ],
+    [
+     "kernel32",
+     "InitializeCriticalSection"
+@@ -59230,6 +59242,10 @@
+     "msvcrt",
+     "free"
+    ],
++   [
++    "msvcrt",
++    "getenv"
++   ],
+    [
+     "msvcrt",
+     "malloc"
+@@ -59270,10 +59286,18 @@
+     "msvcrt",
+     "wcscpy"
+    ],
++   [
++    "msvcrt",
++    "wcslen"
++   ],
+    [
+     "ole32",
+     "CoTaskMemAlloc"
+    ],
++   [
++    "ole32",
++    "OleGetClipboard"
++   ],
+    [
+     "ole32",
+     "OleInitialize"
+@@ -59294,6 +59318,14 @@
+     "ole32",
+     "RevokeDragDrop"
+    ],
++   [
++    "shell32",
++    "DragQueryFileW"
++   ],
++   [
++    "shell32",
++    "DragQueryPoint"
++   ],
+    [
+     "shlwapi",
+     "PathFileExistsA"
+@@ -59322,6 +59354,10 @@
+     "user32",
+     "ClipCursor"
+    ],
++   [
++    "user32",
++    "CloseClipboard"
++   ],
+    [
+     "user32",
+     "CreateIconFromResourceEx"
+@@ -59338,9 +59374,45 @@
+     "user32",
+     "DestroyWindow"
+    ],
++   [
++    "user32",
++    "DispatchMessageA"
++   ],
+    [
+     "user32",
+     "DrawIconEx"
++   ],
++   [
++    "user32",
++    "EmptyClipboard"
++   ],
++   [
++    "user32",
++    "GetMessageA"
++   ],
++   [
++    "user32",
++    "OpenClipboard"
++   ],
++   [
++    "user32",
++    "PostQuitMessage"
++   ],
++   [
++    "user32",
++    "ScreenToClient"
++   ],
++   [
++    "user32",
++    "SetClipboardData"
++   ],
++   [
++    "user32",
++    "SetWindowTextA"
++   ],
++   [
++    "user32",
++    "ShowWindow"
+    ]
+   ],
+   "Bat_To_Exe_Converter_x64.exe": [
+@@ -68782,6 +68854,22 @@
+     "msvcrt",
+     "wcsstr"
+    ],
++   [
++    "ole32",
++    "CoCreateInstance"
++   ],
++   [
++    "ole32",
++    "CoInitializeEx"
++   ],
++   [
++    "ole32",
++    "CoTaskMemFree"
++   ],
++   [
++    "ole32",
++    "CoUninitialize"
++   ],
+    [
+     "ole32",
+     "DoDragDrop"
+@@ -68818,6 +68906,10 @@
+     "oleaut32",
+     "VariantInit"
+    ],
++   [
++    "shell32",
++    "SHCreateItemFromParsingName"
++   ],
+    [
+     "shell32",
+     "SHGetFileInfoA"
+@@ -68850,6 +68942,10 @@
+     "shlwapi",
+     "PathQuoteSpacesW"
+    ],
++   [
++    "shlwapi",
++    "StrCmpLogicalW"
++   ],
+    [
+     "user32",
+     "DestroyIcon"
+diff --git a/tools/coverage/summary.json b/tools/coverage/summary.json
+index aadbc12..c6174d1 100755
+--- a/tools/coverage/summary.json
++++ b/tools/coverage/summary.json
+@@ -1,5 +1,5 @@
+ {
+- "generated": "2026-12-28T12:43:04Z",
++ "generated": "2026-12-28T20:24:07Z",
+  "inventory": {
+   "source": "Microsoft.Windows.SDK.Win32Metadata",
+   "version": "71.0.45-preview",
+@@ -10,24 +10,24 @@
+   "functions": 18319
+  },
+  "win32_coverage": {
+-  "implemented": 2419,
++  "implemented": 2420,
+   "total": 18319,
+-  "pct": 13.2
++  "pct": 13.21
+  },
+  "started_modules": {
+-  "implemented": 2419,
++  "implemented": 2420,
+   "total": 9083,
+-  "pct": 26.63
++  "pct": 26.64
+  },
+  "runtime": {
+-  "exports": 4151,
++  "exports": 4180,
+   "modules": 51,
+-  "matched": 2419,
+-  "outside_inventory": 1732
++  "matched": 2420,
++  "outside_inventory": 1760
+  },
+  "sample_imports": {
+-  "covered": 2563,
+-  "total": 2563,
++  "covered": 2566,
++  "total": 2566,
+   "pct": 100.0
+  },
+  "sample_programs": 203,
+@@ -140,8 +140,8 @@
+   {
+    "module": "shell32",
+    "apis": 257,
+-   "implemented": 22,
+-   "pct": 8.56,
++   "implemented": 23,
++   "pct": 8.95,
+    "started": true
+   },
+   {
+@@ -3418,14 +3418,14 @@
+   },
+   {
+    "program": "build/win32_shell_misc/x86_64/probe.exe",
+-   "imports": 95,
+-   "covered": 95,
++   "imports": 101,
++   "covered": 101,
+    "pct": 100.0
+   },
+   {
+    "program": "build/win32_shell_ole/x86_64/probe.exe",
+-   "imports": 83,
+-   "covered": 83,
++   "imports": 101,
++   "covered": 101,
+    "pct": 100.0
+   },
+   {
+@@ -3467,13 +3467,16 @@
+  ],
+  "implemented_outside_inventory": {
+   "advapi32": [
++   "GetUserNameA.part.0",
++   "GetUserNameW.part.0",
+    "RegDeleteKeyA.part.0",
+    "RegEnumKeyExA.part.0",
+    "RegEnumValueA.part.0",
+    "RegOpenKeyExA.part.0",
+    "RegSetValueA.part.0",
+    "RegSetValueExA.part.0",
+-   "ReportEventW.part.0"
++   "ReportEventW.part.0",
++   "SetEntriesInAclA.part.0"
+   ],
+   "bcrypt": [
+    "BCryptDeriveKey.part.0"
+@@ -3500,6 +3503,13 @@
+    "ImageList_LoadImage",
+    "ImageList_SetFlags"
+   ],
++  "comdlg32": [
++   "ChooseColorA.part.0"
++  ],
++  "dbghelp": [
++   "SymFromAddr.part.0",
++   "SymGetSymFromAddr64.part.0"
++  ],
+   "ddraw": [
+    "DllCanUnloadNow",
+    "DllGetClassObject"
+@@ -3507,6 +3517,9 @@
+   "dinput8": [
+    "DllCanUnloadNow"
+   ],
++  "dnsapi": [
++   "DnsQuery_W.part.0.constprop.0"
++  ],
+   "dpnhpast": [
+    "DirectPlayNATHelpCreate",
+    "DllCanUnloadNow",
+@@ -3517,6 +3530,7 @@
+    "DllGetClassObject"
+   ],
+   "gdi32": [
++   "AddFontResourceW.part.0",
+    "D3DKMTCheckVidPnExclusiveOwnership",
+    "D3DKMTCloseAdapter",
+    "D3DKMTCreateDCFromMemory",
+@@ -3559,6 +3573,7 @@
+   ],
+   "gdiplus": [
+    "GdipCreateBitmapFromGdiDib.part.0",
++   "GdipCreateBitmapFromResource.part.0",
+    "GdipGet##Name",
+    "GdipInitializePalette.cold",
+    "GdipSet##Name",
+@@ -3569,16 +3584,25 @@
+   ],
+   "kernel32": [
+    "DelayLoadFailureHook",
++   "EnumResourceNamesW.part.0",
+    "FindFirstFileExA.part.0",
+    "FreeEnvironmentStrings",
++   "GetAtomNameA.part.0",
++   "GetComputerNameExW.part.0",
+    "GetEnvironmentStringsA",
++   "GetFullPathNameA.part.0",
+    "GetTempFileNameA.part.0",
++   "GetTempFileNameW.part.0",
++   "GetVolumePathNameW.part.0",
+    "InterlockedCompareExchange",
+    "InterlockedCompareExchange64",
+    "InterlockedDecrement",
+    "InterlockedExchange",
+    "InterlockedExchangeAdd",
+    "InterlockedIncrement",
++   "K32GetModuleBaseNameA.part.0",
++   "K32GetModuleBaseNameW.part.0",
++   "QueryFullProcessImageNameW.part.0",
+    "RtlFillMemory",
+    "__C_specific_handler",
+    "__chkstk",
+@@ -4841,6 +4865,7 @@
+    "wcscpy_s",
+    "wcscspn",
+    "wcsftime",
++   "wcsftime.part.0",
+    "wcslen",
+    "wcsncat",
+    "wcsncat_s",
+@@ -4948,7 +4973,13 @@
+    "GetProcessDpiAwareness",
+    "SetProcessDpiAwareness"
+   ],
++  "shell32": [
++   "SHGetFileInfoA.part.0",
++   "SHGetFileInfoW.part.0"
++  ],
+   "shlwapi": [
++   "PathCanonicalizeA.part.0",
++   "PathCanonicalizeW.part.0",
+    "PathCompactPathA.part.0"
+   ],
+   "steamclient64": [
+@@ -4965,6 +4996,15 @@
+    "Steam_NotifyMissingInterface",
+    "Steam_ReleaseThreadLocalMemory"
+   ],
++  "user32": [
++   "EnumChildWindows.part.0",
++   "EnumDisplayDevicesA.part.0",
++   "EnumThreadWindows.part.0",
++   "TranslateMessage.part.0"
++  ],
++  "userenv": [
++   "GetUserProfileDirectoryW.part.0"
++  ],
+   "version": [
+    "VerLanguageNameA",
+    "VerLanguageNameW"
