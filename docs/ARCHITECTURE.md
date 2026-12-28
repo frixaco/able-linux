@@ -1,6 +1,8 @@
-# How anywin works
+# How able-linux runs Live
 
-The short version is in the [README](../README.md#how-it-works). This page has the details.
+The [installer](../tools/live-suite.sh) builds the relinker and runtime from this checkout. It embeds Index, AddOns, Plugin Scanner and Web Connector as child programs alongside the editor. Live still looks up its Core Library and other resources on disk. The [build walkthrough](../research/architecture.md) covers that layout.
+
+Live uses the x86-64 runtime, X11 or XWayland, DXVK and the host audio server. The static and 32-bit paths below are runtime capabilities, not alternative ways to install Live.
 
 ## The relink
 

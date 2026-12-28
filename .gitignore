@@ -10,6 +10,11 @@ build*/
 __pycache__/
 *.pyc
 
+# Local runtime coverage reports from make coverage.
+/docs/COVERAGE.md
+/docs/img/badge-*.svg
+/docs/img/progress-*.svg
+
 # agent scratch: worktrees, and the hand-off notes passed between agents (not project docs)
 .claude/worktrees/
 HANDOFF.md

@@ -1,6 +1,6 @@
 # Preservation and scoped cleanup | 28 December 2026
 
-**Missing original media.** The initial PC check read and hashed `D:\ableton_live_suite_12.4_64.zip` and listed the preexisting EXE and four BINs in the adjacent directory. Both paths disappeared before project cleanup. The pre-delete guard stopped before `docker stop` or any removal of inventoried scratch. Cause unknown. Docker had read-only 9p mounts, not copies. The Windows Recycle Bin and available drive searches did not locate the original. No D: shadow copy was available. The separate `Downloads\ableton_live_suite_12.4.17_64.zip` (4,460,291,350 bytes) is untested. No user download or Windows installation was modified.
+**Missing original media.** The initial PC check read and hashed `D:\ableton_live_suite_12.4_64.zip` and listed the preexisting EXE and four BINs in the adjacent directory. Both paths disappeared before project cleanup. The pre-delete guard stopped before `docker stop` or any removal of inventoried scratch. Cause unknown. Docker had read-only 9p mounts, not copies. The Windows Recycle Bin and available drive searches did not locate the original. No D: shadow copy was available. The separate `Downloads\ableton_live_suite_12.4.17_64.zip` (4,460,291,350 bytes) was later [tested on Omarchy](omarchy-12.4.17/README.md). No user download or Windows installation was modified.
 
 ## Recovery checks
 
@@ -20,4 +20,4 @@ Checked PC threads, processes, Docker mounts, image and cache ownership. No Live
 | Windows scratch | 96 verified files, 47,487,397 bytes gross. Zero inventoried paths left. The notes and preserved copies occupy about 7.2 MB. |
 | Windows host | Docker VHDX length remained 90,728,038,400 bytes. C: free changed from 104,749,658,112 to 105,215,123,456 immediately, then fluctuated. No attributable physical disk gain claimed. No WSL shutdown or disk compaction. |
 
-The two PostgreSQL containers, two volumes (115.1 MB), all four networks, three images including the generic Debian base and 12 unrelated or ambiguous build cache entries (235.8 MB) remained. The working tree still had 60 status entries and the identical tracked patch digest. No publication or Git operation changed the checkout. For future verification, `SHA256SUMS` at the notes root covers every file except itself.
+The two PostgreSQL containers, two volumes (115.1 MB), all four networks, three images including the generic Debian base and 12 unrelated or ambiguous build cache entries (235.8 MB) remained. The working tree still had 60 status entries and the identical tracked patch digest. No publication or Git operation changed the checkout during cleanup. The original 184-entry manifest and the later [Omarchy manifest](omarchy-12.4.17/SHA256SUMS) cover separate records.
