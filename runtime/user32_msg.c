@@ -244,6 +244,27 @@ static void queue_append_locked(aw_queue *q, aw_msg *m)
     q->tail = m;
 }
 
+/* The display poller can be any thread. IDropTarget belongs to the window's thread. */
+void aw_post_drop(aw_win *w, const aw_plat_event *ev)
+{
+    aw_queue *q = w ? queue_for_post(w->tid) : NULL;
+    aw_msg *m = q ? calloc(1, sizeof *m) : NULL;
+    if (!m) {
+        plat_drop_finish(ev->win, ev->drop_source, 0);
+        return;
+    }
+    m->hwnd = w->hwnd;
+    m->drop_source = ev->drop_source;
+    m->w = ev->win;
+    m->time = ev->time;
+    m->pt = (POINT){ev->root_x, ev->root_y};
+    pthread_mutex_lock(&aw_wnd_lock);
+    queue_append_locked(q, m);
+    int wake = queue_sleep_locked(q);
+    pthread_mutex_unlock(&aw_wnd_lock);
+    queue_wake(wake);
+}
+
 BOOL aw_post_input_text(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, DWORD time, int x, int y, const char *text)
 {
     aw_queue *q = queue_for_post(w->tid);
@@ -705,16 +726,22 @@ static int get_message_core(aw_queue *q, MSG *m, HWND filter, UINT min, UINT max
         /* 1. posted and input messages, FIFO */
         pthread_mutex_lock(&aw_wnd_lock);
         aw_msg *prev = NULL, *a = q->head;
-        while (a && !match(filter, min, max, a->hwnd, a->msg)) {
+        while (a && !a->drop_source && !match(filter, min, max, a->hwnd, a->msg)) {
             prev = a;
             a = a->next;
         }
         if (a) {
-            if (remove) {
+            if (remove || a->drop_source) {
                 if (prev) prev->next = a->next; else q->head = a->next;
                 if (q->tail == a) q->tail = prev;
             }
             pthread_mutex_unlock(&aw_wnd_lock);
+            if (a->drop_source) {
+                int copied = aw_ole_drop(a->hwnd, a->pt, a->time);
+                plat_drop_finish(a->w, a->drop_source, copied);
+                free(a);
+                continue;
+            }
             fill_msg(m, a->hwnd, a->msg, a->w, a->l, a->time, a->pt.x, a->pt.y);
             q->last = *m;
             q->last_valid = 1;

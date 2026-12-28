@@ -745,6 +745,9 @@ void aw_input_dispatch(aw_plat_event *ev)
         if (w && !w->parent)
             aw_on_configure(w, ev->x, ev->y, ev->w, ev->h);
         break;
+    case PEV_DROP:
+        aw_post_drop(w, ev);
+        break;
     case PEV_CLOSE:
         if (w)
             aw_post_input(w, WM_SYSCOMMAND, SC_CLOSE, 0, ev->time, 0, 0);

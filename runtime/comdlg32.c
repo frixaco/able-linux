@@ -1,5 +1,5 @@
 /* comdlg32: file open/save and color/font choosers. The runtime has no widget toolkit of its own,
- * so each dialog runs the desktop's chooser program (zenity, else kdialog) and reads the answer
+ * so each dialog runs a desktop chooser (zenity, kdialog or the desktop portal) and reads the answer
  * from its standard output. When no chooser is installed the dialog reports cancel
  * (FALSE with CommDlgExtendedError 0), which is what a user who dismisses it would see. */
 #include "aw.h"
@@ -89,6 +89,7 @@ API(comdlg32, DWORD, CommDlgExtendedError, (void)) { return cderr; }
  * (cancel), -1 when the program could not be started. */
 static int run_capture(char *const argv[], char *out, size_t cap)
 {
+    out[0] = 0;
     int ep[2], op[2];
     if (pipe2(ep, O_CLOEXEC) != 0)
         return -1;
@@ -142,8 +143,10 @@ static int run_capture(char *const argv[], char *out, size_t cap)
     out[len] = 0;
     close(op[0]);
     int st = 0;
-    waitpid(pid, &st, 0);
-    return WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 0 : 1;
+    while (waitpid(pid, &st, 0) < 0)
+        if (errno != EINTR)
+            return 1;
+    return len + 1 < cap && WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 0 : 1;
 }
 
 /* Runs the first chooser installed; returns the run_capture result of that chooser */
@@ -203,25 +206,52 @@ static void filters_parse(filters_t *f, const void *list, int wide)
     f->count = n / 2;
 }
 
+enum file_mode { OPEN_FILE, SAVE_FILE, PICK_FOLDER };
+
+/* Optional desktop fallback when neither chooser command is installed. GTK runs in an
+ * isolated child, never in the ELF. Pass all application data as argv, not as source. */
+static const char portal_chooser[] =
+    "import os, sys\n"
+    "os.environ['GTK_USE_PORTAL']='1'\n"
+    "try:\n"
+    " import gi\n"
+    " gi.require_version('Gtk','3.0')\n"
+    " from gi.repository import Gtk\n"
+    "except (ImportError, ValueError): sys.exit(1)\n"
+    "action, title, initial = sys.argv[1:4]\n"
+    "d = Gtk.FileChooserNative.new(title, None, getattr(Gtk.FileChooserAction,action), None, None)\n"
+    "if initial:\n"
+    " folder, name = os.path.split(initial)\n"
+    " if folder: d.set_current_folder(folder)\n"
+    " if action=='SAVE': d.set_current_name(name)\n"
+    " elif name: d.set_filename(initial)\n"
+    "d.set_do_overwrite_confirmation(True)\n"
+    "for label, patterns in zip(sys.argv[4::2],sys.argv[5::2]):\n"
+    " f = Gtk.FileFilter()\n"
+    " f.set_name(label)\n"
+    " for p in patterns.split(): f.add_pattern('*' if p=='*.*' else p)\n"
+    " d.add_filter(f)\n"
+    "if d.run()!=Gtk.ResponseType.ACCEPT or not d.get_filename(): sys.exit(1)\n"
+    "print(d.get_filename())\n";
+
 /* Runs the file chooser. On success *result is a malloc'd Windows path. Returns 1 or 0. */
-static int file_dialog(int save, int overwrite, const char *title, const char *dir_win, const char *file_win,
+static int file_dialog(enum file_mode mode, int overwrite, const char *title, const char *dir_win, const char *file_win,
                        filters_t *f, DWORD index, char **result)
 {
+    int save = mode == SAVE_FILE, folder = mode == PICK_FOLDER;
     char initial[4096] = "";
-    if (file_win && *file_win) {
-        char *fu = aw_unix_path(file_win);
-        snprintf(initial, sizeof initial, "%s", fu ? fu : "");
-        free(fu);
-    } else if (dir_win && *dir_win) {
-        char *du = aw_unix_path(dir_win);
-        snprintf(initial, sizeof initial, "%s/", du ? du : "");
-        free(du);
-    }
+    char *file = aw_unix_path(file_win), *dir = aw_unix_path(dir_win);
+    if (dir && *dir && (!file || *file != '/'))
+        snprintf(initial, sizeof initial, "%s/%s", dir, file ? file : "");
+    else if (file)
+        snprintf(initial, sizeof initial, "%s", file);
+    free(file);
+    free(dir);
     /* the selected filter is offered first */
-    int sel = index >= 1 && (int)index <= f->count ? (int)index - 1 : 0;
+    int sel = index >= 1 && index <= (DWORD)f->count ? (int)index - 1 : 0;
     char *filt[32][2];
     int nf = 0;
-    if (f->count) {
+    if (!folder && f->count) {
         filt[nf][0] = f->items[sel * 2];
         filt[nf][1] = f->items[sel * 2 + 1];
         nf++;
@@ -242,7 +272,10 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
     z[zi++] = "zenity";
     z[zi++] = "--file-selection";
     z[zi++] = "--title";
-    z[zi++] = (char *)(title && *title ? title : save ? "Save As" : "Open");
+    char *caption = (char *)(title && *title ? title : save ? "Save As" : "Open");
+    z[zi++] = caption;
+    if (folder)
+        z[zi++] = "--directory";
     if (save)
         z[zi++] = "--save";
     if (save && overwrite)
@@ -258,7 +291,7 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
     z[zi] = NULL;
     /* kdialog takes a start folder and a filter line of "patterns|name" */
     k[ki++] = "kdialog";
-    k[ki++] = save ? "--getsavefilename" : "--getopenfilename";
+    k[ki++] = folder ? "--getexistingdirectory" : save ? "--getsavefilename" : "--getopenfilename";
     k[ki++] = initial[0] ? initial : (char *)".";
     if (nf) {
         snprintf(bufs[bi], sizeof bufs[bi], "%s|%s", filt[0][1], filt[0][0]);
@@ -268,9 +301,18 @@ static int file_dialog(int save, int overwrite, const char *title, const char *d
     char out[8192];
     int used_kde = 0;
     int r = run_chooser(z, k, out, sizeof out, &used_kde);
-    (void)used_kde;
+    if (r == -1 && getenv("DBUS_SESSION_BUS_ADDRESS")) {
+        char *args[8 + 2 * 32] = {"python3", "-I", "-c", (char *)portal_chooser,
+                                 folder ? "SELECT_FOLDER" : save ? "SAVE" : "OPEN", caption, initial};
+        for (int i = 0; i < nf; i++) {
+            args[7 + 2 * i] = filt[i][0];
+            args[8 + 2 * i] = filt[i][1];
+        }
+        r = run_capture(args, out, sizeof out);
+    }
     strip_eol(out);
-    if (r != 0 || !out[0]) {
+    /* aw_win_path adds a drive prefix. Never truncate a selected save path. */
+    if (r != 0 || !out[0] || strlen(out) > 4093) {
         cderr = 0;
         return 0;
     }
@@ -333,8 +375,8 @@ static int common_file(OPENFILENAME_L *o, int wide, int save)
     filters_t f;
     filters_parse(&f, o->lpstrFilter, wide);
     char *result = NULL;
-    int ok = file_dialog(save, (o->Flags & OFN_OVERWRITEPROMPT) != 0, title, dir, file, &f, o->nFilterIndex,
-                         &result);
+    int ok = file_dialog(save ? SAVE_FILE : OPEN_FILE, (o->Flags & OFN_OVERWRITEPROMPT) != 0,
+                         title, dir, file, &f, o->nFilterIndex, &result);
     if (ok && result) {
         ok = store_file(o, wide, result);
     }
@@ -350,6 +392,303 @@ API(comdlg32, BOOL, GetOpenFileNameA, (OPENFILENAME_L * o)) { return common_file
 API(comdlg32, BOOL, GetOpenFileNameW, (OPENFILENAME_L * o)) { return common_file(o, 1, 0); }
 API(comdlg32, BOOL, GetSaveFileNameA, (OPENFILENAME_L * o)) { return common_file(o, 0, 1); }
 API(comdlg32, BOOL, GetSaveFileNameW, (OPENFILENAME_L * o)) { return common_file(o, 1, 1); }
+
+/* ---- Common Item Dialog: a single filesystem file or folder -------------------------- */
+#define E_NOTIMPL ((HRESULT)0x80004001u)
+#define E_NOINTERFACE ((HRESULT)0x80004002u)
+#define E_POINTER ((HRESULT)0x80004003u)
+#define E_FAIL ((HRESULT)0x80004005u)
+#define E_OUTOFMEMORY ((HRESULT)0x8007000eu)
+#define E_INVALIDARG ((HRESULT)0x80070057u)
+#define FOS_PICKFOLDERS 0x20
+#define SIGDN_FILESYSPATH 0x80058000u
+
+typedef struct { DWORD a; WORD b, c; BYTE d[8]; } GUID;
+static const GUID CLSID_FileOpenDialog = {0xdc1c5a9c, 0xe88a, 0x4dde, {0xa5,0xa1,0x60,0xf8,0x2a,0x20,0xae,0xf7}};
+static const GUID CLSID_FileSaveDialog = {0xc0b4e2f3, 0xba21, 0x4773, {0x8d,0xba,0x33,0x5e,0xc9,0x46,0xeb,0x8b}};
+static const GUID IID_IUnknown = {0, 0, 0, {0xc0,0,0,0,0,0,0,0x46}};
+static const GUID IID_IShellItem = {0x43826d1e, 0xe718, 0x42ee, {0xbc,0x55,0xa1,0xe2,0x61,0xc3,0x7b,0xfe}};
+static const GUID IID_IModalWindow = {0xb4db1657, 0x70d7, 0x485e, {0x8e,0x3e,0x6f,0xcb,0x5a,0x5c,0x18,0x02}};
+static const GUID IID_IFileDialog = {0x42f85136, 0xdb7e, 0x439c, {0x85,0xf1,0xe4,0x07,0x5d,0x13,0x5f,0xc8}};
+static const GUID IID_IFileOpenDialog = {0xd57c7288, 0xd4ad, 0x4768, {0xbe,0x02,0x9d,0x96,0x95,0x32,0xd9,0x60}};
+static const GUID IID_IFileSaveDialog = {0x84bccd23, 0x5fde, 0x4cdb, {0xae,0xa4,0xaf,0x64,0xb8,0x3d,0x78,0xab}};
+
+/* Unsupported vtable slots still have to pop the right number of arguments on i386. */
+static HRESULT WINAPI ni0(void *t) { return E_NOTIMPL; }
+static HRESULT WINAPI ni1(void *t, ULONG_PTR a) { return E_NOTIMPL; }
+static HRESULT WINAPI ni2(void *t, ULONG_PTR a, ULONG_PTR b) { return E_NOTIMPL; }
+static HRESULT WINAPI ni3(void *t, ULONG_PTR a, ULONG_PTR b, ULONG_PTR c) { return E_NOTIMPL; }
+static HRESULT WINAPI ni4(void *t, ULONG_PTR a, ULONG_PTR b, ULONG_PTR c, ULONG_PTR d) { return E_NOTIMPL; }
+
+typedef struct {
+    const void *const *vt;
+    LONG refs;
+    char path[];
+} shell_item;
+
+static ULONG WINAPI item_addref(shell_item *s) { return __atomic_add_fetch(&s->refs, 1, __ATOMIC_RELAXED); }
+static ULONG WINAPI item_release(shell_item *s)
+{
+    ULONG n = __atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL);
+    if (!n)
+        free(s);
+    return n;
+}
+
+static HRESULT WINAPI item_query(shell_item *s, const GUID *iid, void **out)
+{
+    if (!out || !iid)
+        return E_POINTER;
+    *out = NULL;
+    if (memcmp(iid, &IID_IShellItem, 16) && memcmp(iid, &IID_IUnknown, 16))
+        return E_NOINTERFACE;
+    item_addref(s);
+    *out = s;
+    return 0;
+}
+
+static HRESULT WINAPI item_name(shell_item *s, DWORD format, WCHAR **out)
+{
+    if (!out)
+        return E_POINTER;
+    *out = NULL;
+    const char *name = s->path;
+    if (!format || format == 0x80018001u || format == 0x80080001u) {
+        const char *p = strrchr(name, '\\');
+        if (p && p[1])
+            name = p + 1;
+    } else if (format != SIGDN_FILESYSPATH && format != 0x80028000u)
+        return E_NOTIMPL;
+    *out = aw_u2w(name, -1); /* CoTaskMemFree */
+    return 0;
+}
+
+static const void *const item_vt[] = {item_query, item_addref, item_release, ni4, ni1, item_name, ni2, ni3};
+
+static HRESULT make_item(const char *path, const GUID *iid, void **out)
+{
+    if (!out)
+        return E_POINTER;
+    *out = NULL;
+    if (!path)
+        return E_FAIL;
+    shell_item *s = malloc(sizeof *s + strlen(path) + 1);
+    if (!s)
+        return E_OUTOFMEMORY;
+    s->vt = item_vt;
+    s->refs = 1;
+    strcpy(s->path, path);
+    HRESULT hr = item_query(s, iid, out);
+    item_release(s);
+    return hr;
+}
+
+API(shell32, HRESULT, SHCreateItemFromParsingName, (const WCHAR *name, void *ctx, const GUID *iid, void **out))
+{
+    if (!out)
+        return E_POINTER;
+    *out = NULL;
+    if (!name || !*name)
+        return E_INVALIDARG;
+    char *path = aw_unix_pathW(name);
+    char *full = path ? realpath(path, NULL) : NULL;
+    free(path);
+    if (!full)
+        return (HRESULT)0x80070002u; /* ERROR_FILE_NOT_FOUND */
+    char *win = aw_win_path(full);
+    free(full);
+    HRESULT hr = make_item(win, iid, out);
+    free(win);
+    return hr;
+}
+
+typedef struct {
+    const void *const *vt;
+    LONG refs;
+    BOOL save;
+    DWORD options, index;
+    filters_t filters;
+    char *title, *folder, *name, *ext, *result;
+} file_dlg;
+
+static ULONG WINAPI fd_addref(file_dlg *d) { return __atomic_add_fetch(&d->refs, 1, __ATOMIC_RELAXED); }
+static ULONG WINAPI fd_release(file_dlg *d)
+{
+    ULONG n = __atomic_sub_fetch(&d->refs, 1, __ATOMIC_ACQ_REL);
+    if (!n) {
+        filters_free(&d->filters);
+        free(d->title);
+        free(d->folder);
+        free(d->name);
+        free(d->ext);
+        free(d->result);
+        free(d);
+    }
+    return n;
+}
+
+static HRESULT WINAPI fd_query(file_dlg *d, const GUID *iid, void **out)
+{
+    if (!out || !iid)
+        return E_POINTER;
+    *out = NULL;
+    if (memcmp(iid, &IID_IUnknown, 16) && memcmp(iid, &IID_IModalWindow, 16) &&
+        memcmp(iid, &IID_IFileDialog, 16) && memcmp(iid, d->save ? &IID_IFileSaveDialog : &IID_IFileOpenDialog, 16))
+        return E_NOINTERFACE;
+    fd_addref(d);
+    *out = d;
+    return 0;
+}
+
+static HRESULT WINAPI fd_show(file_dlg *d, HWND owner)
+{
+    free(d->result);
+    d->result = NULL;
+    enum file_mode mode = d->save ? SAVE_FILE : d->options & FOS_PICKFOLDERS ? PICK_FOLDER : OPEN_FILE;
+    int overwrite = d->options & OFN_OVERWRITEPROMPT;
+    if (!file_dialog(mode, overwrite, d->title, d->folder, d->name, &d->filters, d->index, &d->result))
+        return (HRESULT)0x800704c7u; /* HRESULT_FROM_WIN32(ERROR_CANCELLED) */
+    const char *leaf = strrchr(d->result, '\\');
+    if (d->save && d->ext && *d->ext && !strchr(leaf ? leaf + 1 : d->result, '.')) {
+        /* A selected file type with one literal suffix updates the default.
+         * Keep SetDefaultExtension for wildcards and ambiguous pattern lists. */
+        const char *ext = d->ext;
+        if (d->index && d->index <= d->filters.count) {
+            const char *pattern = d->filters.items[2 * d->index - 1];
+            if (!strncmp(pattern, "*.", 2) && pattern[2] && !strpbrk(pattern + 2, "*?; /\\"))
+                ext = pattern + 2;
+        }
+        char *full = NULL;
+        int len = asprintf(&full, "%s.%s", d->result, ext);
+        free(d->result);
+        d->result = NULL;
+        if (len < 0)
+            return E_OUTOFMEMORY;
+        /* The chooser only confirmed the typed name, not the extended one. */
+        char *path = aw_unix_path(full);
+        int exists = path && access(path, F_OK) == 0;
+        free(path);
+        if (overwrite && exists) {
+            free(full);
+            return (HRESULT)0x80070050u; /* ERROR_FILE_EXISTS */
+        }
+        d->result = full;
+    }
+    return 0;
+}
+
+typedef struct { const WCHAR *name, *spec; } filter_spec;
+static HRESULT WINAPI fd_types(file_dlg *d, UINT n, const filter_spec *specs)
+{
+    if (!specs || !n || n > 64)
+        return E_INVALIDARG;
+    if (d->filters.items)
+        return (HRESULT)0x8000ffffu; /* SetFileTypes can only be called once */
+    for (UINT i = 0; i < n; i++)
+        if (!specs[i].name || !specs[i].spec)
+            return E_INVALIDARG;
+    d->filters.items = calloc(2 * n + 1, sizeof(char *));
+    if (!d->filters.items)
+        return E_OUTOFMEMORY;
+    d->filters.count = n;
+    for (UINT i = 0; i < n; i++) {
+        d->filters.items[2 * i] = aw_w2u(specs[i].name, -1);
+        d->filters.items[2 * i + 1] = aw_w2u(specs[i].spec, -1);
+    }
+    return 0;
+}
+
+static HRESULT WINAPI fd_set_index(file_dlg *d, UINT index)
+{
+    if (!index || index > (UINT)d->filters.count)
+        return E_INVALIDARG;
+    d->index = index;
+    return 0;
+}
+static HRESULT WINAPI fd_get_index(file_dlg *d, UINT *index)
+{
+    if (!index)
+        return E_POINTER;
+    *index = d->index;
+    return 0;
+}
+static HRESULT WINAPI fd_set_options(file_dlg *d, DWORD opts) { d->options = opts; return 0; }
+static HRESULT WINAPI fd_get_options(file_dlg *d, DWORD *opts)
+{
+    if (!opts)
+        return E_POINTER;
+    *opts = d->options;
+    return 0;
+}
+static HRESULT WINAPI fd_set_folder(file_dlg *d, shell_item *s)
+{
+    if (!s)
+        return E_INVALIDARG;
+    /* The incoming IShellItem can belong to another implementation. */
+    HRESULT (WINAPI *get_name)(shell_item *, DWORD, WCHAR **) = s->vt[5];
+    WCHAR *w = NULL;
+    HRESULT hr = get_name(s, SIGDN_FILESYSPATH, &w);
+    if (hr < 0)
+        return hr;
+    free(d->folder);
+    d->folder = aw_w2u(w, -1);
+    free(w);
+    return 0;
+}
+static HRESULT WINAPI fd_folder(file_dlg *d, void **out) { return make_item(d->folder, &IID_IShellItem, out); }
+static HRESULT WINAPI fd_result(file_dlg *d, void **out) { return make_item(d->result, &IID_IShellItem, out); }
+static HRESULT WINAPI fd_set_name(file_dlg *d, const WCHAR *name)
+{
+    free(d->name);
+    d->name = aw_w2u(name, -1);
+    return 0;
+}
+static HRESULT WINAPI fd_ext(file_dlg *d, const WCHAR *ext)
+{
+    free(d->ext);
+    d->ext = aw_w2u(ext, -1);
+    return 0;
+}
+static HRESULT WINAPI fd_title(file_dlg *d, const WCHAR *title)
+{
+    free(d->title);
+    d->title = aw_w2u(title, -1);
+    return 0;
+}
+
+static const void *const fd_vt[] = {
+    fd_query, fd_addref, fd_release, fd_show,
+    fd_types, fd_set_index, fd_get_index, ni2, ni1, /* Advise, Unadvise */
+    fd_set_options, fd_get_options, fd_set_folder, fd_set_folder, fd_folder, fd_result,
+    fd_set_name, ni1, fd_title, ni1, ni1, fd_result,
+    ni2, fd_ext, ni1, ni1, ni0, ni1, /* AddPlace through SetFilter */
+    ni1, ni1, /* GetResults, GetSelectedItems or SetSaveAsItem, SetProperties */
+    ni2, ni1, ni4 /* SetCollectedProperties, GetProperties, ApplyProperties */
+};
+
+HRESULT aw_file_dialog_create(const void *clsid, void *outer, DWORD ctx, const void *iid, void **out)
+{
+    BOOL save = clsid && !memcmp(clsid, &CLSID_FileSaveDialog, 16);
+    if (!clsid || (!save && memcmp(clsid, &CLSID_FileOpenDialog, 16)) || !(ctx & 1))
+        return (HRESULT)0x80040154u; /* REGDB_E_CLASSNOTREG */
+    if (!out || !iid)
+        return E_POINTER;
+    *out = NULL;
+    if (outer)
+        return (HRESULT)0x80040110u; /* CLASS_E_NOAGGREGATION */
+    file_dlg *d = calloc(1, sizeof *d);
+    if (!d)
+        return E_OUTOFMEMORY;
+    d->vt = fd_vt;
+    d->refs = 1;
+    d->index = 1;
+    d->save = save;
+    /* PATHMUSTEXIST and either OVERWRITEPROMPT | NOREADONLYRETURN or FILEMUSTEXIST. */
+    d->options = 0x800 | (save ? 0x8002 : 0x1000);
+    HRESULT hr = fd_query(d, iid, out);
+    fd_release(d);
+    return hr;
+}
 
 /* ---- color chooser -------------------------------------------------------------------- */
 API(comdlg32, BOOL, ChooseColorA, (CHOOSECOLOR_L * cc))

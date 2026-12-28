@@ -11,6 +11,7 @@
 #include <imm.h>
 #include <objbase.h>
 #include <ole2.h>
+#include <shellapi.h>
 #include <shlwapi.h>
 #include <stdio.h>
 #include <string.h>
@@ -77,8 +78,11 @@ static void shlwapi_checks(void)
     DeleteFileA("exists.tmp");
 }
 
-/* an IDropTarget that only counts references */
+/* Accept a copy of the two local files sent by x11_drop_source. */
 static LONG target_refs = 1;
+static DWORD owner;
+static int stage;
+static IDataObject *received;
 static HRESULT WINAPI dt_qi(IDropTarget *t, REFIID iid, void **out)
 {
     (void)iid;
@@ -90,17 +94,61 @@ static ULONG WINAPI dt_addref(IDropTarget *t) { (void)t; return InterlockedIncre
 static ULONG WINAPI dt_release(IDropTarget *t) { (void)t; return InterlockedDecrement(&target_refs); }
 static HRESULT WINAPI dt_enter(IDropTarget *t, IDataObject *o, DWORD k, POINTL p, DWORD *e)
 {
-    (void)t, (void)o, (void)k, (void)p, (void)e;
+    FORMATETC fmt = {CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+    CHECK("enter on owner", stage == 0 && GetCurrentThreadId() == owner && k == MK_LBUTTON && *e == DROPEFFECT_COPY);
+    CHECK("file list offered", IDataObject_QueryGetData(o, &fmt) == S_OK);
+    fmt.cfFormat = CF_UNICODETEXT;
+    CHECK("drop excludes clipboard", FAILED(IDataObject_QueryGetData(o, &fmt)));
+    stage = 1;
     return S_OK;
 }
 static HRESULT WINAPI dt_over(IDropTarget *t, DWORD k, POINTL p, DWORD *e)
 {
-    (void)t, (void)k, (void)p, (void)e;
+    CHECK("over with screen coordinates", stage == 1 && p.x == 83 && p.y == 71 && *e == DROPEFFECT_COPY);
+    stage = 2;
     return S_OK;
 }
 static HRESULT WINAPI dt_leave(IDropTarget *t) { (void)t; return S_OK; }
-static IDropTargetVtbl dt_vtbl = {dt_qi, dt_addref, dt_release, dt_enter, dt_over, dt_leave, dt_enter};
+static HRESULT WINAPI dt_drop(IDropTarget *t, IDataObject *o, DWORD k, POINTL p, DWORD *e)
+{
+    CHECK("drop on release", stage == 2 && GetCurrentThreadId() == owner && !k && *e == DROPEFFECT_COPY);
+    received = o;
+    IDataObject_AddRef(o);
+    PostQuitMessage(0);
+    return S_OK;
+}
+static IDropTargetVtbl dt_vtbl = {dt_qi, dt_addref, dt_release, dt_enter, dt_over, dt_leave, dt_drop};
 static IDropTarget drop_target = {&dt_vtbl};
+
+static void drop_checks(HWND hwnd)
+{
+    owner = GetCurrentThreadId();
+    ShowWindow(hwnd, SW_SHOW);
+    SetWindowTextA(hwnd, "anywin drop ready");
+    MSG msg;
+    while (GetMessageA(&msg, NULL, 0, 0) > 0)
+        DispatchMessageA(&msg);
+    FORMATETC fmt = {CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+    STGMEDIUM medium = {0};
+    CHECK("retained drop", received && IDataObject_GetData(received, &fmt, &medium) == S_OK);
+    if (received)
+        IDataObject_Release(received);
+    if (!medium.hGlobal)
+        return;
+    HDROP files = (HDROP)medium.hGlobal;
+    WCHAR buf[64];
+    const WCHAR first[] = L"Z:\\tmp\\\x00c9t\x00e9 1.wav";
+    POINT pt, client = {83, 71};
+    ScreenToClient(hwnd, &client);
+    CHECK("client drop point", DragQueryPoint(files, &pt) && pt.x == client.x && pt.y == client.y);
+    CHECK("drop count", DragQueryFileW(files, ~0u, NULL, 0) == 2);
+    CHECK("drop length", DragQueryFileW(files, 0, NULL, 0) == wcslen(first));
+    CHECK("drop UTF-8", DragQueryFileW(files, 0, buf, 64) == wcslen(first) && !wcscmp(buf, first));
+    CHECK("drop localhost", DragQueryFileW(files, 1, buf, 64) && !wcscmp(buf, L"Z:\\tmp\\A+B%2"));
+    CHECK("short buffer", DragQueryFileW(files, 1, buf, 5) == 4 && !wcscmp(buf, L"Z:\\t"));
+    CHECK("out of range", !DragQueryFileW(files, 2, buf, 64));
+    ReleaseStgMedium(&medium);
+}
 
 static LONG unk_refs = 1;
 static ULONG WINAPI unk_release(IUnknown *u) { (void)u; return InterlockedDecrement(&unk_refs); }
@@ -116,7 +164,7 @@ static IUnknown unk = {&unk_vtbl};
 static void ole32_checks(void)
 {
     CHECK("OleInitialize", SUCCEEDED(OleInitialize(NULL)));
-    HWND hwnd = CreateWindowExA(0, "STATIC", "drop", WS_OVERLAPPED, 0, 0, 100, 100, NULL, NULL, NULL, NULL);
+    HWND hwnd = CreateWindowExA(0, "STATIC", "drop", WS_OVERLAPPED, 23, 19, 120, 100, NULL, NULL, NULL, NULL);
     CHECK("window", hwnd != NULL);
     CHECK("RevokeDragDrop before registering", RevokeDragDrop(hwnd) == DRAGDROP_E_NOTREGISTERED);
     CHECK("RegisterDragDrop", RegisterDragDrop(hwnd, &drop_target) == S_OK);
@@ -124,6 +172,8 @@ static void ole32_checks(void)
     CHECK("RegisterDragDrop twice", RegisterDragDrop(hwnd, &drop_target) == DRAGDROP_E_ALREADYREGISTERED);
     CHECK("RegisterDragDrop NULL target", RegisterDragDrop(hwnd, NULL) == E_INVALIDARG);
     CHECK("RegisterDragDrop bad window", RegisterDragDrop((HWND)(ULONG_PTR)0x1234560, &drop_target) == DRAGDROP_E_INVALIDHWND);
+    if (getenv("TEST_XDND"))
+        drop_checks(hwnd);
     CHECK("RevokeDragDrop", RevokeDragDrop(hwnd) == S_OK && target_refs == 1);
     CHECK("RevokeDragDrop again", RevokeDragDrop(hwnd) == DRAGDROP_E_NOTREGISTERED);
     const WCHAR text[] = L"clipboard \x03bb";

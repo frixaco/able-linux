@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T12:43:04Z",
+ "generated": "2026-12-28T20:24:07Z",
  "inventory": {
   "source": "Microsoft.Windows.SDK.Win32Metadata",
   "version": "71.0.45-preview",
@@ -10,24 +10,24 @@
   "functions": 18319
  },
  "win32_coverage": {
-  "implemented": 2419,
+  "implemented": 2420,
   "total": 18319,
-  "pct": 13.2
+  "pct": 13.21
  },
  "started_modules": {
-  "implemented": 2419,
+  "implemented": 2420,
   "total": 9083,
-  "pct": 26.63
+  "pct": 26.64
  },
  "runtime": {
-  "exports": 4151,
+  "exports": 4180,
   "modules": 51,
-  "matched": 2419,
-  "outside_inventory": 1732
+  "matched": 2420,
+  "outside_inventory": 1760
  },
  "sample_imports": {
-  "covered": 2563,
-  "total": 2563,
+  "covered": 2566,
+  "total": 2566,
   "pct": 100.0
  },
  "sample_programs": 203,
@@ -140,8 +140,8 @@
   {
    "module": "shell32",
    "apis": 257,
-   "implemented": 22,
-   "pct": 8.56,
+   "implemented": 23,
+   "pct": 8.95,
    "started": true
   },
   {
@@ -3418,14 +3418,14 @@
   },
   {
    "program": "build/win32_shell_misc/x86_64/probe.exe",
-   "imports": 95,
-   "covered": 95,
+   "imports": 101,
+   "covered": 101,
    "pct": 100.0
   },
   {
    "program": "build/win32_shell_ole/x86_64/probe.exe",
-   "imports": 83,
-   "covered": 83,
+   "imports": 101,
+   "covered": 101,
    "pct": 100.0
   },
   {
@@ -3467,13 +3467,16 @@
  ],
  "implemented_outside_inventory": {
   "advapi32": [
+   "GetUserNameA.part.0",
+   "GetUserNameW.part.0",
    "RegDeleteKeyA.part.0",
    "RegEnumKeyExA.part.0",
    "RegEnumValueA.part.0",
    "RegOpenKeyExA.part.0",
    "RegSetValueA.part.0",
    "RegSetValueExA.part.0",
-   "ReportEventW.part.0"
+   "ReportEventW.part.0",
+   "SetEntriesInAclA.part.0"
   ],
   "bcrypt": [
    "BCryptDeriveKey.part.0"
@@ -3500,12 +3503,22 @@
    "ImageList_LoadImage",
    "ImageList_SetFlags"
   ],
+  "comdlg32": [
+   "ChooseColorA.part.0"
+  ],
+  "dbghelp": [
+   "SymFromAddr.part.0",
+   "SymGetSymFromAddr64.part.0"
+  ],
   "ddraw": [
    "DllCanUnloadNow",
    "DllGetClassObject"
   ],
   "dinput8": [
    "DllCanUnloadNow"
+  ],
+  "dnsapi": [
+   "DnsQuery_W.part.0.constprop.0"
   ],
   "dpnhpast": [
    "DirectPlayNATHelpCreate",
@@ -3517,6 +3530,7 @@
    "DllGetClassObject"
   ],
   "gdi32": [
+   "AddFontResourceW.part.0",
    "D3DKMTCheckVidPnExclusiveOwnership",
    "D3DKMTCloseAdapter",
    "D3DKMTCreateDCFromMemory",
@@ -3559,6 +3573,7 @@
   ],
   "gdiplus": [
    "GdipCreateBitmapFromGdiDib.part.0",
+   "GdipCreateBitmapFromResource.part.0",
    "GdipGet##Name",
    "GdipInitializePalette.cold",
    "GdipSet##Name",
@@ -3569,16 +3584,25 @@
   ],
   "kernel32": [
    "DelayLoadFailureHook",
+   "EnumResourceNamesW.part.0",
    "FindFirstFileExA.part.0",
    "FreeEnvironmentStrings",
+   "GetAtomNameA.part.0",
+   "GetComputerNameExW.part.0",
    "GetEnvironmentStringsA",
+   "GetFullPathNameA.part.0",
    "GetTempFileNameA.part.0",
+   "GetTempFileNameW.part.0",
+   "GetVolumePathNameW.part.0",
    "InterlockedCompareExchange",
    "InterlockedCompareExchange64",
    "InterlockedDecrement",
    "InterlockedExchange",
    "InterlockedExchangeAdd",
    "InterlockedIncrement",
+   "K32GetModuleBaseNameA.part.0",
+   "K32GetModuleBaseNameW.part.0",
+   "QueryFullProcessImageNameW.part.0",
    "RtlFillMemory",
    "__C_specific_handler",
    "__chkstk",
@@ -4841,6 +4865,7 @@
    "wcscpy_s",
    "wcscspn",
    "wcsftime",
+   "wcsftime.part.0",
    "wcslen",
    "wcsncat",
    "wcsncat_s",
@@ -4948,7 +4973,13 @@
    "GetProcessDpiAwareness",
    "SetProcessDpiAwareness"
   ],
+  "shell32": [
+   "SHGetFileInfoA.part.0",
+   "SHGetFileInfoW.part.0"
+  ],
   "shlwapi": [
+   "PathCanonicalizeA.part.0",
+   "PathCanonicalizeW.part.0",
    "PathCompactPathA.part.0"
   ],
   "steamclient64": [
@@ -4964,6 +4995,15 @@
    "Steam_IsKnownInterface",
    "Steam_NotifyMissingInterface",
    "Steam_ReleaseThreadLocalMemory"
+  ],
+  "user32": [
+   "EnumChildWindows.part.0",
+   "EnumDisplayDevicesA.part.0",
+   "EnumThreadWindows.part.0",
+   "TranslateMessage.part.0"
+  ],
+  "userenv": [
+   "GetUserProfileDirectoryW.part.0"
   ],
   "version": [
    "VerLanguageNameA",

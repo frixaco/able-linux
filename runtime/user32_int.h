@@ -699,6 +699,14 @@
 #define CF_HDROP 15
 #define CF_LOCALE 16
 #define CF_DIBV5 17
+
+/* CF_HDROP: byte offset to a double-NUL-terminated list of file names. */
+typedef struct {
+    DWORD offset;
+    POINT pt;
+    BOOL nonclient, wide;
+} aw_dropfiles;
+
 #define CF_OWNERDISPLAY 0x0080
 #define CF_DSPTEXT 0x0081
 #define CF_DSPBITMAP 0x0082
@@ -1460,6 +1468,7 @@ typedef struct aw_msg {
     DWORD time;
     POINT pt;
     void *owned;           /* string buffer converted to the target charset; freed after GetMessage */
+    uint32_t drop_source;  /* internal file drop, never passed to a window procedure */
     char key_text[8];      /* KEYDOWN/SYSKEYDOWN: UTF-8 text for TranslateMessage */
     int has_keys;          /* keyboard and mouse input: the key state when the message was generated */
     uint8_t keys[256];
@@ -1571,6 +1580,8 @@ HWND aw_create_window_cs(DWORD ex, LPCWSTR cls, LPCWSTR name, DWORD style, int x
                          HMENU menu, HINSTANCE hi, LPVOID param, int wcs);
 /* marks a registered class as one of the runtime built-ins (window charset from the creator) */
 void aw_class_mark_builtin(const WCHAR *name);
+void aw_post_drop(aw_win *w, const aw_plat_event *ev);
+int aw_ole_drop(HWND hwnd, POINT pt, DWORD time);
 BOOL aw_post_input_text(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, DWORD time, int x, int y, const char *text);
 #define aw_post_input(w, msg, wp, lp, time, x, y) aw_post_input_text((w), (msg), (wp), (lp), (time), (x), (y), NULL)
 LRESULT aw_defwndproc(aw_win *w, UINT msg, WPARAM wp, LPARAM lp, int unicode);

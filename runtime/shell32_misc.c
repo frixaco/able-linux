@@ -204,14 +204,75 @@ API(shell32, int, SHCreateDirectoryExW, (HWND hwnd, const WCHAR *path, const voi
     return r;
 }
 
-/* No drag-and-drop is ever delivered (WM_DROPFILES is never posted), so there is no drop point:
- * report the origin and FALSE, as Windows does for a drop outside the client area. */
+SIZE_T WINAPI __aw_kernel32_GlobalSize(HGLOBAL h);
+LPVOID WINAPI __aw_kernel32_GlobalLock(HGLOBAL h);
+BOOL WINAPI __aw_kernel32_GlobalUnlock(HGLOBAL h);
+HGLOBAL WINAPI __aw_kernel32_GlobalFree(HGLOBAL h);
+
+/* An HDROP is a global memory block. Never scan outside it, even for data
+ * supplied by the application rather than one of our own OLE drops. */
+static aw_dropfiles *lock_drop(HANDLE h, SIZE_T *size)
+{
+    if ((uintptr_t)h < 0x10000 || (*size = __aw_kernel32_GlobalSize(h)) < sizeof(aw_dropfiles))
+        return NULL;
+    return __aw_kernel32_GlobalLock(h);
+}
+
+API(shell32, UINT, DragQueryFileW, (HANDLE hdrop, UINT index, LPWSTR buf, UINT len))
+{
+    SIZE_T size;
+    aw_dropfiles *d = lock_drop(hdrop, &size);
+    if (!d)
+        return 0;
+    UINT result = 0, count = 0;
+    if (d->offset >= sizeof *d && d->offset < size && d->wide && !(d->offset & 1)) {
+        const WCHAR *p = (WCHAR *)((BYTE *)d + d->offset);
+        const WCHAR *end = p + (size - d->offset) / sizeof *p;
+        while (p < end) {
+            if (!*p) {
+                if (index == UINT32_MAX)
+                    result = count;
+                break;
+            }
+            const WCHAR *start = p;
+            while (p < end && *p)
+                p++;
+            if (p == end)
+                break;
+            if (index == count++) {
+                result = p - start;
+                if (buf && len) {
+                    if (result >= len)
+                        result = len - 1;
+                    memcpy(buf, start, result * sizeof *buf);
+                    buf[result] = 0;
+                }
+                break;
+            }
+            p++;
+        }
+    }
+    __aw_kernel32_GlobalUnlock(hdrop);
+    return result;
+}
+
 API(shell32, BOOL, DragQueryPoint, (HANDLE hdrop, POINT *pt))
 {
-    (void)hdrop;
+    SIZE_T size;
+    aw_dropfiles *d = lock_drop(hdrop, &size);
     if (pt)
-        pt->x = pt->y = 0;
-    return FALSE;
+        *pt = d ? d->pt : (POINT){0, 0};
+    if (!d)
+        return FALSE;
+    BOOL client = !d->nonclient;
+    __aw_kernel32_GlobalUnlock(hdrop);
+    return client;
+}
+
+API(shell32, void, DragFinish, (HANDLE hdrop))
+{
+    if ((uintptr_t)hdrop >= 0x10000)
+        __aw_kernel32_GlobalFree(hdrop);
 }
 
 /* ---- SHGetFileInfo ---------------------------------------------------------------------------

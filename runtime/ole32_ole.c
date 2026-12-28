@@ -2,12 +2,13 @@
  *
  * OleInitialize / OleUninitialize set up the thread's COM apartment like CoInitializeEx (com.c).
  * RegisterDragDrop keeps the window's IDropTarget (one reference) in a window property, as Windows
- * does, until RevokeDragDrop; no drag source exists in this runtime, so the target is never called.
+ * does, until RevokeDragDrop. External file drops reach the target on the window's thread.
  * ReleaseStgMedium frees a STGMEDIUM by its type as documented: the data is freed only when
  * pUnkForRelease is NULL, otherwise that object is released and owns the data.
  * No OLE server is registered, so OleCreate fails as for an unknown class, and with no other
  * application to drop on, DoDragDrop ends as a cancelled drag. */
 #include "user32_int.h"
+#include <strings.h>
 
 #define S_OK 0
 #define E_INVALIDARG ((HRESULT)0x80070057u)
@@ -88,6 +89,7 @@ typedef struct {
 typedef struct {
     const void *vtbl;
     LONG refs;
+    HGLOBAL files; /* A drop is a snapshot independent of the system clipboard. */
 } clip_object;
 
 #define DV_E_FORMATETC ((HRESULT)0x80040064u)
@@ -99,8 +101,11 @@ static ULONG WINAPI clip_addref(clip_object *obj) { return __atomic_add_fetch(&o
 static ULONG WINAPI clip_release(clip_object *obj)
 {
     ULONG left = __atomic_sub_fetch(&obj->refs, 1, __ATOMIC_ACQ_REL);
-    if (!left)
+    if (!left) {
+        if (obj->files)
+            __aw_kernel32_GlobalFree(obj->files);
         free(obj);
+    }
     return left;
 }
 
@@ -120,7 +125,6 @@ static HRESULT WINAPI clip_qi(clip_object *obj, const void *iid, void **out)
 
 static HRESULT WINAPI clip_query(clip_object *obj, const aw_formatetc *f)
 {
-    (void)obj;
     if (!f)
         return E_INVALIDARG;
     if (f->aspect != 1 /* DVASPECT_CONTENT */)
@@ -131,6 +135,8 @@ static HRESULT WINAPI clip_query(clip_object *obj, const aw_formatetc *f)
         return (HRESULT)0x80040069u; /* DV_E_TYMED */
     /* Text, DIB, HDROP and registered formats use HGLOBAL, unlike bitmap/GDI handles. */
     WORD fmt = f->format;
+    if (obj->files)
+        return fmt == CF_HDROP ? S_OK : DV_E_FORMATETC;
     if (fmt != 1 && fmt != 7 && fmt != 8 && fmt != 13 && fmt != 15 && fmt != 17 && fmt < 0xc000)
         return DV_E_FORMATETC;
     return __aw_user32_IsClipboardFormatAvailable(fmt) ? S_OK : DV_E_FORMATETC;
@@ -144,9 +150,9 @@ static HRESULT WINAPI clip_get(clip_object *obj, const aw_formatetc *f, aw_stgme
     HRESULT hr = clip_query(obj, f);
     if (hr != S_OK)
         return hr;
-    if (!__aw_user32_OpenClipboard(NULL))
+    if (!obj->files && !__aw_user32_OpenClipboard(NULL))
         return (HRESULT)0x800401d0u; /* CLIPBRD_E_CANT_OPEN */
-    HGLOBAL src = __aw_user32_GetClipboardData(f->format);
+    HGLOBAL src = obj->files ? obj->files : __aw_user32_GetClipboardData(f->format);
     SIZE_T n = src ? __aw_kernel32_GlobalSize(src) : 0;
     void *from = n ? __aw_kernel32_GlobalLock(src) : NULL;
     HGLOBAL dst = from ? __aw_kernel32_GlobalAlloc(2 /* GMEM_MOVEABLE */, n) : NULL;
@@ -163,7 +169,8 @@ static HRESULT WINAPI clip_get(clip_object *obj, const aw_formatetc *f, aw_stgme
     }
     if (from)
         __aw_kernel32_GlobalUnlock(src);
-    __aw_user32_CloseClipboard();
+    if (!obj->files)
+        __aw_user32_CloseClipboard();
     return hr;
 }
 
@@ -177,7 +184,7 @@ static HRESULT WINAPI clip_no5(void *p, uintptr_t a, uintptr_t b, uintptr_t c, u
     return clip_no4(p, a, b, c);
 }
 
-API(ole32, HRESULT, OleGetClipboard, (clip_object **out))
+static HRESULT data_object(clip_object **out, HGLOBAL files)
 {
     static const void *const vtbl[] = {
         clip_qi, clip_addref, clip_release, clip_get, clip_no3 /* GetDataHere */, clip_query,
@@ -189,9 +196,11 @@ API(ole32, HRESULT, OleGetClipboard, (clip_object **out))
     *out = malloc(sizeof **out);
     if (!*out)
         return E_OUTOFMEMORY;
-    **out = (clip_object){vtbl, 1};
+    **out = (clip_object){vtbl, 1, files};
     return S_OK;
 }
+
+API(ole32, HRESULT, OleGetClipboard, (clip_object **out)) { return data_object(out, NULL); }
 
 API(ole32, HRESULT, RegisterDragDrop, (HWND hwnd, aw_unknown *target))
 {
@@ -206,6 +215,9 @@ API(ole32, HRESULT, RegisterDragDrop, (HWND hwnd, aw_unknown *target))
         target->vtbl->Release(target);
         return DRAGDROP_E_INVALIDHWND;
     }
+    aw_win *w = aw_win_from_hwnd(hwnd);
+    if (w && w->xwin)
+        plat_drop_target(w->xwin, 1);
     return S_OK;
 }
 
@@ -216,8 +228,128 @@ API(ole32, HRESULT, RevokeDragDrop, (HWND hwnd))
     aw_unknown *target = (aw_unknown *)__aw_user32_RemovePropW(hwnd, drop_target_prop);
     if (!target)
         return DRAGDROP_E_NOTREGISTERED;
+    aw_win *w = aw_win_from_hwnd(hwnd);
+    if (w && w->xwin)
+        plat_drop_target(w->xwin, 0);
     target->vtbl->Release(target);
     return S_OK;
+}
+
+/* Only local absolute file URIs. Decode in place after splitting lines so an
+ * escaped newline cannot introduce a second name or truncate the first. */
+static char *drop_path(char *uri)
+{
+    if (strncasecmp(uri, "file://", 7))
+        return NULL;
+    char *path = uri + 7;
+    if (!strncasecmp(path, "localhost/", 10))
+        path += 9;
+    if (*path != '/' || strpbrk(path, "?#"))
+        return NULL;
+    char *dst = path;
+    for (char *p = path; *p; p++) {
+        unsigned char c = *p;
+        if (c == '%') {
+            if (!isxdigit((unsigned char)p[1]) || !isxdigit((unsigned char)p[2]))
+                return NULL;
+            char hex[] = {p[1], p[2], 0};
+            c = strtoul(hex, NULL, 16);
+            p += 2;
+        }
+        if (!c || c == '\\' || dst - path >= 4093)
+            return NULL;
+        *dst++ = c;
+    }
+    *dst = 0;
+    return aw_win_path(path);
+}
+
+static HGLOBAL drop_files(char *uris, POINT client)
+{
+    /* Each URI loses at least seven prefix bytes and gains a drive and a NUL.
+     * The display backend caps the entire selection at 4 MiB. */
+    size_t bytes = sizeof(aw_dropfiles) + (strlen(uris) + 1) * sizeof(WCHAR);
+    HGLOBAL files = __aw_kernel32_GlobalAlloc(0x42 /* GMEM_MOVEABLE | GMEM_ZEROINIT */, bytes);
+    if (!files)
+        return NULL;
+    aw_dropfiles *drop = __aw_kernel32_GlobalLock(files);
+    if (!drop)
+        return __aw_kernel32_GlobalFree(files);
+    *drop = (aw_dropfiles){sizeof *drop, client, FALSE, TRUE};
+    WCHAR *names = (WCHAR *)(drop + 1);
+    size_t used = 0;
+    char *line;
+    while ((line = strsep(&uris, "\r\n"))) {
+        if (!*line || *line == '#')
+            continue;
+        char *path = drop_path(line);
+        if (!path) {
+            used = 0;
+            break;
+        }
+        int n = aw_u2w_buf(path, -1, names + used, strlen(path));
+        /* The general ANSI converter accepts malformed input. A drop must not
+         * silently name a different file, including via an overlong NUL. */
+        char roundtrip[4096];
+        int bytes_written = aw_w2u_buf(names + used, n, roundtrip, sizeof roundtrip);
+        int valid = bytes_written == strlen(path) && !memcmp(roundtrip, path, bytes_written);
+        free(path);
+        if (!valid) {
+            used = 0;
+            break;
+        }
+        used += n + 1;
+    }
+    __aw_kernel32_GlobalUnlock(files);
+    if (!used)
+        return __aw_kernel32_GlobalFree(files);
+    return files;
+}
+
+typedef struct {
+    aw_unknown_vtbl unknown;
+    HRESULT(WINAPI *DragEnter)(aw_unknown *, clip_object *, DWORD, POINT, DWORD *);
+    HRESULT(WINAPI *DragOver)(aw_unknown *, DWORD, POINT, DWORD *);
+    HRESULT(WINAPI *DragLeave)(aw_unknown *);
+    HRESULT(WINAPI *Drop)(aw_unknown *, clip_object *, DWORD, POINT, DWORD *);
+} drop_vtbl;
+
+int aw_ole_drop(HWND hwnd, POINT pt, DWORD time)
+{
+    aw_win *w = aw_win_from_hwnd(hwnd);
+    aw_unknown *target = w ? (aw_unknown *)__aw_user32_GetPropW(hwnd, drop_target_prop) : NULL;
+    if (!target)
+        return 0;
+    int x, y;
+    aw_screen_client_pos(w, &x, &y);
+    char *uris = plat_drop_read(time);
+    HGLOBAL files = uris ? drop_files(uris, (POINT){pt.x - x, pt.y - y}) : NULL;
+    free(uris);
+    if (!files)
+        return 0;
+    clip_object *obj;
+    if (data_object(&obj, files) != S_OK) {
+        __aw_kernel32_GlobalFree(files);
+        return 0;
+    }
+    /* Hold a reference across callbacks: the target may revoke itself. The
+     * source is external, so never offer MOVE (which would delete originals). */
+    const drop_vtbl *v = (const drop_vtbl *)target->vtbl;
+    v->unknown.AddRef(target);
+    DWORD effect = 1 /* DROPEFFECT_COPY */;
+    int copied = 0;
+    if (v->DragEnter(target, obj, MK_LBUTTON, pt, &effect) == S_OK) {
+        effect = 1;
+        if (v->DragOver(target, MK_LBUTTON, pt, &effect) == S_OK && (effect & 1)) {
+            effect = 1;
+            copied = v->Drop(target, obj, 0, pt, &effect) == S_OK && (effect & 1);
+        } else {
+            v->DragLeave(target);
+        }
+    }
+    v->unknown.Release(target);
+    clip_release(obj);
+    return copied;
 }
 
 API(ole32, void, ReleaseStgMedium, (aw_stgmedium *m))

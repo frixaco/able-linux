@@ -43,6 +43,7 @@ run() {
 # runs itself); the test skips when either is missing, so an X11-only machine still passes.
 run wayland          --tool wayland-scanner -- "$root/tests/wayland.sh" "$build"
 run wayland_stress   --tool wayland-scanner -- "$root/tests/wayland_stress.sh" "$build"
+run x11_resize       --tool Xvfb -- "$root/tests/x11_resize.sh" "$build"
 run xkb_static        -- "$root/tests/xkb_static.sh" "$build"
 run no_overfit       -- "$root/tests/no_overfit.sh"
 run check_hooks_core -- "$root/tests/check_hooks_core.sh" "$build"
@@ -164,6 +165,7 @@ run k32_datafile       --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_datafil
 run k32_memlayout      --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_memlayout.sh" "$build"
 run k32_resupdate      --tool x86_64-w64-mingw32-gcc -- "$root/tests/k32_resupdate.sh" "$build"
 run win32_shell_misc   --tool x86_64-w64-mingw32-gcc -- "$root/tests/win32_shell_misc.sh" "$build"
+run win32_shell_ole    --tool x86_64-w64-mingw32-gcc -- "$root/tests/win32_shell_ole.sh" "$build"
 run user32_misc_exports --tool x86_64-w64-mingw32-gcc -- "$root/tests/user32_misc_exports.sh" "$build"
 run user32_menubar     --tool Xvfb -- "$root/tests/user32_menubar.sh" "$build"
 run user32_invalidate  --tool x86_64-w64-mingw32-gcc -- "$root/tests/user32_invalidate.sh" "$build"

@@ -88,6 +88,7 @@ enum {
 enum {
     PEV_NONE, PEV_EXPOSE, PEV_CONFIGURE, PEV_CLOSE, PEV_KEYDOWN, PEV_KEYUP, PEV_BUTTONDOWN, PEV_BUTTONUP,
     PEV_MOTION, PEV_WHEEL, PEV_ENTER, PEV_LEAVE, PEV_FOCUSIN, PEV_FOCUSOUT, PEV_MAP, PEV_UNMAP,
+    PEV_DROP,    /* drop_source, root_x/y, time: read the URI list on the target's thread */
     PEV_WMSTATE, /* x: ICCCM WM_STATE of a managed window (1 normal, 3 iconic, 0 withdrawn) */
     PEV_KEYMAP,  /* the keyboard's state after a focus change (plat_keymap_held), to release keys whose
                     release went elsewhere, such as to the window manager's grab during Alt+Tab */
@@ -112,6 +113,7 @@ typedef struct aw_plat_event {
                           EXPOSE: rect origin.  CONFIGURE: root position of the window's top-left */
     int w, h;          /* EXPOSE: rect size.  CONFIGURE: new window size */
     int root_x, root_y;/* pointer events: root (screen) position */
+    uint32_t drop_source;
     int button;        /* BUTTONDOWN/UP: 1 left, 2 middle, 3 right, 4 X1, 5 X2 */
     int wheel_delta;   /* PEV_WHEEL: +120 away from user / -120 toward user */
     int wheel_horizontal;
@@ -164,6 +166,9 @@ void plat_set_cursor(uint32_t win, int idc);         /* IDC_* numeric id (32512 
 int  plat_grab(uint32_t win, int on);                /* pointer+keyboard grab (popup menus) */
 void plat_clipboard_set(const char *utf8);           /* take CLIPBOARD ownership */
 char *plat_clipboard_get(void);                      /* malloc'd UTF-8 or NULL */
+void plat_drop_target(uint32_t win, int on);
+char *plat_drop_read(uint32_t time);                 /* malloc'd text/uri-list or NULL */
+void plat_drop_finish(uint32_t win, uint32_t source, int copied);
 /* XEmbed system tray icon window (X11); 0 if no tray.  Wayland has no tray protocol here: 0. */
 uint32_t plat_tray_add(int *icon_size);
 void plat_tray_remove(uint32_t win);

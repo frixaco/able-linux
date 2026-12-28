@@ -6,10 +6,10 @@ Inventory: **Microsoft.Windows.SDK.Win32Metadata 71.0.45-preview** ([release](ht
 
 | Metric | Implemented | Total | Coverage |
 |---|---:|---:|---:|
-| Windows APIs | 2,419 | 18,319 | 13.20% |
-| Windows APIs in started modules | 2,419 | 9,083 | 26.63% |
-| Sample-program imports | 2,563 | 2,563 | 100.00% |
-| Runtime exports (including C runtime) | 4,151 | 4,151 | 100.00% |
+| Windows APIs | 2,420 | 18,319 | 13.21% |
+| Windows APIs in started modules | 2,420 | 9,083 | 26.64% |
+| Sample-program imports | 2,566 | 2,566 | 100.00% |
+| Runtime exports (including C runtime) | 4,180 | 4,180 | 100.00% |
 
 The first map section is the full Win32 inventory. The second zooms in on the modules where anywin has started. Green means an implementation exists in the runtime; grey means the function is known but not implemented. The third section is the union of imports across the sample programs, so it answers a different question: whether those particular programs can resolve everything they import.
 
@@ -32,7 +32,7 @@ The first map section is the full Win32 inventory. The second zooms in on the mo
 | `crypt32` | 229 | 32 | 14.0% |
 | `secur32` | 89 | 26 | 29.2% |
 | `bcrypt` | 59 | 25 | 42.4% |
-| `shell32` | 257 | 22 | 8.6% |
+| `shell32` | 257 | 23 | 8.9% |
 | `hid` | 45 | 22 | 48.9% |
 | `iphlpapi` | 207 | 18 | 8.7% |
 | `setupapi` | 334 | 16 | 4.8% |
@@ -340,27 +340,33 @@ These runtime exports are either C runtime names or functions that Microsoft's m
 
 | Module | Exports | Functions |
 |---|---:|---|
-| `advapi32` | 7 | `RegDeleteKeyA.part.0`, `RegEnumKeyExA.part.0`, `RegEnumValueA.part.0`, `RegOpenKeyExA.part.0`, `RegSetValueA.part.0`, `RegSetValueExA.part.0`, `ReportEventW.part.0` |
+| `advapi32` | 10 | `GetUserNameA.part.0`, `GetUserNameW.part.0`, `RegDeleteKeyA.part.0`, `RegEnumKeyExA.part.0`, `RegEnumValueA.part.0`, `RegOpenKeyExA.part.0`, `RegSetValueA.part.0`, `RegSetValueExA.part.0` … (+2) |
 | `bcrypt` | 1 | `BCryptDeriveKey.part.0` |
 | `combase` | 10 | `CoGetApartmentType`, `CoGetContextToken`, `CoGetObjectContext`, `CoRegisterInitializeSpy`, `CoRevokeInitializeSpy`, `CoTaskMemFree`, `CoTaskMemRealloc`, `CoWaitForMultipleHandles` … (+2) |
 | `comctl32` | 8 | `CreateStatusWindow`, `CreateToolbar`, `DrawStatusText`, `ImageList_AddIcon`, `ImageList_GetFlags`, `ImageList_GetImageRect`, `ImageList_LoadImage`, `ImageList_SetFlags` |
+| `comdlg32` | 1 | `ChooseColorA.part.0` |
+| `dbghelp` | 2 | `SymFromAddr.part.0`, `SymGetSymFromAddr64.part.0` |
 | `ddraw` | 2 | `DllCanUnloadNow`, `DllGetClassObject` |
 | `dinput8` | 1 | `DllCanUnloadNow` |
+| `dnsapi` | 1 | `DnsQuery_W.part.0.constprop.0` |
 | `dpnhpast` | 3 | `DirectPlayNATHelpCreate`, `DllCanUnloadNow`, `DllGetClassObject` |
 | `dsound` | 2 | `DllCanUnloadNow`, `DllGetClassObject` |
-| `gdi32` | 39 | `D3DKMTCheckVidPnExclusiveOwnership`, `D3DKMTCloseAdapter`, `D3DKMTCreateDCFromMemory`, `D3DKMTCreateDevice`, `D3DKMTCreateKeyedMutex`, `D3DKMTCreateKeyedMutex2`, `D3DKMTCreateSynchronizationObject`, `D3DKMTCreateSynchronizationObject2` … (+31) |
-| `gdiplus` | 5 | `GdipCreateBitmapFromGdiDib.part.0`, `GdipGet##Name`, `GdipInitializePalette.cold`, `GdipSet##Name`, `name` |
+| `gdi32` | 40 | `AddFontResourceW.part.0`, `D3DKMTCheckVidPnExclusiveOwnership`, `D3DKMTCloseAdapter`, `D3DKMTCreateDCFromMemory`, `D3DKMTCreateDevice`, `D3DKMTCreateKeyedMutex`, `D3DKMTCreateKeyedMutex2`, `D3DKMTCreateSynchronizationObject` … (+32) |
+| `gdiplus` | 6 | `GdipCreateBitmapFromGdiDib.part.0`, `GdipCreateBitmapFromResource.part.0`, `GdipGet##Name`, `GdipInitializePalette.cold`, `GdipSet##Name`, `name` |
 | `iphlpapi` | 1 | `GetIfTable2Ex.part.0` |
-| `kernel32` | 16 | `DelayLoadFailureHook`, `FindFirstFileExA.part.0`, `FreeEnvironmentStrings`, `GetEnvironmentStringsA`, `GetTempFileNameA.part.0`, `InterlockedCompareExchange`, `InterlockedCompareExchange64`, `InterlockedDecrement` … (+8) |
+| `kernel32` | 25 | `DelayLoadFailureHook`, `EnumResourceNamesW.part.0`, `FindFirstFileExA.part.0`, `FreeEnvironmentStrings`, `GetAtomNameA.part.0`, `GetComputerNameExW.part.0`, `GetEnvironmentStringsA`, `GetFullPathNameA.part.0` … (+17) |
 | `msvcp140` | 204 | `??0?$basic_ios@DU?$char_traits@D@std@@@std@@IEAA@XZ`, `??0?$basic_iostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@@Z`, `??0?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z`, `??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z`, `??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ`, `??0_Lockit@std@@QEAA@H@Z`, `??0_Lockit@std@@QEAA@XZ`, `??1?$basic_ios@DU?$char_traits@D@std@@@std@@UEAA@XZ` … (+196) |
-| `msvcrt` | 1080 | `??0_CancellationTokenState@details@Concurrency@@AEAA@XZ`, `??0_Condition_variable@details@Concurrency@@QEAA@XZ`, `??0_NonReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_ReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_Scoped_lock@_NonReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_Scoped_lock@_ReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_SpinLock@details@Concurrency@@QEAA@AECJ@Z`, `??0_TaskCollection@details@Concurrency@@QEAA@PEAV_CancellationTokenState@12@@Z` … (+1072) |
+| `msvcrt` | 1081 | `??0_CancellationTokenState@details@Concurrency@@AEAA@XZ`, `??0_Condition_variable@details@Concurrency@@QEAA@XZ`, `??0_NonReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_ReentrantPPLLock@details@Concurrency@@QEAA@XZ`, `??0_Scoped_lock@_NonReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_Scoped_lock@_ReentrantPPLLock@details@Concurrency@@QEAA@AEAV123@@Z`, `??0_SpinLock@details@Concurrency@@QEAA@AECJ@Z`, `??0_TaskCollection@details@Concurrency@@QEAA@PEAV_CancellationTokenState@12@@Z` … (+1073) |
 | `ntdll` | 42 | `LdrRegisterDllNotification`, `LdrUnregisterDllNotification`, `NtClose`, `NtContinue`, `NtCreateFile`, `NtDelayExecution`, `NtOpenFile`, `NtQueryDirectoryFile` … (+34) |
 | `opengl32` | 14 | `wglChoosePixelFormat`, `wglChoosePixelFormatARB`, `wglCreateContextAttribsARB`, `wglDescribePixelFormat`, `wglGetDefaultProcAddress`, `wglGetExtensionsStringARB`, `wglGetExtensionsStringEXT`, `wglGetPixelFormat` … (+6) |
 | `quserex` | 3 | `QueueUserAPCEx`, `QueueUserAPCEx_Fini`, `QueueUserAPCEx_Init` |
 | `setupapi` | 3 | `CM_Get_Device_IDA`, `CM_Get_Parent`, `CM_Locate_DevNodeA` |
 | `shcore` | 3 | `GetDpiForMonitor`, `GetProcessDpiAwareness`, `SetProcessDpiAwareness` |
-| `shlwapi` | 1 | `PathCompactPathA.part.0` |
+| `shell32` | 2 | `SHGetFileInfoA.part.0`, `SHGetFileInfoW.part.0` |
+| `shlwapi` | 3 | `PathCanonicalizeA.part.0`, `PathCanonicalizeW.part.0`, `PathCompactPathA.part.0` |
 | `steamclient64` | 12 | `Breakpad_SteamMiniDumpInit`, `Breakpad_SteamSetAppID`, `Breakpad_SteamSetSteamID`, `Breakpad_SteamWriteMiniDumpSetComment`, `Breakpad_SteamWriteMiniDumpUsingExceptionInfoWithBuildId`, `CreateInterface`, `Steam_BGetCallback`, `Steam_FreeLastCallback` … (+4) |
+| `user32` | 4 | `EnumChildWindows.part.0`, `EnumDisplayDevicesA.part.0`, `EnumThreadWindows.part.0`, `TranslateMessage.part.0` |
+| `userenv` | 1 | `GetUserProfileDirectoryW.part.0` |
 | `version` | 2 | `VerLanguageNameA`, `VerLanguageNameW` |
 | `vulkan_1` | 258 | `vkAcquireNextImage2KHR`, `vkAcquireNextImageKHR`, `vkAllocateCommandBuffers`, `vkAllocateDescriptorSets`, `vkAllocateMemory`, `vkBeginCommandBuffer`, `vkBindBufferMemory`, `vkBindBufferMemory2` … (+250) |
 | `winmm` | 2 | `PlaySound`, `name` |
@@ -567,8 +573,8 @@ These runtime exports are either C runtime names or functions that Microsoft's m
 | `build/win32_import_gaps/x86_64/probe.exe` | 102 | 102 | 100.0% |
 | `build/win32_misc_more_probe.exe` | 101 | 101 | 100.0% |
 | `build/win32_remaining_probe.exe` | 123 | 123 | 100.0% |
-| `build/win32_shell_misc/x86_64/probe.exe` | 95 | 95 | 100.0% |
-| `build/win32_shell_ole/x86_64/probe.exe` | 83 | 83 | 100.0% |
+| `build/win32_shell_misc/x86_64/probe.exe` | 101 | 101 | 100.0% |
+| `build/win32_shell_ole/x86_64/probe.exe` | 101 | 101 | 100.0% |
 | `build/winmm_playsound.x86_64/winmm_playsound.exe` | 55 | 55 | 100.0% |
 | `build/winmm_playsound/winmm_playsound.exe` | 55 | 55 | 100.0% |
 | `build/winsock_probe.exe` | 72 | 72 | 100.0% |

@@ -76,7 +76,9 @@ enum {
     A_NET_WM_STATE_MAXIMIZED_VERT, A_NET_WM_STATE_MAXIMIZED_HORZ, A_NET_ACTIVE_WINDOW, A_NET_WM_PID,
     A_NET_MOVERESIZE_WINDOW, A_NET_SUPPORTING_WM_CHECK, A_CLIPBOARD, A_TARGETS, A_STRING, A_ATOM,
     A_CARDINAL, A_WINDOW, A_NET_SYSTEM_TRAY_OPCODE, A_XEMBED_INFO, A_ANYWIN_SEL, A_WM_STATE,
-    A_MOTIF_WM_HINTS, A_NET_WM_STATE_FULLSCREEN, A_COUNT
+    A_MOTIF_WM_HINTS, A_NET_WM_STATE_FULLSCREEN, A_NET_SUPPORTED,
+    A_XDND_AWARE, A_XDND_ENTER, A_XDND_POSITION, A_XDND_LEAVE, A_XDND_DROP, A_XDND_STATUS,
+    A_XDND_SELECTION, A_XDND_FINISHED, A_XDND_COPY, A_URI_LIST, A_COUNT
 };
 static const char *const atom_names[A_COUNT] = {
     "WM_PROTOCOLS", "WM_DELETE_WINDOW", "WM_CHANGE_STATE", "WM_NAME", "WM_CLASS", "WM_NORMAL_HINTS",
@@ -85,7 +87,9 @@ static const char *const atom_names[A_COUNT] = {
     "_NET_WM_STATE_MAXIMIZED_VERT", "_NET_WM_STATE_MAXIMIZED_HORZ", "_NET_ACTIVE_WINDOW", "_NET_WM_PID",
     "_NET_MOVERESIZE_WINDOW", "_NET_SUPPORTING_WM_CHECK", "CLIPBOARD", "TARGETS", "STRING", "ATOM",
     "CARDINAL", "WINDOW", "_NET_SYSTEM_TRAY_OPCODE", "_XEMBED_INFO", "ANYWIN_SELECTION", "WM_STATE",
-    "_MOTIF_WM_HINTS", "_NET_WM_STATE_FULLSCREEN"};
+    "_MOTIF_WM_HINTS", "_NET_WM_STATE_FULLSCREEN", "_NET_SUPPORTED",
+    "XdndAware", "XdndEnter", "XdndPosition", "XdndLeave", "XdndDrop", "XdndStatus",
+    "XdndSelection", "XdndFinished", "XdndActionCopy", "text/uri-list"};
 #define A(x) X.atoms[(x)]
 
 #define MAX_TRAY 8
@@ -100,7 +104,7 @@ static struct {
     int display_num, screen_num;
     uint32_t rid_base, rid_mask, rid_count;
     uint32_t root, root_visual, root_w, root_h;
-    int root_depth, img_msb, have_wm;
+    int root_depth, img_msb, have_wm, have_moveresize;
     uint32_t max_req;      /* maximum request length, 4-byte units */
     uint8_t min_kc, max_kc;
     uint32_t gc, req_no;
@@ -115,7 +119,8 @@ static struct {
     uint32_t clip_win;
     char *clip_text;
     volatile int sel_done;
-    uint32_t sel_prop;
+    uint32_t sel_prop, sel_wait;
+    struct { uint32_t source, dest, xy; int files; } drag;
     struct { uint32_t win; int size; uint32_t *bg; } tray[MAX_TRAY];
     int ntray;
     uint16_t err_seq;      /* sequence number of the last X error seen */
@@ -137,7 +142,7 @@ static int qhead, qcount;
 /* window table (size / state needed by user32 calls) */
 struct xwin {
     uint32_t id;
-    int kind, mapped, w, h, x, y, resizable;
+    int kind, mapped, w, h, x, y, resizable, drop_target;
     int minw, minh, maxw, maxh;           /* WM_NORMAL_HINTS size limits (0: none) */
     int frame_set, decorated, fullscreen; /* last plat_window_set_frame state (frame_set: sent once) */
     uint32_t content_pm;                  /* background pixmap retaining layered content (0 = none) */
@@ -988,6 +993,64 @@ static void ev_push_simple(int type, uint32_t win) {
     q_push(&e, 0);
 }
 
+/* Xdnd v5, copy only. Defer ConvertSelection and the COM call until after packet
+ * dispatch: this path can itself be inside an X reply wait. */
+static void drop_target(uint32_t win, int on) {
+    X_GUARD();
+    struct xwin *r = win_find(win);
+    if (!r) return;
+    r->drop_target = on;
+    if (on) {
+        uint32_t version = 5;
+        prop_write(win, A(A_XDND_AWARE), A(A_ATOM), 32, &version, 1);
+    } else {
+        rq_begin(OP_DeleteProperty, 0);
+        w32(win);
+        w32(A(A_XDND_AWARE));
+        rq_end();
+    }
+    flush_out();
+}
+
+static void drop_finish(uint32_t win, uint32_t source, int copied) {
+    X_GUARD();
+    uint32_t data[5] = {win, copied, copied ? A(A_XDND_COPY) : 0};
+    send_cm(source, 0, source, A(A_XDND_FINISHED), data);
+    flush_out();
+}
+
+static void drag_event(const uint8_t *p) {
+    uint32_t win = u32(p + 4), type = u32(p + 8), source = u32(p + 12);
+    struct xwin *r = win_find(win);
+    if (!r || !r->drop_target || !source) return;
+    if (type == A(A_XDND_ENTER)) {
+        X.drag.source = source;
+        X.drag.dest = win;
+        X.drag.xy = 0;
+        /* With an extended type list try conversion on drop. A conversion failure
+         * always refuses the drop, even if the source advertised text/uri-list. */
+        X.drag.files = (u32(p + 16) & 1) || u32(p + 20) == A(A_URI_LIST) ||
+                       u32(p + 24) == A(A_URI_LIST) || u32(p + 28) == A(A_URI_LIST);
+    } else if (source == X.drag.source && win == X.drag.dest) {
+        if (type == A(A_XDND_POSITION)) {
+            X.drag.xy = u32(p + 20);
+            uint32_t data[5] = {win, 2u | X.drag.files, 0, 0, X.drag.files ? A(A_XDND_COPY) : 0};
+            send_cm(source, 0, source, A(A_XDND_STATUS), data);
+        } else if (type == A(A_XDND_LEAVE)) {
+            X.drag.source = 0;
+        } else if (type == A(A_XDND_DROP)) {
+            X.drag.source = 0;
+            if (!X.drag.files || qcount == QCAP) {
+                drop_finish(win, source, 0);
+                return;
+            }
+            aw_plat_event e = {.type = PEV_DROP, .win = win, .drop_source = source, .time = u32(p + 20),
+                               .root_x = (int16_t)(X.drag.xy >> 16), .root_y = (int16_t)X.drag.xy};
+            q_push(&e, 0);
+        }
+    }
+}
+
 /* ======================================================================
  * Event dispatch.  Must not issue blocking requests (it runs inside reply waits).
  * ====================================================================== */
@@ -1265,8 +1328,10 @@ static void dispatch(const uint8_t *p) {
         break;
     }
     case EV_SelectionNotify:
-        X.sel_prop = u32(p + 20);
-        X.sel_done = 1;
+        if (u32(p + 8) == X.clip_win && u32(p + 12) == X.sel_wait) {
+            X.sel_prop = u32(p + 20);
+            X.sel_done = 1;
+        }
         break;
     case EV_ClientMessage:
 #ifdef AW_X11_TEST_CLIENTMSG
@@ -1274,6 +1339,8 @@ static void dispatch(const uint8_t *p) {
 #endif
         if (p[1] == 32 && u32(p + 8) == A(A_WM_PROTOCOLS) && u32(p + 12) == A(A_WM_DELETE_WINDOW))
             ev_push_simple(PEV_CLOSE, u32(p + 4));
+        else if (p[1] == 32)
+            drag_event(p);
         break;
     case EV_MappingNotify:
         if (p[4] == 0 || p[4] == 1) X.kbd_dirty = 1;
@@ -1585,6 +1652,22 @@ static void refresh_wm_presence(void) {
     uint8_t *r = xreply(seq, NULL);
     X.have_wm = r && r[1] == 32 && u32(r + 16) >= 1;
     free(r);
+
+    /* XWayland WMs may support interactive _NET_WM_MOVERESIZE only. They silently
+     * ignore _NET_MOVERESIZE_WINDOW, leaving a mapped dialog at its initial size. */
+    if (!X.have_wm) return;
+    rq_begin(OP_GetProperty, 0);
+    w32(X.root);
+    w32(A(A_NET_SUPPORTED));
+    w32(A(A_ATOM));
+    w32(0);
+    w32(1024);
+    size_t len = 0;
+    r = xreply(rq_end(), &len);
+    if (r && r[1] == 32)
+        for (size_t off = 32; off + 4 <= len; off += 4)
+            if (u32(r + off) == A(A_NET_MOVERESIZE_WINDOW)) X.have_moveresize = 1;
+    free(r);
 }
 
 static void intern_all(void) {
@@ -1750,7 +1833,7 @@ void x11plat_window_show(uint32_t win, int show) {
     flush_out(); /* let the server (and the WM) act now, not at the next unrelated request */
 }
 
-/* Screen coordinates.  A managed, mapped window under a WM moves through _NET_MOVERESIZE_WINDOW
+/* Screen coordinates.  Use _NET_MOVERESIZE_WINDOW for mapped windows when advertised
  * (static gravity: x/y are the client area's top-left); otherwise ConfigureWindow directly. */
 void x11plat_window_move(uint32_t win, int x, int y, int w, int h) {
     X_GUARD();
@@ -1768,7 +1851,7 @@ void x11plat_window_move(uint32_t win, int x, int y, int w, int h) {
         rec->w = w;
         rec->h = h;
     }
-    if (X.have_wm && rec && rec->mapped && rec->kind != PLAT_WIN_POPUP) {
+    if (X.have_moveresize && rec && rec->mapped && rec->kind != PLAT_WIN_POPUP) {
         uint32_t d[5] = {10 | 0xf00, (uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h};
         send_cm(X.root, MASK_SubstructureRedirect | MASK_SubstructureNotify, win, A(A_NET_MOVERESIZE_WINDOW), d);
         return;
@@ -2458,20 +2541,21 @@ void x11plat_clipboard_set(const char *utf8) {
     rq_end();
 }
 
-/* ConvertSelection to our own property, then read it.  Used when another client owns CLIPBOARD. */
-static char *clipboard_fetch_remote(void) {
+/* ConvertSelection to our own property, then read it. */
+static char *selection_fetch(uint32_t selection, uint32_t target, uint32_t time) {
     ensure_clip_win();
     X.sel_done = 0;
     X.sel_prop = 0;
+    X.sel_wait = selection;
     rq_begin(OP_ConvertSelection, 0);
     w32(X.clip_win);
-    w32(A(A_CLIPBOARD));
-    w32(A(A_UTF8_STRING));
+    w32(selection);
+    w32(target);
     w32(A(A_ANYWIN_SEL));
-    w32(0);
+    w32(time);
     rq_end();
     wait_flag(&X.sel_done, 1000);
-    if (!X.sel_done || !X.sel_prop) return NULL;
+    if (!X.sel_done || X.sel_prop != A(A_ANYWIN_SEL)) return NULL;
     rq_begin(OP_GetProperty, 1); /* delete */
     w32(X.clip_win);
     w32(X.sel_prop);
@@ -2487,6 +2571,11 @@ static char *clipboard_fetch_remote(void) {
         return NULL;
     }
     size_t n = (size_t)u32(r + 16);
+    if (target == A(A_URI_LIST) && (r[1] != 8 || u32(r + 8) != target || u32(r + 12) ||
+                                    n > len - 32 || memchr(r + 32, 0, n))) {
+        free(r);
+        return NULL;
+    }
     if (r[1] != 8 || 32 + n > len) n = r[1] == 8 && len > 32 ? len - 32 : 0;
     char *out = malloc(n + 1);
     if (out) {
@@ -2501,7 +2590,12 @@ char *x11plat_clipboard_get(void) {
     X_GUARD();
     if (!x11plat_init()) return NULL;
     if (X.clip_text) return strdup(X.clip_text);
-    return clipboard_fetch_remote();
+    return selection_fetch(A(A_CLIPBOARD), A(A_UTF8_STRING), 0);
+}
+
+static char *drop_read(uint32_t time) {
+    X_GUARD();
+    return selection_fetch(A(A_XDND_SELECTION), A(A_URI_LIST), time);
 }
 
 /* ---- system tray (XEmbed dock, opaque icon window) ---- */
@@ -2984,6 +3078,9 @@ const aw_backend aw_backend_x11 = {
     .grab = x11plat_grab,
     .clipboard_set = x11plat_clipboard_set,
     .clipboard_get = x11plat_clipboard_get,
+    .drop_target = drop_target,
+    .drop_read = drop_read,
+    .drop_finish = drop_finish,
     .tray_add = x11plat_tray_add,
     .tray_remove = x11plat_tray_remove,
     .tray_draw = x11plat_tray_draw,

@@ -8,7 +8,7 @@
  *  - ClipCursor / GetClipCursor: pointer confinement with an X pointer grab (plat_confine_pointer)
  *  - raw input: user32_rawinput.c
  *  - icons: CreateIconIndirect, CreateIconFromResource, CopyImage
- *  - IMM32: no input method, "nothing" answers; SHELL32 drag and drop: accepted, never delivered
+ *  - IMM32: no input method, "nothing" answers; SHELL32 legacy WM_DROPFILES registration
  */
 #include "user32_int.h"
 #include "gdi_int.h"
@@ -738,7 +738,7 @@ API(imm32, BOOL, ImmSetCompositionStringW, (HANDLE himc, DWORD index, void *comp
 }
 
 /* ====================================================================== */
-/* SHELL32: drag and drop is accepted and never delivered                   */
+/* SHELL32: legacy WM_DROPFILES is separate from OLE drop targets.          */
 /* ====================================================================== */
 
 API(shell32, void, DragAcceptFiles, (HWND hwnd, BOOL accept))
@@ -746,14 +746,3 @@ API(shell32, void, DragAcceptFiles, (HWND hwnd, BOOL accept))
     (void)hwnd;
     (void)accept;
 }
-
-API(shell32, UINT, DragQueryFileW, (HANDLE hdrop, UINT index, LPWSTR buf, UINT len))
-{
-    (void)hdrop;
-    (void)index;
-    if (buf && len)
-        buf[0] = 0;
-    return 0; /* no dropped files (WM_DROPFILES is never sent) */
-}
-
-API(shell32, void, DragFinish, (HANDLE hdrop)) { (void)hdrop; }

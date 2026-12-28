@@ -31,7 +31,7 @@ the memory, ran as one process instead of nine, and took 17 MB on disk instead o
 | **Fogo Cruzado** | Playable | Nuitka/pygame, sound |
 | **SuperTuxKart 1.5** | Partial | OpenGL; no game controllers |
 | **PuTTY** | Partial | Config dialog and SSH sessions |
-| [**Ableton Live 12 Suite**](docs/LIVE.md) | Partial | Windows Suite 12.4 installer to Linux ELF. Editor, Core Library browser, stereo demo playback and repeated exits tested. |
+| [**Ableton Live 12 Suite**](docs/LIVE.md) | Partial | 12.4 on Debian and 12.4.17 on Omarchy. Core Library, stereo playback and repeated exits tested. On Omarchy, open Sets, add sample folders, drop WAVs from Folio and play Drift from the computer keyboard. Saving and export unverified. |
 | **Bat To Exe Converter** (64-bit) | Playable | Editor and command line; builds `.exe` files with icon, version information and UPX. Its Run button does not work |
 
 Setup steps for each program, what works, and what is known to be broken:
@@ -159,15 +159,15 @@ Wayland, anti-cheat) are in the [FAQ](FAQ.md).
 
 ## API coverage
 
-[![Windows APIs implemented](docs/img/badge-api-420d2e0558.svg)](docs/COVERAGE.md)
-[![sample imports](docs/img/badge-imports-420d2e0558.svg)](docs/COVERAGE.md)
-[![sample programs](docs/img/badge-programs-420d2e0558.svg)](docs/COVERAGE.md)
-[![runtime exports](docs/img/badge-apis-420d2e0558.svg)](docs/COVERAGE.md)
+[![Windows APIs implemented](docs/img/badge-api-420d41dda4.svg)](docs/COVERAGE.md)
+[![sample imports](docs/img/badge-imports-420d41dda4.svg)](docs/COVERAGE.md)
+[![sample programs](docs/img/badge-programs-420d41dda4.svg)](docs/COVERAGE.md)
+[![runtime exports](docs/img/badge-apis-420d41dda4.svg)](docs/COVERAGE.md)
 
-[![coverage map](docs/img/progress-420d2e0558.svg)](docs/COVERAGE.md)
+[![coverage map](docs/img/progress-420d41dda4.svg)](docs/COVERAGE.md)
 
 <!-- coverage-text:start -->
-**Windows APIs implemented: 2,419 / 18,319 (13.20%).** Started modules: 2,419 / 9,083 (26.63%). Sample-program imports: 2,563 / 2,563 (100.00%). Runtime exports: 4,151.
+**Windows APIs implemented: 2,420 / 18,319 (13.21%).** Started modules: 2,420 / 9,083 (26.64%). Sample-program imports: 2,566 / 2,566 (100.00%). Runtime exports: 4,180.
 <!-- coverage-text:end -->
 
 <sub>One square per API. The denominator is Microsoft's Win32 metadata

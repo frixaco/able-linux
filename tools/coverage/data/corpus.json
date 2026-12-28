@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-28",
  "programs": {
   "todo.exe": [
    [
@@ -59068,6 +59068,10 @@
    ],
    [
     "kernel32",
+    "GetCurrentThreadId"
+   ],
+   [
+    "kernel32",
     "GetFileAttributesA"
    ],
    [
@@ -59092,7 +59096,15 @@
    ],
    [
     "kernel32",
+    "GlobalLock"
+   ],
+   [
+    "kernel32",
     "GlobalSize"
+   ],
+   [
+    "kernel32",
+    "GlobalUnlock"
    ],
    [
     "kernel32",
@@ -59232,6 +59244,10 @@
    ],
    [
     "msvcrt",
+    "getenv"
+   ],
+   [
+    "msvcrt",
     "malloc"
    ],
    [
@@ -59271,8 +59287,16 @@
     "wcscpy"
    ],
    [
+    "msvcrt",
+    "wcslen"
+   ],
+   [
     "ole32",
     "CoTaskMemAlloc"
+   ],
+   [
+    "ole32",
+    "OleGetClipboard"
    ],
    [
     "ole32",
@@ -59293,6 +59317,14 @@
    [
     "ole32",
     "RevokeDragDrop"
+   ],
+   [
+    "shell32",
+    "DragQueryFileW"
+   ],
+   [
+    "shell32",
+    "DragQueryPoint"
    ],
    [
     "shlwapi",
@@ -59324,6 +59356,10 @@
    ],
    [
     "user32",
+    "CloseClipboard"
+   ],
+   [
+    "user32",
     "CreateIconFromResourceEx"
    ],
    [
@@ -59340,7 +59376,43 @@
    ],
    [
     "user32",
+    "DispatchMessageA"
+   ],
+   [
+    "user32",
     "DrawIconEx"
+   ],
+   [
+    "user32",
+    "EmptyClipboard"
+   ],
+   [
+    "user32",
+    "GetMessageA"
+   ],
+   [
+    "user32",
+    "OpenClipboard"
+   ],
+   [
+    "user32",
+    "PostQuitMessage"
+   ],
+   [
+    "user32",
+    "ScreenToClient"
+   ],
+   [
+    "user32",
+    "SetClipboardData"
+   ],
+   [
+    "user32",
+    "SetWindowTextA"
+   ],
+   [
+    "user32",
+    "ShowWindow"
    ]
   ],
   "Bat_To_Exe_Converter_x64.exe": [
@@ -68784,6 +68856,22 @@
    ],
    [
     "ole32",
+    "CoCreateInstance"
+   ],
+   [
+    "ole32",
+    "CoInitializeEx"
+   ],
+   [
+    "ole32",
+    "CoTaskMemFree"
+   ],
+   [
+    "ole32",
+    "CoUninitialize"
+   ],
+   [
+    "ole32",
     "DoDragDrop"
    ],
    [
@@ -68820,6 +68908,10 @@
    ],
    [
     "shell32",
+    "SHCreateItemFromParsingName"
+   ],
+   [
+    "shell32",
     "SHGetFileInfoA"
    ],
    [
@@ -68849,6 +68941,10 @@
    [
     "shlwapi",
     "PathQuoteSpacesW"
+   ],
+   [
+    "shlwapi",
+    "StrCmpLogicalW"
    ],
    [
     "user32",

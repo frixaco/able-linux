@@ -242,6 +242,81 @@ static void test_open_file_filter(void)
     check(GetOpenFileNameW(&ofn) && wcsstr(file, L"picked.cmd"), "GetOpenFileNameW passes each filter pattern");
 }
 
+static void test_file_dialog(void)
+{
+    IFileDialog *dlg = NULL;
+    IShellItem *folder = NULL, *picked = NULL, *again = NULL;
+    COMDLG_FILTERSPEC filters[] = {{L"Audio", L"*.wav;*.aif"}};
+    DWORD opts = 0;
+    WCHAR *path = NULL;
+    CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    check(CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileDialog,
+                           (void **)&dlg) == S_OK && dlg, "create FileOpenDialog");
+    if (!dlg)
+        goto done;
+    check(IFileDialog_SetFileTypes(dlg, 1, filters) == S_OK && IFileDialog_Show(dlg, NULL) == S_OK &&
+              IFileDialog_GetResult(dlg, &picked) == S_OK && picked, "IFileDialog file filters and result");
+    check(IFileDialog_SetTitle(dlg, L"CancelMe") == S_OK &&
+              IFileDialog_Show(dlg, NULL) == HRESULT_FROM_WIN32(ERROR_CANCELLED) &&
+              FAILED(IFileDialog_GetResult(dlg, &again)) && !again, "cancel clears previous selection");
+    IFileDialog_Release(dlg);
+    check(picked && IShellItem_GetDisplayName(picked, SIGDN_FILESYSPATH, &path) == S_OK &&
+              !wcscmp(path, L"Z:\\tmp\\\u00c9t\u00e9 1.wav"), "Unicode file path outlives dialog");
+    CoTaskMemFree(path);
+    if (picked)
+        IShellItem_Release(picked);
+
+    IFileOpenDialog *open = NULL;
+    check(CoCreateInstance(&CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileOpenDialog,
+                           (void **)&open) == S_OK && open, "create IFileOpenDialog");
+    if (!open)
+        goto done;
+    check(SHCreateItemFromParsingName(L"Z:\\tmp", NULL, &IID_IShellItem, (void **)&folder) == S_OK &&
+              folder && IFileOpenDialog_SetFolder(open, folder) == S_OK, "set initial folder");
+    if (folder)
+        IShellItem_Release(folder);
+    path = NULL;
+    check(IFileOpenDialog_GetOptions(open, &opts) == S_OK && (opts & FOS_FILEMUSTEXIST) &&
+              IFileOpenDialog_SetOptions(open, opts | FOS_PICKFOLDERS) == S_OK &&
+              IFileOpenDialog_Show(open, NULL) == S_OK && IFileOpenDialog_GetResult(open, &again) == S_OK &&
+              again && IShellItem_GetDisplayName(again, SIGDN_FILESYSPATH, &path) == S_OK &&
+              !wcscmp(path, L"Z:\\tmp\\Drum Kits"), "folder selection with spaces");
+    CoTaskMemFree(path);
+    if (again)
+        IShellItem_Release(again);
+    IFileOpenDialog_Release(open);
+
+    IFileSaveDialog *save = NULL;
+    check(CoCreateInstance(&CLSID_FileSaveDialog, NULL, CLSCTX_INPROC_SERVER, &IID_IFileSaveDialog,
+                           (void **)&save) == S_OK && save, "create IFileSaveDialog");
+    if (!save)
+        goto done;
+    picked = NULL;
+    path = NULL;
+    check(IFileSaveDialog_SetFileName(save, L"Draft") == S_OK &&
+              IFileSaveDialog_SetDefaultExtension(save, L"wav") == S_OK &&
+              IFileSaveDialog_Show(save, NULL) == S_OK && IFileSaveDialog_GetResult(save, &picked) == S_OK &&
+              picked && IShellItem_GetDisplayName(picked, SIGDN_NORMALDISPLAY, &path) == S_OK &&
+              !wcscmp(path, L"New Mix.wav"), "save uses chosen name and default extension");
+    CoTaskMemFree(path);
+    if (picked)
+        IShellItem_Release(picked);
+    COMDLG_FILTERSPEC save_types[] = {{L"Audio", L"*.wav"}, {L"Notes", L"*.txt"}};
+    picked = NULL;
+    path = NULL;
+    check(IFileSaveDialog_SetFileTypes(save, 2, save_types) == S_OK &&
+              IFileSaveDialog_SetFileTypeIndex(save, 2) == S_OK &&
+              IFileSaveDialog_Show(save, NULL) == S_OK && IFileSaveDialog_GetResult(save, &picked) == S_OK &&
+              picked && IShellItem_GetDisplayName(picked, SIGDN_NORMALDISPLAY, &path) == S_OK &&
+              !wcscmp(path, L"New Mix.txt"), "selected file type updates default extension");
+    CoTaskMemFree(path);
+    if (picked)
+        IShellItem_Release(picked);
+    IFileSaveDialog_Release(save);
+done:
+    CoUninitialize();
+}
+
 static void test_crt(void)
 {
     int (*volatile pabs)(int) = abs;
@@ -276,6 +351,7 @@ int main(void)
     test_gdiplus();
     test_choose_font();
     test_open_file_filter();
+    test_file_dialog();
     test_crt();
     test_console();
     printf("done fails=%d\n", fails);

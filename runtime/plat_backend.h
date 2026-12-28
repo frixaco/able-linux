@@ -37,6 +37,9 @@ typedef struct aw_backend {
     int (*grab)(uint32_t win, int on);
     void (*clipboard_set)(const char *utf8);
     char *(*clipboard_get)(void);
+    void (*drop_target)(uint32_t win, int on);
+    char *(*drop_read)(uint32_t time);
+    void (*drop_finish)(uint32_t win, uint32_t source, int copied);
     uint32_t (*tray_add)(int *icon_size);
     void (*tray_remove)(uint32_t win);
     void (*tray_draw)(uint32_t win, const uint32_t *argb, int w, int h);

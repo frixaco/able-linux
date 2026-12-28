@@ -115,6 +115,11 @@ void plat_set_cursor(uint32_t win, int idc) { be()->set_cursor(win, idc); }
 int plat_grab(uint32_t win, int on) { return be()->grab(win, on); }
 void plat_clipboard_set(const char *utf8) { be()->clipboard_set(utf8); }
 char *plat_clipboard_get(void) { return be()->clipboard_get(); }
+void plat_drop_target(uint32_t win, int on) { if (be()->drop_target) be()->drop_target(win, on); }
+char *plat_drop_read(uint32_t time) { return be()->drop_read ? be()->drop_read(time) : NULL; }
+void plat_drop_finish(uint32_t win, uint32_t source, int copied) {
+    if (be()->drop_finish) be()->drop_finish(win, source, copied);
+}
 uint32_t plat_tray_add(int *icon_size) { return be()->tray_add(icon_size); }
 void plat_tray_remove(uint32_t win) { be()->tray_remove(win); }
 void plat_tray_draw(uint32_t win, const uint32_t *argb, int w, int h) { be()->tray_draw(win, argb, w, h); }

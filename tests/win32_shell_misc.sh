@@ -2,7 +2,7 @@
 # shell32 SHGetFileInfo, shlwapi PathAddBackslash / PathQuoteSpaces / PathCompactPath, ole32 OleCreate /
 # OleSetContainedObject / DoDragDrop, oleaut32 DispGetParam, the gdiplus object destructors, comdlg32
 # ChooseFontW, msvcrt abs / _itow and kernel32 WriteConsoleA (see tests/win32_shell_misc_probe.c).
-# The font chooser is a stand-in `zenity` script on PATH: no dialog opens.
+# The file and font choosers use a stand-in `zenity` on PATH: no dialog opens.
 # Built for x86-64 and, when the toolchain and libanywin32.o exist, x86.
 # Usage: tests/win32_shell_misc.sh [build-dir]
 set -u
@@ -19,9 +19,12 @@ cat >"$work/bin/zenity" <<'END'
 #!/bin/sh
 # cancels when asked to start from the face "CancelMe", else picks a fixed font
 case "$*" in
+*CancelMe*) exit 1 ;;
+*--save*--confirm-overwrite*--filename=Draft*) echo "$PWD/New Mix" ;;
+*--directory*--filename=/tmp/*) echo '/tmp/Drum Kits' ;;
+*"--file-filter=Audio | *.wav *.aif"*) echo '/tmp/Été 1.wav' ;;
 *"--file-filter=Scripts | *.bat *.cmd"*) echo "$PWD/picked.cmd" ;;
 *--file-selection*) exit 1 ;;
-*CancelMe*) exit 1 ;;
 *) echo "DejaVu Serif Bold Italic 18" ;;
 esac
 END
