@@ -1,0 +1,2 @@
+k32_suspend_waits[x86_64]: ok (5 checks)
+k32_suspend_waits[i686]: ok (5 checks)

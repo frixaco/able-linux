@@ -1,0 +1,34 @@
+anywin: linking dynamically (uses vulkan-1.dll)
+anywin: /tmp/src74/build/d3d9_dxvk/d3d9_dxvk.exe -> /tmp/src74/build/d3d9_dxvk/d3d9_dxvk (307 imports, 0 unimplemented, 1 dlls)
+ok   CreateWindow
+ok   Direct3DCreate9
+ok   adapter: AMD Radeon RX 6700 XT
+ok   CreateDevice -> 0x00000000
+ok   system-memory surface for the read-back
+ok   Clear
+ok   BeginScene / DrawPrimitiveUP / EndScene
+     pixels: corner 000040 top e60d0d right 0de40e left 0d0ee4 middle 505858
+ok   corner has the clear colour
+ok   top of the triangle is red
+ok   bottom right is green
+ok   bottom left is blue
+ok   middle is a mix of the three
+ok   triangle: Present -> 0x00000000
+ok   CreateTexture 2x2 -> 0x00000000
+ok   LockRect / fill the texture
+ok   textured quad drawn
+     pixels: outside 000000 red ff0000 green 00ff00 blue 0000ff white ffffff
+ok   outside the quad is black
+ok   texel (0,0) is red
+ok   texel (1,0) is green
+ok   texel (0,1) is blue
+ok   texel (1,1) is white
+ok   textured quad: Present -> 0x00000000
+d3d9_probe: 22 checks, 0 failures
+presenting
+DXVK: Creating device:
+DXVK: llvmpipe (LLVM 19.1.7, 256 bits):
+window capture 320x240: corner (16, 32, 48) middle (16, 32, 48), 100% of the pixels have the clear colour
+d3d9_dxvk[x86-64]: PASS
+d3d9_dxvk[x86]: SKIP (no 32-bit Vulkan ICD: lavapipe is 64-bit only; set ANYWIN_VK_DISPLAY to use a real display)
+d3d9_dxvk: PASS

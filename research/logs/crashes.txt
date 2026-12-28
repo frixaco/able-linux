@@ -1,0 +1,39 @@
+/tmp/fresh73/play73-1.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/fresh73/play73-2.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/fresh73/play73-3.log
+/tmp/fresh74/stdout
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/cycle74-1.log
+/tmp/cycle74-2.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/cycle74-3.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/cycle74-4.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/cycle74-5.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/cycle74-6.log
+/tmp/cycle74-7.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc
+/tmp/cycle74-8.log
+[anywin] unhandled exception 0xc0000005
+[anywin] Segmentation fault at address 0x18 (rip=0x1405f8fcc in PE image, rva=0x5f8fcc)
+[anywin]   #0  0x1405f8fcc Ableton AddOns.exe+0x5f8fcc

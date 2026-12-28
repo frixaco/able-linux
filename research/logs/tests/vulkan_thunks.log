@@ -1,0 +1,4 @@
+ok   runtime/vulkan_thunks.c is up to date
+vk_layout_check: 1495 structures: the host i386 layout matches the model
+vk_layout_check: 1495 structures: the Win32 x86 layout matches the model
+vulkan_thunks: PASS

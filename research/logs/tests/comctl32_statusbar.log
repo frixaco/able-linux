@@ -1,0 +1,87 @@
+[x86_64] ok   main window
+[x86_64] ok   CreateStatusWindowW
+[x86_64] ok   placed across the bottom (0,278,500,300)
+[x86_64] ok   a text line high (22)
+[x86_64] ok   window text is part 0
+[x86_64] ok   SB_GETTEXTW part 0
+[x86_64] ok   SB_SETPARTS
+[x86_64] ok   SB_GETPARTS
+[x86_64] ok   SB_GETPARTS count only
+[x86_64] ok   SB_GETBORDERS 0,2,2 (0,2,2)
+[x86_64] ok   SB_GETRECT
+[x86_64] ok   part rectangles (0-100, 102-220)
+[x86_64] ok   parts start below the 2-pixel border (2)
+[x86_64] ok   last part runs to the edge (222-500)
+[x86_64] ok   SB_GETRECT out of range
+[x86_64] ok   SB_SETTEXTW part 1
+[x86_64] ok   SB_GETTEXTLENGTHW
+[x86_64] ok   SB_SETTEXTA with SBT_POPOUT
+[x86_64] ok   SB_GETTEXTA returns length and flags
+[x86_64] ok   SB_GETTEXTLENGTHA
+[x86_64] ok   SB_SETTEXT on a part that does not exist fails
+[x86_64] ok   WM_SETTEXT sets part 0
+[x86_64] ok   SB_SETTEXT SBT_OWNERDRAW
+[x86_64] ok   SB_GETTEXT returns the owner-draw value
+[x86_64] ok   WM_DRAWITEM sent to the parent (1)
+[x86_64] ok   DRAWITEMSTRUCT: item 1, data, id (1 5a5a 300)
+[x86_64] ok   drawn inside part 1
+[x86_64] ok   SB_SIMPLE on, SBN_SIMPLEMODECHANGE
+[x86_64] ok   simple text
+[x86_64] ok   simple mode: one wide part (0-482)
+[x86_64] ok   SB_SIMPLE off
+[x86_64] ok   the parts kept their captions
+[x86_64] ok   SB_SETICON
+[x86_64] ok   SB_GETICON
+[x86_64] ok   SB_SETBKCOLOR returns CLR_DEFAULT first
+[x86_64] ok   SB_SETMINHEIGHT + WM_SIZE (42)
+[x86_64] ok   follows the parent's new size (640,360 vs 640,360)
+[x86_64] ok   NM_CLICK names part 1 (1, 1)
+[x86_64] ok   DrawStatusTextW draws the sunken frame (696969)
+[x86_64] ok   CreateStatusWindowA
+[x86_64] ok   ANSI caption (Ansi)
+[x86_64] comctl32_statusbar: 0 failures
+comctl32_statusbar: x86_64 ok (41 checks)
+[i686] ok   main window
+[i686] ok   CreateStatusWindowW
+[i686] ok   placed across the bottom (0,278,500,300)
+[i686] ok   a text line high (22)
+[i686] ok   window text is part 0
+[i686] ok   SB_GETTEXTW part 0
+[i686] ok   SB_SETPARTS
+[i686] ok   SB_GETPARTS
+[i686] ok   SB_GETPARTS count only
+[i686] ok   SB_GETBORDERS 0,2,2 (0,2,2)
+[i686] ok   SB_GETRECT
+[i686] ok   part rectangles (0-100, 102-220)
+[i686] ok   parts start below the 2-pixel border (2)
+[i686] ok   last part runs to the edge (222-500)
+[i686] ok   SB_GETRECT out of range
+[i686] ok   SB_SETTEXTW part 1
+[i686] ok   SB_GETTEXTLENGTHW
+[i686] ok   SB_SETTEXTA with SBT_POPOUT
+[i686] ok   SB_GETTEXTA returns length and flags
+[i686] ok   SB_GETTEXTLENGTHA
+[i686] ok   SB_SETTEXT on a part that does not exist fails
+[i686] ok   WM_SETTEXT sets part 0
+[i686] ok   SB_SETTEXT SBT_OWNERDRAW
+[i686] ok   SB_GETTEXT returns the owner-draw value
+[i686] ok   WM_DRAWITEM sent to the parent (1)
+[i686] ok   DRAWITEMSTRUCT: item 1, data, id (1 5a5a 300)
+[i686] ok   drawn inside part 1
+[i686] ok   SB_SIMPLE on, SBN_SIMPLEMODECHANGE
+[i686] ok   simple text
+[i686] ok   simple mode: one wide part (0-482)
+[i686] ok   SB_SIMPLE off
+[i686] ok   the parts kept their captions
+[i686] ok   SB_SETICON
+[i686] ok   SB_GETICON
+[i686] ok   SB_SETBKCOLOR returns CLR_DEFAULT first
+[i686] ok   SB_SETMINHEIGHT + WM_SIZE (42)
+[i686] ok   follows the parent's new size (640,360 vs 640,360)
+[i686] ok   NM_CLICK names part 1 (1, 1)
+[i686] ok   DrawStatusTextW draws the sunken frame (696969)
+[i686] ok   CreateStatusWindowA
+[i686] ok   ANSI caption (Ansi)
+[i686] comctl32_statusbar: 0 failures
+comctl32_statusbar: i686 ok (41 checks)
+comctl32_statusbar: PASS

@@ -1,0 +1,16 @@
+/tmp/src74/tests/k32_misc_gaps_probe.c: In function 'main':
+/tmp/src74/tests/k32_misc_gaps_probe.c:122:45: error: implicit declaration of function 'InitializeContext2'; did you mean 'InitializeContext'? [-Wimplicit-function-declaration]
+  122 |     CHECK("InitializeContext2 legacy mask", InitializeContext2(buf, cflags, &ctx, &len, XSTATE_MASK_LEGACY));
+      |                                             ^~~~~~~~~~~~~~~~~~
+/tmp/src74/tests/k32_misc_gaps_probe.c:21:20: note: in definition of macro 'CHECK'
+   21 |         int ok_ = (cond);                                                                          \
+      |                    ^~~~
+k32_misc_gaps: x86_64 FAILED
+/tmp/src74/tests/k32_misc_gaps_probe.c: In function 'main':
+/tmp/src74/tests/k32_misc_gaps_probe.c:122:45: error: implicit declaration of function 'InitializeContext2'; did you mean 'InitializeContext'? [-Wimplicit-function-declaration]
+  122 |     CHECK("InitializeContext2 legacy mask", InitializeContext2(buf, cflags, &ctx, &len, XSTATE_MASK_LEGACY));
+      |                                             ^~~~~~~~~~~~~~~~~~
+/tmp/src74/tests/k32_misc_gaps_probe.c:21:20: note: in definition of macro 'CHECK'
+   21 |         int ok_ = (cond);                                                                          \
+      |                    ^~~~
+k32_misc_gaps: i686 FAILED

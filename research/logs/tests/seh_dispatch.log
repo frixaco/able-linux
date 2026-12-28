@@ -1,0 +1,30 @@
+/tmp/src74/tests/seh_dispatch_probe.c: In function 'exit_deep':
+/tmp/src74/tests/seh_dispatch_probe.c:288:39: warning: infinite recursion detected [-Winfinite-recursion]
+  288 | static __attribute__((noinline)) void exit_deep(volatile int n)
+      |                                       ^~~~~~~~~
+/tmp/src74/tests/seh_dispatch_probe.c:291:9: note: recursive call
+  291 |         exit_deep(n - 1);
+      |         ^~~~~~~~~~~~~~~~
+PASS consolidate: the target frame is found
+PASS consolidate (RtlUnwindEx): the callback ran and execution continued at its address
+PASS consolidate (RtlUnwindEx): the callback got the record
+PASS consolidate (RtlUnwindEx): the callback ran below the unwound frames
+PASS consolidate (RtlRestoreContext): the callback ran and execution continued at its address
+PASS consolidate (RtlRestoreContext): the callback got the record
+PASS fault: a continued context gets every register (r11 set by the handler)
+PASS fault: the handler runs on the thread's own stack (TEB bounds)
+PASS fault: the handler runs below the faulting stack pointer
+PASS fault: a fault inside a handler is dispatched (nested)
+PASS fault: a handler can leave the dispatch without returning, 40 times
+PASS fault: dispatch works after handlers left it without returning
+PASS RaiseException: the caller has unwind data
+PASS RaiseException: continuing execution returns from RaiseException
+PASS RaiseException: the context starts inside RaiseException, not in its caller
+PASS RaiseException: ExceptionAddress is the context's Rip
+PASS RaiseException: one unwind step from the context reaches the caller
+PASS frame handler: continues execution after the fault
+PASS frame handler: an unwind from inside it reaches the faulting function
+PASS ExitThread: a procedure returning with a clobbered rbp ends cleanly
+PASS ExitThread: called from nested calls, ends the thread with its code
+done fails=0
+seh_dispatch: PASS

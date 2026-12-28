@@ -1,0 +1,4 @@
+fails=0
+perf_crt: ok
+fails=0
+perf_sync: ok

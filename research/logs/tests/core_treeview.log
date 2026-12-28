@@ -1,0 +1,61 @@
+ok   InitCommonControlsEx(ICC_TREEVIEW_CLASSES)
+ok   create parent window
+ok   create SysTreeView32
+ok   insert 10 items (TVI_ROOT/TVI_LAST/after)
+ok   TVM_GETCOUNT == 10
+ok   collapsed: 5 top-level rows visible
+ok   TVM_EXPAND(TVE_EXPAND, Terminal)
+ok   expanded Terminal: 8 rows visible
+ok   TVN_ITEMEXPANDING/ED once each
+ok   TVGN_CHILD of Terminal
+ok   TVGN_PARENT of Bell
+ok   TVM_SELECTITEM(TVGN_CARET, Keyboard)
+ok   TVGN_CARET is Keyboard
+ok   TVN_SELCHANGING/ED once each
+ok   TVN_SELCHANGED itemNew.lParam == 31
+ok   TVC_UNKNOWN for programmatic selection
+ok   TVM_HITTEST on Bell label
+ok   TVM_GETITEMRECT(Window)
+ok   TVM_HITTEST on Window +/- button
+ok   TVM_HITTEST beyond the right edge
+ok   VK_DOWN moves to Bell
+ok   TVC_BYKEYBOARD for keyboard selection
+ok   TVN_KEYDOWN sent
+ok   VK_LEFT on a leaf moves to parent
+ok   VK_LEFT on expanded Terminal collapses it
+ok   VK_RIGHT on collapsed Terminal expands it
+ok   VK_RIGHT on expanded item moves to first child
+ok   VK_UP moves to Terminal
+ok   VK_END moves to last visible row
+ok   VK_HOME moves to first row
+ok   VK_SUBTRACT collapses
+ok   VK_ADD expands
+ok   VK_MULTIPLY expands the subtree of Window
+ok   vetoed selection returns FALSE
+ok   vetoed selection keeps the caret
+ok   mouse click selects Logging
+ok   TVC_BYMOUSE for mouse selection
+ok   NM_CLICK on button up
+ok   NM_DBLCLK sent
+ok   double click on expanded Terminal collapses it (5 top-level rows)
+ok   re-expand Terminal
+ok   re-expanded Terminal: 8 rows
+ok   TVM_SETITEMW rename
+ok   TVM_GETITEMW returns renamed text
+ok   TVM_GETITEMA text and lParam
+ok   TVM_SORTCHILDREN(TVI_ROOT): Connection first
+ok   TVM_DELETEITEM(Window)
+ok   TVN_DELETEITEM for Window and its two children
+ok   count 7 after delete
+ok   insert text-callback item
+ok   TVN_GETDISPINFOW supplies callback text
+ok   delete callback item
+ok   TVM_SETITEMHEIGHT / GETITEMHEIGHT == 20
+ok   TVM_GETINDENT default 19
+ok   no image list by default
+ok   TVM_ENSUREVISIBLE(Features)
+ok   TVM_GETVISIBLECOUNT > 0
+ok   WM_PAINT handled
+ok   destroy tree (TVN_DELETEITEM for remaining items)
+core_treeview: 59 checks, 0 failures
+core_treeview: PASS

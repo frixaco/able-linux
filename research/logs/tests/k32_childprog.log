@@ -1,0 +1,4 @@
+k32_childprog: x86_64 parent, x86_64 child ok (13 checks)
+k32_childprog: x86_64 parent, i686 child ok (13 checks)
+k32_childprog: i686 parent, x86_64 child ok (13 checks)
+k32_childprog: i686 parent, i686 child ok (13 checks)

@@ -1,0 +1,632 @@
+ok init.scan0 before startup
+ok init.dispose before startup
+ok init.fromhdc before startup
+ok init.GdipAlloc works before startup
+ok init.startup NULL token
+ok init.startup NULL input
+ok init.startup version 0
+ok init.startup version 4
+ok init.startup suppress thread needs output
+ok init.startup suppress thread
+ok init.hook and unhook given
+ok init.hook call
+ok init.bitmap after hook
+ok init.scan0 after unhook and shutdown
+ok init.startup version 2
+ok init.token nonzero
+ok init.second startup
+ok init.tokens differ
+ok init.still initialized after one shutdown
+ok scan0.NULL out
+ok scan0.width 0
+ok scan0.height -1
+ok scan0.stride 0 with buffer
+ok scan0.stride not a multiple of 4
+ok scan0.stride smaller than a row
+ok scan0.unknown format
+ok scan0.16bppGrayScale
+ok scan0.huge
+ok scan0.stride ignored without buffer
+ok scan0.size
+ok dispose NULL
+ok dispose
+ok dispose twice
+ok use after dispose
+ok format.1bpp create
+ok format.1bpp pixel format
+ok format.1bpp geometry
+ok format.1bpp raw format is MemoryBMP
+ok format.4bpp create
+ok format.4bpp pixel format
+ok format.4bpp geometry
+ok format.4bpp raw format is MemoryBMP
+ok format.8bpp create
+ok format.8bpp pixel format
+ok format.8bpp geometry
+ok format.8bpp raw format is MemoryBMP
+ok format.555 create
+ok format.555 pixel format
+ok format.555 geometry
+ok format.555 raw format is MemoryBMP
+ok format.565 create
+ok format.565 pixel format
+ok format.565 geometry
+ok format.565 raw format is MemoryBMP
+ok format.1555 create
+ok format.1555 pixel format
+ok format.1555 geometry
+ok format.1555 raw format is MemoryBMP
+ok format.24bpp create
+ok format.24bpp pixel format
+ok format.24bpp geometry
+ok format.24bpp raw format is MemoryBMP
+ok format.32rgb create
+ok format.32rgb pixel format
+ok format.32rgb geometry
+ok format.32rgb raw format is MemoryBMP
+ok format.32argb create
+ok format.32argb pixel format
+ok format.32argb geometry
+ok format.32argb raw format is MemoryBMP
+ok format.32pargb create
+ok format.32pargb pixel format
+ok format.32pargb geometry
+ok format.32pargb raw format is MemoryBMP
+ok format.48bpp create
+ok format.48bpp pixel format
+ok format.48bpp geometry
+ok format.48bpp raw format is MemoryBMP
+ok format.64argb create
+ok format.64argb pixel format
+ok format.64argb geometry
+ok format.64argb raw format is MemoryBMP
+ok format.64pargb create
+ok format.64pargb pixel format
+ok format.64pargb geometry
+ok format.64pargb raw format is MemoryBMP
+ok pixel.new bitmap is zeroed
+ok pixel.32argb round trip
+ok pixel.get x out of range
+ok pixel.get y negative
+ok pixel.get NULL color
+ok pixel.set out of range
+ok pixel.32pargb opaque
+ok pixel.32pargb a=51 round trip
+ok pixel.32pargb alpha 0 loses color
+ok pixel.32pargb stored premultiplied
+ok pixel.32rgb alpha forced to 255
+ok pixel.24bpp alpha forced to 255
+ok pixel.24bpp default black
+ok pixel.565 red
+ok pixel.565 quantized
+ok pixel.555 quantized
+ok pixel.1555 opaque
+ok pixel.1555 alpha below 128 is transparent
+ok pixel.48bpp round trip
+ok pixel.64argb round trip
+ok pixel.64pargb opaque round trip
+ok pixel.64pargb a=51 round trip
+ok flags.32argb has alpha
+ok flags.24bpp no alpha
+ok dpi.set
+ok dpi.get
+ok dpi.set zero
+ok dpi.set negative
+ok ext.create
+ok ext.SetPixel writes the caller's memory
+ok ext.GetPixel reads the caller's memory
+ok ext.lock
+ok ext.lock gives a pointer into the caller's memory
+ok ext.lock write lands in the caller's memory
+ok ext.memory survives dispose
+ok ext.negative stride create
+ok ext.negative stride rows
+ok ext.negative stride lock
+ok ext.negative stride lock stride
+ok ext.24bpp bytes are B G R
+ok lock.read
+ok lock.data fields
+ok lock.read pixel (1,1)
+ok lock.read pixel (2,2)
+ok lock.second lock is WrongState
+ok lock.GetPixel while locked
+ok lock.SetPixel while locked
+ok lock.clone while locked
+ok lock.unlock
+ok lock.unlock twice
+ok lock.write
+ok lock.write result
+ok lock.rect outside
+ok lock.rect empty
+ok lock.rect negative origin
+ok lock.NULL data
+ok lock.no mode flag
+ok lock.unknown format
+ok lock.true color to indexed
+ok unlock.NULL data
+ok lock after failures still works
+ok lock.NULL rect is the whole bitmap
+ok lock.read as 24bpp
+ok lock.read as 565
+ok lock.read as 555
+ok lock.read as 32rgb
+ok lock.read as 32pargb premultiplies
+ok lock.write as 24bpp
+ok lock.read-write as 32pargb sees the pixel
+ok lock.write as 32pargb unpremultiplies
+ok lock.user buffer
+ok lock.user buffer filled
+ok lock.user buffer write back
+ok lock.user buffer needs Scan0
+ok palette.8bpp size
+ok palette.get
+ok palette.8bpp count
+ok palette.get buffer too small
+ok palette.get NULL
+ok palette.set
+ok palette.set round trip
+ok lock.8bpp is direct
+ok pixel.8bpp reads the palette
+ok lock.8bpp read as 32argb
+ok pixel.8bpp SetPixel takes the nearest entry
+ok palette.set count too big
+ok palette.set count 0
+ok palette.1bpp size
+ok palette.1bpp black and white
+ok pixel.1bpp bits, MSB first
+ok pixel.1bpp nearest entry
+ok lock.1bpp partial rect is a copy, bits start at the rect
+ok lock.1bpp partial write only touches the rect
+ok palette.4bpp size
+ok pixel.4bpp nibbles, high first
+ok lock.4bpp as 8bpp widens the indices
+ok lock.4bpp as 1bpp is not supported
+ok palette.24bpp size is the header
+ok palette.24bpp get
+ok palette.24bpp set
+ok clone.image
+ok clone.is a new object
+ok clone.independent of the original
+ok clone.copy
+ok clone.keeps resolution
+ok clone.keeps format
+ok clone.NULL
+ok area.rect
+ok area.size
+ok area.pixel
+ok area.pixel 2
+ok area.format conversion
+ok area.converted format
+ok area.converted pixel
+ok area.dont care keeps the format
+ok area.dont care format
+ok area.float rect rounds
+ok area.float size
+ok area.float origin rounded
+ok area.outside
+ok area.empty
+ok area.negative origin
+ok area.bad format
+ok area.true color to indexed
+ok rotateflip.none status
+ok rotateflip.none size
+ok rotateflip.none pixels (abcdef)
+ok rotateflip.rotate90 status
+ok rotateflip.rotate90 size
+ok rotateflip.rotate90 pixels (daebfc)
+ok rotateflip.rotate180 status
+ok rotateflip.rotate180 size
+ok rotateflip.rotate180 pixels (fedcba)
+ok rotateflip.rotate270 status
+ok rotateflip.rotate270 size
+ok rotateflip.rotate270 pixels (cfbead)
+ok rotateflip.flipx status
+ok rotateflip.flipx size
+ok rotateflip.flipx pixels (cbafed)
+ok rotateflip.rotate90 flipx status
+ok rotateflip.rotate90 flipx size
+ok rotateflip.rotate90 flipx pixels (adbecf)
+ok rotateflip.rotate180 flipx (flipy) status
+ok rotateflip.rotate180 flipx (flipy) size
+ok rotateflip.rotate180 flipx (flipy) pixels (defabc)
+ok rotateflip.rotate270 flipx status
+ok rotateflip.rotate270 flipx size
+ok rotateflip.rotate270 flipx pixels (fcebda)
+ok rotateflip.indexed keeps indices
+ok rotateflip.bad type
+ok rotateflip.negative type
+ok frames.dimension count
+ok frames.dimension count is 1
+ok frames.dimension list
+ok frames.dimension is Page
+ok frames.dimension list wrong count
+ok frames.count
+ok frames.count is 1
+ok frames.select 0
+ok frames.select 1
+ok frames.count of the Time dimension of a still image
+ok properties.still image has none
+ok properties.frame delay of a still image
+ok hbitmap.opaque blue background
+ok hbitmap.handle
+ok hbitmap.size
+ok hbitmap.opaque pixel
+ok hbitmap.translucent over blue
+ok hbitmap.transparent shows the background
+ok hbitmap.white
+ok hbitmap.transparent background
+ok hbitmap.transparent bg: premultiplied translucent
+ok hbitmap.transparent bg: transparent pixel
+ok hbitmap.NULL out
+ok hbitmap.NULL image
+ok hbitmap.from 24bpp
+ok fromhbitmap.dib section
+ok fromhbitmap.create
+ok fromhbitmap.size
+ok fromhbitmap.format is 32bppRGB
+ok fromhbitmap.pixel, alpha forced
+ok fromhbitmap.last pixel
+ok fromhbitmap.NULL handle
+ok fromhbitmap.garbage handle
+ok fromhbitmap.NULL out
+ok hicon.create
+ok hicon.handle
+ok hicon.back to a bitmap
+ok hicon.size
+ok hicon.format is 32bppARGB
+ok hicon.opaque pixel
+ok hicon.translucent pixel
+ok hicon.transparent pixel
+ok hicon.NULL out
+ok fromhicon.NULL
+ok fromhicon.garbage
+ok icon.CreateIconIndirect
+ok icon.from indirect
+ok icon.opaque by mask
+ok icon.transparent by mask
+ok draw.create from a memory DC
+ok draw.default interpolation is bilinear
+ok draw.nearest
+ok draw.rect 4x4
+ok draw.nearest (0,0) red
+ok draw.nearest (1,1) red
+ok draw.nearest (2,0) green
+ok draw.nearest (3,1) green
+ok draw.nearest (0,2) blue
+ok draw.nearest (1,3) blue
+ok draw.SourceOver translucent white over red
+ok draw.SourceOver (3,3)
+ok draw.outside the rect is untouched (4,0)
+ok draw.outside the rect is untouched (0,4)
+ok draw.compositing mode copy
+ok draw.SourceCopy opaque pixel
+ok draw.SourceCopy translucent pixel
+ok draw.rectrect source rect
+ok draw.source rect top is green
+ok draw.source rect top right
+ok draw.source rect bottom is white over red
+ok draw.source rect outside
+ok draw.bad source unit
+ok draw.source unit past the table
+ok draw.empty source rect draws nothing
+ok draw.pointrect
+ok draw.pointrect blue
+ok draw.pointrect white
+ok draw.pointrect covers one row
+ok draw.bilinear
+ok draw.bilinear edge clamps to black
+ok draw.bilinear 1/4
+ok draw.bilinear 3/4
+ok draw.bilinear edge clamps to white
+ok draw.nearest of the same pair
+ok draw.high quality shrink averages (0)
+ok draw.high quality shrink averages (1)
+ok draw.1:1 (1,0) green
+ok draw.1:1 (0,1) blue
+ok clip.inside the DC clip
+ok clip.outside the DC clip, green block
+ok clip.outside the DC clip, blue block
+ok clip.partly outside the surface (6,6) red
+ok clip.partly outside the surface (7,7)
+ok clip.negative origin keeps the visible part (0,4) is green
+ok clip.negative origin (1,4)
+ok clip.negative origin (0,5) is white over gray
+ok clip.negative origin does not wrap (2,4)
+ok clip.negative origin does not wrap (7,4)
+ok unit.set point
+ok unit.get
+ok unit.3 points cover 4 pixels (3,3)
+ok unit.3 points cover 4 pixels (4,4) untouched
+ok unit.3 points: green block
+ok unit.world rejected
+ok unit.7 rejected
+ok unit.display
+ok unit.millimeter
+ok unit.pixel
+ok dpi.DrawImageI scales by the resolution
+ok dpi.192 dpi image is drawn at half size (0,0)
+ok dpi.192 dpi half size (1,1) is green
+ok dpi.192 dpi half size (2,2) untouched
+ok points.mirror
+ok points.mirrored: green is now at the left (0,0)
+ok points.mirrored: red is now at the right (3,0)
+ok points.mirrored: blue is now at the bottom right (3,3)
+ok points.mirrored: white is now at the bottom left (0,3)
+ok draw.NaN is rejected
+ok draw.huge coordinates are clipped
+ok draw.huge size is clipped
+ok points.perspective not implemented
+ok points.bad count
+ok mode.interpolation 8
+ok mode.interpolation -1
+ok mode.interpolation get
+ok mode.smoothing
+ok mode.smoothing get
+ok mode.smoothing 6
+ok mode.compositing 2
+ok mode.compositing get
+ok mode.compositing quality
+ok mode.compositing quality get
+ok mode.compositing quality 5
+ok mode.pixel offset
+ok mode.pixel offset get
+ok mode.pixel offset 5
+ok mode.get NULL
+ok getdc
+ok getdc.is a DC
+ok getdc.twice is busy
+ok getdc.drawing while the DC is out is busy
+ok getdc.clear while the DC is out is busy
+ok releasedc.wrong DC
+ok releasedc
+ok releasedc.again
+ok clear.opaque
+ok clear.fills the surface (0,0)
+ok clear.fills the surface (7,7)
+ok delete graphics
+ok delete graphics twice
+ok delete graphics NULL
+ok create from NULL DC
+ok create from garbage DC
+ok create NULL out
+ok create from HDC2
+ok draw NULL graphics
+ok draw NULL image
+ok gfx.from image
+ok gfx.draw onto transparent
+ok gfx.opaque red
+ok gfx.translucent over transparent keeps source
+ok gfx.green
+ok gfx.clear
+ok gfx.clear fills the bitmap
+ok gfx.translucent white over opaque red
+ok gfx.opaque stays
+ok gfx.SourceCopy keeps the translucent pixel
+ok gfx.draw the bitmap onto itself
+ok gfx.getdc
+ok gfx.getdc handle
+ok gfx.releasedc
+ok gfx.GDI fill reaches the bitmap
+ok gfx.GDI fill reaches the bitmap (2,1)
+ok gfx.untouched pixels keep their alpha
+ok gfx.delete
+ok gfx.dispose with a graphics alive
+ok gfx.graphics survives
+ok gfx.indexed bitmap
+ok gfx.1bpp bitmap
+ok gfx.NULL image
+ok gfx.format 00021808 opaque red
+ok gfx.format 00021808 blue
+ok gfx.format 00022009 opaque red
+ok gfx.format 00022009 blue
+ok gfx.format 00021006 opaque red
+ok gfx.format 00021006 blue
+ok gfx.format 00021005 opaque red
+ok gfx.format 00021005 blue
+ok gfx.format 000e200b opaque red
+ok gfx.format 000e200b blue
+ok gfx.format 0010300c opaque red
+ok gfx.format 0010300c blue
+ok gfx.format 0034400d opaque red
+ok gfx.format 0034400d blue
+ok fromgraphics
+ok fromgraphics.format and size
+ok fromgraphics.bad size
+ok fromgraphics.NULL graphics
+ok load.gdidib
+ok load.gdidib format
+ok load.gdidib top-left is blue
+ok load.gdidib bottom-left is red
+ok load.gdidib bottom-right is green
+ok gdidib.NULL info
+ok gdidib.NULL bits
+ok gdidib.NULL out
+ok load.resource bitmap
+ok load.resource size 4x3
+ok load.resource pixel (0,0)
+ok load.resource bitmap by name
+ok load.resource missing
+ok load.resource NULL name
+ok load.png rgba file
+ok load.png rgba file: 4x3
+ok load.png rgba file: format 32bppARGB
+ok load.png rgba file: raw format PNG
+ok load.png rgba file: flags have alpha, translucent, read-only
+ok load.png rgba file: pixel (0,0)
+ok load.png rgba file: pixel (1,0)
+ok load.png rgba file: pixel (2,0)
+ok load.png rgba file: pixel (3,0)
+ok load.png rgba file: pixel (0,1)
+ok load.png rgba file: pixel (1,1)
+ok load.png rgba file: pixel (2,1)
+ok load.png rgba file: pixel (3,1)
+ok load.png rgba file: pixel (0,2)
+ok load.png rgba file: pixel (1,2)
+ok load.png rgba file: pixel (2,2)
+ok load.png rgba file: pixel (3,2)
+ok load.png rgba LoadImageFromFile
+ok load.png rgba stream
+ok load.png rgba stream is held by the image
+ok load.png rgba stream: 4x3
+ok load.png rgba stream: format 32bppARGB
+ok load.png rgba stream: raw format PNG
+ok load.png rgba stream: flags have alpha, translucent, read-only
+ok load.png rgba stream: pixel (0,0)
+ok load.png rgba stream: pixel (1,0)
+ok load.png rgba stream: pixel (2,0)
+ok load.png rgba stream: pixel (3,0)
+ok load.png rgba stream: pixel (0,1)
+ok load.png rgba stream: pixel (1,1)
+ok load.png rgba stream: pixel (2,1)
+ok load.png rgba stream: pixel (3,1)
+ok load.png rgba stream: pixel (0,2)
+ok load.png rgba stream: pixel (1,2)
+ok load.png rgba stream: pixel (2,2)
+ok load.png rgba stream: pixel (3,2)
+ok load.png rgba LoadImageFromStream
+ok load.png rgba stream from the current position
+ok load.png rgb file
+ok load.png rgb file: format 24bppRGB
+ok load.png rgb file: no alpha flag
+ok load.png rgb file: pixel (0,0)
+ok load.png rgb file: translucent source pixel is opaque
+ok load.png rgb file: pixel (1,1)
+ok load.png rgb LoadImageFromFile
+ok load.png rgb stream
+ok load.png rgb stream is held by the image
+ok load.png rgb stream: format 24bppRGB
+ok load.png rgb stream: no alpha flag
+ok load.png rgb stream: pixel (0,0)
+ok load.png rgb stream: translucent source pixel is opaque
+ok load.png rgb stream: pixel (1,1)
+ok load.png rgb LoadImageFromStream
+ok load.png rgb stream from the current position
+ok load.bmp file
+ok load.bmp file: 4x3 24bppRGB
+ok load.bmp file: raw format BMP
+ok load.bmp file: bottom-up rows are flipped (0,0)
+ok load.bmp file: last row (3,2)
+ok load.bmp file: pixel (2,1)
+ok load.bmp LoadImageFromFile
+ok load.bmp stream
+ok load.bmp stream is held by the image
+ok load.bmp stream: 4x3 24bppRGB
+ok load.bmp stream: raw format BMP
+ok load.bmp stream: bottom-up rows are flipped (0,0)
+ok load.bmp stream: last row (3,2)
+ok load.bmp stream: pixel (2,1)
+ok load.bmp LoadImageFromStream
+ok load.bmp stream from the current position
+ok load.jpeg file
+ok load.jpeg file: 16x16 24bppRGB
+ok load.jpeg file: raw format JPEG
+ok load.jpeg file: ColorSpaceRGB, no alpha
+ok load.jpeg file: flat color (3,3)
+ok load.jpeg file: flat color (12,9)
+ok load.jpeg LoadImageFromFile
+ok load.jpeg stream
+ok load.jpeg stream is held by the image
+ok load.jpeg stream: 16x16 24bppRGB
+ok load.jpeg stream: raw format JPEG
+ok load.jpeg stream: ColorSpaceRGB, no alpha
+ok load.jpeg stream: flat color (3,3)
+ok load.jpeg stream: flat color (12,9)
+ok load.jpeg LoadImageFromStream
+ok load.jpeg stream from the current position
+ok load.ico file
+ok load.ico file: 16x16
+ok load.ico file: raw format Icon
+ok load.ico file: opaque red half
+ok load.ico file: transparent half
+ok load.ico LoadImageFromFile
+ok load.ico stream
+ok load.ico stream is held by the image
+ok load.ico stream: 16x16
+ok load.ico stream: raw format Icon
+ok load.ico stream: opaque red half
+ok load.ico stream: transparent half
+ok load.ico LoadImageFromStream
+ok load.ico stream from the current position
+ok load.gif file
+ok load.gif 4x3
+ok load.gif format is 8bppIndexed
+ok load.gif raw format GIF
+ok load.gif one frame dimension
+ok load.gif dimension is Time
+ok load.gif frame count
+ok load.gif 3 frames
+ok load.gif frame 0 red
+ok load.gif select frame 1
+ok load.gif frame 1 green
+ok load.gif select frame 2
+ok load.gif frame 2 blue
+ok load.gif select frame 3
+ok load.gif select with the Page dimension
+ok load.gif lock frame as 8bpp
+ok load.gif frame 1 indices point at green
+ok load.gif two properties
+ok load.gif property ids
+ok load.gif property ids are 0x5100 and 0x5101
+ok load.gif property id list wrong count
+ok load.gif delay size
+ok load.gif delay size is header + 3 longs
+ok load.gif delay item
+ok load.gif delay type is long, length 12
+ok load.gif delays 10 20 30
+ok load.gif delay item with the wrong size
+ok load.gif loop count size
+ok load.gif loop count item
+ok load.gif loop forever
+ok load.gif unknown property
+ok load.gif select frame 0 again
+ok load.gif frame 0 is red again
+ok load.gif clone
+ok load.gif clone has 3 frames
+ok load.gif clone keeps the active frame
+ok load.gif clone selects frames on its own
+ok load.gif clone's other frame
+ok load.gif rotate
+ok load.gif rotated size 3x4
+ok load.gif rotated frame keeps the size
+ok load.gif rotated frame 2 is blue
+ok load.gif rotated frame 0 is red
+ok load.gif once file
+ok load.gif once has only the frame delay property
+ok load.gif once property id
+ok load.gif once property id is 0x5100
+ok load.gif once has no loop count
+ok load.gif once property size
+ok load.gif once property size is one item + 2 longs
+ok load.gif once all items
+ok load.gif once all items is the delay
+ok load.corrupt fx_rgba.png truncated stream is an error
+ok load.corrupt fx_rgba.png truncated file is an error
+ok load.corrupt fx_rgba.png scrambled body does not crash
+ok load.corrupt fx_24.bmp truncated stream is an error
+ok load.corrupt fx_24.bmp truncated file is an error
+ok load.corrupt fx_24.bmp scrambled body does not crash
+ok load.corrupt fx_flat.jpg truncated stream is an error
+ok load.corrupt fx_flat.jpg truncated file is an error
+ok load.corrupt fx_flat.jpg scrambled body does not crash
+ok load.corrupt fx_anim.gif truncated stream is an error
+ok load.corrupt fx_anim.gif truncated file is an error
+ok load.corrupt fx_anim.gif scrambled body does not crash
+ok load.corrupt fx_icon.ico truncated stream is an error
+ok load.corrupt fx_icon.ico truncated file is an error
+ok load.corrupt fx_icon.ico scrambled body does not crash
+ok load.stream of text
+ok load.empty stream
+ok load.file of text is OutOfMemory
+ok load.LoadImageFromFile of text is OutOfMemory
+ok load.ICM file
+ok load.missing file
+ok load.missing directory
+ok load.NULL file name
+ok load.NULL file out
+ok load.NULL stream
+ok load.NULL stream out
+ok load.directory as file
+ok shutdown: still running before the last token goes
+ok shutdown: not initialized after the last token
+gdiplus_probe: 630 checks, fails=0
+gdiplus: ok (630 checks)

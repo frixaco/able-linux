@@ -1,0 +1,6 @@
+x86_basic: console ok (36 checks)
+x86_basic: dll ok (14 checks)
+x86_basic: stub ok (1 checks)
+x86_basic: seh SKIP (no clang or lld-link)
+x86_basic: gui ok (14 checks)
+x86_basic: ok

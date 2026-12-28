@@ -1,0 +1,15 @@
+PASS a: relink succeeds with a DLL at the exe's base and no .reloc
+PASS a: the DLL is rebased
+PASS a: the relinked program calls into the rebased DLL
+PASS b: relink stops for a DLL whose relocations were stripped
+PASS b: the message names the DLL
+PASS c: relink succeeds with .NET assemblies named by the exe
+PASS c: the IL-only assembly is not embedded
+PASS c: the ReadyToRun assembly is not embedded
+PASS c: a DLL named in an assembly's metadata is embedded
+PASS c: a DLL named in an assembly's user strings is embedded
+PASS c: both are noted as left for the CLR
+PASS c: the relinked program runs
+PASS c: --bundle-all succeeds and skips the assemblies
+PASS c: --bundle refuses a .NET assembly
+dll_rebase_noreloc: PASS

@@ -1,0 +1,2 @@
+user32_invalidate: x86_64 ok (18 checks)
+user32_invalidate: i686 ok (18 checks)

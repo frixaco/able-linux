@@ -1,0 +1,41 @@
+ok WSACleanup before startup
+ok WSAStartup 1.1
+ok WSACleanup 1.1
+ok WSAStartup 2.2
+ok getaddrinfo
+ok socket TCP
+ok setsockopt SO_REUSEADDR
+ok bind
+ok getsockname
+ok listen
+ok socket client
+ok connect
+ok accept
+ok getsockopt SO_TYPE
+ok send
+ok select readable
+ok recv
+ok send reply
+ok recv reply
+ok ioctlsocket FIONBIO on
+ok non-blocking recv
+ok ioctlsocket FIONBIO off
+ok shutdown send
+ok recv EOF
+ok socket UDP
+ok bind UDP
+ok getsockname UDP
+ok socket UDP client
+ok bind UDP client
+ok getsockname UDP client
+ok sendto
+ok select UDP readable
+ok recvfrom
+ok closesocket UDP client
+ok closesocket UDP server
+ok closesocket accepted
+ok closesocket client
+ok closesocket server
+ok WSACleanup
+winsock: ok
+winsock: ok

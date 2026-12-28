@@ -1,0 +1,189 @@
+ok lzw min code size 2: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 2, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 3: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 3, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 4: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 4, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 5: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 5, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 6: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 6, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 7: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 7, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 8: 1 frame(s) 90x70 match the reference composition
+ok lzw min code size 8, clear deferred: 1 frame(s) 90x70 match the reference composition
+ok indices of frame 0 are the file's
+ok lzw 8 bit deferred truncations (88 lengths)
+ok lzw 8 bit deferred random byte flips (400 files)
+ok lzw runs (KwKwK): 1 frame(s) 60x50 match the reference composition
+ok interlaced images of every height 1..20 keep their rows
+ok screen 0 x 0 takes the size of the first frame
+ok palette of frame 0 (local table), transparent entry alpha 0
+ok transparent index leaves the canvas transparent, indices kept
+ok 8bppIndexed GIF, no dpi, no frames[] for one frame
+ok unknown extensions are skipped
+ok ANIMEXTS1.0 loop count
+ok frame placed at its offset, rest of the screen transparent
+ok indices outside the frame hold the background index
+ok structure truncations (89 lengths)
+ok structure random byte flips (400 files)
+ok no loop extension: loop_count -1 (play once)
+ok three frames, delays 10 20 30
+ok no trailer: all three frames kept
+ok last frame complete but its block terminator is missing: frame kept
+ok cut inside the third frame: the two complete frames are returned
+ok cut inside the first frame: bad data
+ok header only: bad data
+ok tiny and empty input: bad data
+ok corrupt LZW inside frame 2: earlier frames kept (1)
+ok corrupt LZW inside frame 1: bad data
+ok bad signature
+ok GIF87a signature accepted
+ok a 65535 x 65535 screen is refused
+ok three frames truncations (85 lengths)
+ok three frames random byte flips (400 files)
+ok random animation 0 truncations (88 lengths)
+ok random animation 0 random byte flips (400 files)
+ok random animation 1 truncations (88 lengths)
+ok random animation 1 random byte flips (400 files)
+ok random animation 2 truncations (87 lengths)
+ok random animation 2 random byte flips (400 files)
+ok 60 random animations (clipped, offset, local tables, all disposals, transparency) compose like the naive reference
+ok two decodes as one frame (rc 0)
+ok two size 40x30 matches the reference
+ok two pixels equal magick's (first difference at -1)
+ok two palette has 2 entries (want 2)
+ok two palette_has_alpha 0
+ok two pixels are palette[indices] (0 differ)
+ok two truncations (71 lengths)
+ok two random byte flips (400 files)
+ok c16 decodes as one frame (rc 0)
+ok c16 size 48x32 matches the reference
+ok c16 pixels equal magick's (first difference at -1)
+ok c16 palette has 16 entries (want 16)
+ok c16 palette_has_alpha 0
+ok c16 pixels are palette[indices] (0 differ)
+ok c16 truncations (81 lengths)
+ok c16 random byte flips (400 files)
+ok c256 decodes as one frame (rc 0)
+ok c256 size 64x64 matches the reference
+ok c256 pixels equal magick's (first difference at -1)
+ok c256 palette has 256 entries (want 256)
+ok c256 palette_has_alpha 0
+ok c256 pixels are palette[indices] (0 differ)
+ok c256 truncations (88 lengths)
+ok c256 random byte flips (400 files)
+ok interlaced256 decodes as one frame (rc 0)
+ok interlaced256 size 64x64 matches the reference
+ok interlaced256 pixels equal magick's (first difference at -1)
+ok interlaced256 palette has 256 entries (want 256)
+ok interlaced256 palette_has_alpha 0
+ok interlaced256 pixels are palette[indices] (0 differ)
+ok interlaced256 truncations (89 lengths)
+ok interlaced256 random byte flips (400 files)
+ok interlaced8 decodes as one frame (rc 0)
+ok interlaced8 size 41x27 matches the reference
+ok interlaced8 pixels equal magick's (first difference at -1)
+ok interlaced8 palette has 8 entries (want 8)
+ok interlaced8 palette_has_alpha 0
+ok interlaced8 pixels are palette[indices] (0 differ)
+ok interlaced8 truncations (85 lengths)
+ok interlaced8 random byte flips (400 files)
+ok transparent decodes as one frame (rc 0)
+ok transparent size 40x30 matches the reference
+ok transparent pixels equal magick's (first difference at -1)
+ok transparent palette has 2 entries (want 2)
+ok transparent palette_has_alpha 1
+ok transparent pixels are palette[indices] (0 differ)
+ok transparent truncations (75 lengths)
+ok transparent random byte flips (400 files)
+ok noise-resets decodes as one frame (rc 0)
+ok noise-resets size 300x240 matches the reference
+ok noise-resets pixels equal magick's (first difference at -1)
+ok noise-resets palette has 256 entries (want 256)
+ok noise-resets palette_has_alpha 0
+ok noise-resets pixels are palette[indices] (0 differ)
+ok noise-resets truncations (88 lengths)
+ok noise-resets random byte flips (400 files)
+ok noise-resets-interlaced decodes as one frame (rc 0)
+ok noise-resets-interlaced size 300x240 matches the reference
+ok noise-resets-interlaced pixels equal magick's (first difference at -1)
+ok noise-resets-interlaced palette has 256 entries (want 256)
+ok noise-resets-interlaced palette_has_alpha 0
+ok noise-resets-interlaced pixels are palette[indices] (0 differ)
+ok noise-resets-interlaced truncations (89 lengths)
+ok noise-resets-interlaced random byte flips (400 files)
+ok 1x1 decodes as one frame (rc 0)
+ok 1x1 size 1x1 matches the reference
+ok 1x1 pixels equal magick's (first difference at -1)
+ok 1x1 palette has 2 entries (want 2)
+ok 1x1 palette_has_alpha 0
+ok 1x1 pixels are palette[indices] (0 differ)
+ok 1x1 truncations (43 lengths)
+ok 1x1 random byte flips (400 files)
+ok one-row decodes as one frame (rc 0)
+ok one-row size 90x1 matches the reference
+ok one-row pixels equal magick's (first difference at -1)
+ok one-row palette has 4 entries (want 4)
+ok one-row palette_has_alpha 0
+ok one-row pixels are palette[indices] (0 differ)
+ok one-row truncations (61 lengths)
+ok one-row random byte flips (400 files)
+ok dispose-methods decodes (rc 0)
+ok dispose-methods has 7 frames (want 7)
+ok dispose-methods loop count 2 (want 2)
+ok dispose-methods delays 7,9,11,13,15,17,19
+ok dispose-methods every composed frame equals magick -coalesce
+ok dispose-methods truncations (89 lengths)
+ok dispose-methods random byte flips (400 files)
+ok transparent-frames decodes (rc 0)
+ok transparent-frames has 4 frames (want 4)
+ok transparent-frames loop count 0 (want 0)
+ok transparent-frames delays 5,5,5,5
+ok transparent-frames every composed frame equals magick -coalesce
+ok transparent-frames truncations (87 lengths)
+ok transparent-frames random byte flips (400 files)
+ok transparent-dispose-background decodes (rc 0)
+ok transparent-dispose-background has 3 frames (want 3)
+ok transparent-dispose-background loop count 1 (want 1)
+ok transparent-dispose-background delays 4,4,4
+ok transparent-dispose-background every composed frame equals magick -coalesce
+ok transparent-dispose-background truncations (89 lengths)
+ok transparent-dispose-background random byte flips (400 files)
+ok transparent-dispose-previous decodes (rc 0)
+ok transparent-dispose-previous has 3 frames (want 3)
+ok transparent-dispose-previous loop count 4 (want 4)
+ok transparent-dispose-previous delays 3,3,3
+ok transparent-dispose-previous every composed frame equals magick -coalesce
+ok transparent-dispose-previous truncations (88 lengths)
+ok transparent-dispose-previous random byte flips (400 files)
+ok optimized decodes (rc 0)
+ok optimized has 7 frames (want 7)
+ok optimized loop count 2 (want 2)
+ok optimized delays 7,9,11,13,15,17,19
+ok optimized every composed frame equals magick -coalesce
+ok optimized truncations (89 lengths)
+ok optimized random byte flips (400 files)
+ok optimized-transparent decodes (rc 0)
+ok optimized-transparent has 4 frames (want 4)
+ok optimized-transparent loop count 0 (want 0)
+ok optimized-transparent delays 5,5,5,5
+ok optimized-transparent every composed frame equals magick -coalesce
+ok optimized-transparent truncations (87 lengths)
+ok optimized-transparent random byte flips (400 files)
+ok optimized-interlaced decodes (rc 0)
+ok optimized-interlaced has 7 frames (want 7)
+ok optimized-interlaced loop count 2 (want 2)
+ok optimized-interlaced delays 7,9,11,13,15,17,19
+ok optimized-interlaced every composed frame equals magick -coalesce
+ok optimized-interlaced truncations (88 lengths)
+ok optimized-interlaced random byte flips (400 files)
+ok noise-frames decodes (rc 0)
+ok noise-frames has 3 frames (want 3)
+ok noise-frames loop count -1 (want -1)
+ok noise-frames delays 2,2,2
+ok noise-frames every composed frame equals magick -coalesce
+ok noise-frames truncations (88 lengths)
+ok noise-frames random byte flips (400 files)
+PASS: 187 checks, 0 failed
+gdiplus_gif: PASS

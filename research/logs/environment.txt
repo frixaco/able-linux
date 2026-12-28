@@ -1,0 +1,24 @@
+6.6.87.2-microsoft-standard-WSL2 x86_64
+13.8
+agent-desktop 1.4.1
+61f4dd15c39f6532d4ae3eba46b36d8d98b3c910f9d0343533283697691180fb  /usr/local/bin/agent-desktop
+b0d2b67fe7e63c07cc22813fdb03095a1ec621784a3debdbb27c7ce5f28c7c91  /usr/local/bin/innoextract
+	apiVersion         = 1.4.305
+	deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+	deviceName         = llvmpipe (LLVM 19.1.7, 256 bits)
+	driverInfo         = Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+0	auto_null	module-null-sink.c	s16le 2ch 44100Hz	SUSPENDED
+/tmp/fresh73/live-12-suite/Program/Live: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=630da39affdfc93dcb29885ebcb5ccc65fd95dc7, for GNU/Linux 3.2.0, stripped
+/tmp/src74/build/libanywin.o:            ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), with debug_info, not stripped
+/tmp/src74/build/libanywin32.o:          ELF 32-bit LSB relocatable, Intel i386, version 1 (SYSV), with debug_info, not stripped
+472990904
+  Start of program headers:          64 (bytes into file)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         23
+anywin: ../Resources/Extensions/Index/Ableton Index.exe -> /tmp/anywin.CvBQIu/program0 (1680 imports, 21 unimplemented, 6 dlls)
+anywin: ../Resources/Extensions/AddOns/Ableton AddOns.exe -> /tmp/anywin.CvBQIu/program1 (780 imports, 8 unimplemented, 1 dlls)
+anywin: ../Resources/Extensions/PluginScanner/Ableton Plugin Scanner.exe -> /tmp/anywin.CvBQIu/program2 (675 imports, 7 unimplemented, 1 dlls)
+anywin: ../Resources/Extensions/WebConnector/Ableton Web Connector.exe -> /tmp/anywin.CvBQIu/program3 (911 imports, 8 unimplemented, 1 dlls)
+anywin: Ableton Live 12 Suite.exe -> Live (71741 imports, 442 unimplemented, 774 dlls)
+Filesystem       1B-blocks       Used  Available Use% Mounted on
+tmpfs          11010048000 8816484352 2193563648  81% /work

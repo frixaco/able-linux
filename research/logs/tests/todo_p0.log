@@ -1,0 +1,11 @@
+ok   no unimplemented calls, exceptions or unknown classes (0 hits)
+ok   data file written
+ok   three Add clicks each reach the handler
+ok   search filters to the matching todo (['Alpha task'])
+ok   empty-title Add shows the validation MessageBox
+ok   column sort produced a title order ['Buy oat milk', 'Alpha task']
+column sort order after header click: ['Buy oat milk', 'Alpha task']
+ok   data survives restart; rows shown: ['Buy oat milk', 'Alpha task']
+ok   list rows render text after restart (dark px=1645)
+ok   list rows render text after add (dark px=2094)
+todo_p0: PASS

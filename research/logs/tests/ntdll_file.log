@@ -1,0 +1,2 @@
+ntdll_file[x86_64]: ok (32 checks)
+ntdll_file[i686]: ok (32 checks)

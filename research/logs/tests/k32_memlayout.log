@@ -1,0 +1,4 @@
+k32_memlayout: x86_64 ok (6 checks)
+k32_memlayout: fixed_high ok (7 checks)
+k32_memlayout: no_aslr ok (15 checks)
+k32_memlayout: i686 ok (6 checks)

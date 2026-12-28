@@ -1,0 +1,47 @@
+ok   create parent
+ok   create ListBox class
+ok   LB_ADDSTRING returns index 0
+ok   LB_ADDSTRING returns index 1
+ok   LB_ADDSTRING returns index 2
+ok   LB_GETCOUNT
+ok   LB_INSERTSTRING at 1
+ok   LB_GETTEXTLEN
+ok   LB_GETTEXT W
+ok   LB_GETTEXT via A
+ok   LB_ADDSTRING via A
+ok   LB_FINDSTRINGEXACT via A
+ok   LB_FINDSTRING prefix
+ok   LB_FINDSTRINGEXACT W
+ok   LB_FINDSTRINGEXACT miss
+ok   LB_SET/GETITEMDATA
+ok   LB_SETCURSEL/GETCURSEL
+ok   LB_SELECTSTRING selects
+ok   LB_SELECTSTRING miss
+ok   LB_DELETESTRING keeps selection
+ok   VK_DOWN moves selection and notifies
+ok   VK_END selects last item
+ok   VK_HOME selects first item
+ok   type-ahead 'c' selects cherry
+ok   click selects row under the pointer
+ok   click sends LBN_SELCHANGE
+ok   double click sends LBN_DBLCLK
+ok   LB_ITEMFROMPOINT
+ok   LB_GETITEMRECT
+ok   LB_GETTOPINDEX
+ok   LB_RESETCONTENT
+ok   focus notifications are sent
+ok   LBS_SORT orders items
+ok   LB_SETSEL on
+ok   LB_GETSEL
+ok   LB_GETSELCOUNT
+ok   LB_GETSELITEMS
+ok   LB_SELITEMRANGE
+ok   LB_SELITEMRANGEEX backwards deselects
+ok   LB_SETSEL -1 clears
+ok   extended: plain arrow selects one
+ok   owner-draw item height from WM_MEASUREITEM
+ok   owner-draw sends WM_DRAWITEM
+ok   LB_GETHORIZONTALEXTENT
+ok   LB_SETTABSTOPS
+core_listbox: 45 checks, 0 failures
+core_listbox: PASS

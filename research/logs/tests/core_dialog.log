@@ -1,0 +1,25 @@
+ok   A dialog is ANSI
+ok   A dialog: edit control is ANSI
+ok   A dialog: tree is ANSI
+ok   A dialog: template controls visible
+ok   edit control sized from dialog units
+ok   WM_NOTIFYFORMAT answers NFR_ANSI for an A dialog
+ok   A dialog: TVN_SELCHANGEDA delivered
+ok   A dialog: SetDlgItemTextA / GetDlgItemTextA round trip
+ok   A dialog: WM_GETTEXTLENGTH via A
+ok   A dialog: radio check
+DialogBoxParamA -> 7 err=0
+ok   DialogBoxParamA returns the EndDialog result
+ok   W dialog is Unicode
+ok   W dialog: edit is Unicode
+ok   W dialog: tree is Unicode
+ok   W dialog: template controls visible
+ok   edit control sized from dialog units
+ok   WM_NOTIFYFORMAT answers NFR_UNICODE for a W dialog
+ok   W dialog: TVN_SELCHANGEDW delivered
+ok   W dialog: SetDlgItemTextW / GetDlgItemTextW round trip
+ok   W dialog: WM_GETTEXTLENGTH via W
+ok   W dialog: radio check
+ok   DialogBoxParamW returns the EndDialog result
+core_dialog: 22 checks, 0 failures
+core_dialog: PASS

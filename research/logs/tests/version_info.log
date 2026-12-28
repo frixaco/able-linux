@@ -1,0 +1,79 @@
+[x86_64] ok   the linked DLL works
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: GetFileVersionInfoSizeA 772
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: GetFileVersionInfoA
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: root block (len 52)
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: VS_FIXEDFILEINFO signature
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: file version 1.2.3.4
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: CompanyName 'anywin test'
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info.exe: Translation
+[x86_64] ok   GetFileVersionInfoW
+[x86_64] ok   VerQueryValueW, keys compared without case (len 8)
+[x86_64] ok   ProductName
+[x86_64] ok   missing key fails
+[x86_64] ok   empty path is the root
+[x86_64] ok   linked DLL path 'Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll'
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: GetFileVersionInfoSizeA 684
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: GetFileVersionInfoA
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: root block (len 52)
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: VS_FIXEDFILEINFO signature
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: file version 5.6.7.8
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: FileDescription 'linked dll'
+[x86_64] ok   Z:\tmp\src74\build\version_info.x86_64\version_info_dll.dll: Translation
+[x86_64] ok   version_info_dll.dll: GetFileVersionInfoSizeA 684
+[x86_64] ok   version_info_dll.dll: GetFileVersionInfoA
+[x86_64] ok   version_info_dll.dll: root block (len 52)
+[x86_64] ok   version_info_dll.dll: VS_FIXEDFILEINFO signature
+[x86_64] ok   version_info_dll.dll: file version 5.6.7.8
+[x86_64] ok   version_info_dll.dll: FileDescription 'linked dll'
+[x86_64] ok   version_info_dll.dll: Translation
+[x86_64] ok   plugin.dll: GetFileVersionInfoSizeA 684
+[x86_64] ok   plugin.dll: GetFileVersionInfoA
+[x86_64] ok   plugin.dll: root block (len 52)
+[x86_64] ok   plugin.dll: VS_FIXEDFILEINFO signature
+[x86_64] ok   plugin.dll: file version 9.6.7.8
+[x86_64] ok   plugin.dll: FileDescription 'plugin dll'
+[x86_64] ok   plugin.dll: Translation
+[x86_64] ok   missing file (err 2)
+[x86_64] ok   not a PE file (err 1813)
+[x86_64] version_info: 0 failures
+version_info: x86_64 ok (37 checks)
+[i686] ok   the linked DLL works
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: GetFileVersionInfoSizeA 772
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: GetFileVersionInfoA
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: root block (len 52)
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: VS_FIXEDFILEINFO signature
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: file version 1.2.3.4
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: CompanyName 'anywin test'
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info.exe: Translation
+[i686] ok   GetFileVersionInfoW
+[i686] ok   VerQueryValueW, keys compared without case (len 8)
+[i686] ok   ProductName
+[i686] ok   missing key fails
+[i686] ok   empty path is the root
+[i686] ok   linked DLL path 'Z:\tmp\src74\build\version_info.i686\version_info_dll.dll'
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: GetFileVersionInfoSizeA 684
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: GetFileVersionInfoA
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: root block (len 52)
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: VS_FIXEDFILEINFO signature
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: file version 5.6.7.8
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: FileDescription 'linked dll'
+[i686] ok   Z:\tmp\src74\build\version_info.i686\version_info_dll.dll: Translation
+[i686] ok   version_info_dll.dll: GetFileVersionInfoSizeA 684
+[i686] ok   version_info_dll.dll: GetFileVersionInfoA
+[i686] ok   version_info_dll.dll: root block (len 52)
+[i686] ok   version_info_dll.dll: VS_FIXEDFILEINFO signature
+[i686] ok   version_info_dll.dll: file version 5.6.7.8
+[i686] ok   version_info_dll.dll: FileDescription 'linked dll'
+[i686] ok   version_info_dll.dll: Translation
+[i686] ok   plugin.dll: GetFileVersionInfoSizeA 684
+[i686] ok   plugin.dll: GetFileVersionInfoA
+[i686] ok   plugin.dll: root block (len 52)
+[i686] ok   plugin.dll: VS_FIXEDFILEINFO signature
+[i686] ok   plugin.dll: file version 9.6.7.8
+[i686] ok   plugin.dll: FileDescription 'plugin dll'
+[i686] ok   plugin.dll: Translation
+[i686] ok   missing file (err 2)
+[i686] ok   not a PE file (err 1813)
+[i686] version_info: 0 failures
+version_info: i686 ok (37 checks)
+version_info: PASS

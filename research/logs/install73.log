@@ -1,0 +1,19 @@
+innoextract: OK
+dxvk.tar.gz: OK
+Extracting Live, its library and the Microsoft runtime...
+a12: WARNING; possible 10368 extra bytes at end of file.
+Building the x86-64 relinker and runtime...
+In function 'fill_entry',
+    inlined from 'aw_dir_query' at runtime/k32_fileinfo.c:446:28:
+runtime/k32_fileinfo.c:328:5: warning: 'name_off' may be used uninitialized [-Wmaybe-uninitialized]
+  328 |     memset(e, 0, name_off);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+runtime/k32_fileinfo.c: In function 'aw_dir_query':
+runtime/k32_fileinfo.c:324:12: note: 'name_off' was declared here
+  324 |     size_t name_off, min;
+      |            ^~~~~~~~
+/usr/bin/ld: /tmp/anywin.PrTwO2/runtime.o: note: the message above does not take linker garbage collection into account
+/usr/bin/ld: /tmp/anywin.8EmBfb/runtime.o: note: the message above does not take linker garbage collection into account
+/usr/bin/ld: /tmp/anywin.VUaTnE/runtime.o: note: the message above does not take linker garbage collection into account
+anywin: Ableton Live 12 Suite.exe -> Live (71741 imports, 442 unimplemented, 774 dlls)
+Start Live: /tmp/fresh73/live-12-suite/live

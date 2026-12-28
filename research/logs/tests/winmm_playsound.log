@@ -1,0 +1,49 @@
+[x86_64]      output devices: 0
+[x86_64] ok   PlaySound(NULL) stops nothing: TRUE
+[x86_64] ok   SND_FILENAME sync: 0
+[x86_64] ok   a file name without .wav is found
+[x86_64] ok   missing file: FALSE
+[x86_64] ok   PlaySoundW SND_FILENAME
+[x86_64] ok   no type flag: an alias, then a file
+[x86_64] ok   SND_MEMORY sync
+[x86_64] ok   SND_MEMORY of junk: FALSE
+[x86_64] ok   SND_RESOURCE by name
+[x86_64] ok   SND_RESOURCE by name, W, no case, NULL module
+[x86_64] ok   SND_RESOURCE by number
+[x86_64] ok   missing resource: FALSE
+[x86_64] ok   unknown alias: FALSE
+[x86_64] ok   sndPlaySoundA
+[x86_64] ok   SND_ASYNC of a missing file: TRUE
+[x86_64] ok   SND_ASYNC | SND_LOOP
+[x86_64] ok   SND_ASYNC returns at once
+[x86_64] ok   PlaySound(NULL) stops it
+[x86_64] ok   SND_NOSTOP once stopped: TRUE
+[x86_64] ok   SND_PURGE
+[x86_64] ok   a sync sound after an async one
+[x86_64] winmm_playsound: 0 failures
+winmm_playsound: x86_64 ok (21 checks)
+[i686]      output devices: 0
+[i686] ok   PlaySound(NULL) stops nothing: TRUE
+[i686] ok   SND_FILENAME sync: 0
+[i686] ok   a file name without .wav is found
+[i686] ok   missing file: FALSE
+[i686] ok   PlaySoundW SND_FILENAME
+[i686] ok   no type flag: an alias, then a file
+[i686] ok   SND_MEMORY sync
+[i686] ok   SND_MEMORY of junk: FALSE
+[i686] ok   SND_RESOURCE by name
+[i686] ok   SND_RESOURCE by name, W, no case, NULL module
+[i686] ok   SND_RESOURCE by number
+[i686] ok   missing resource: FALSE
+[i686] ok   unknown alias: FALSE
+[i686] ok   sndPlaySoundA
+[i686] ok   SND_ASYNC of a missing file: TRUE
+[i686] ok   SND_ASYNC | SND_LOOP
+[i686] ok   SND_ASYNC returns at once
+[i686] ok   PlaySound(NULL) stops it
+[i686] ok   SND_NOSTOP once stopped: TRUE
+[i686] ok   SND_PURGE
+[i686] ok   a sync sound after an async one
+[i686] winmm_playsound: 0 failures
+winmm_playsound: i686 ok (21 checks)
+winmm_playsound: PASS

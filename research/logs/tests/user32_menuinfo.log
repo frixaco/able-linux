@@ -1,0 +1,209 @@
+[x86_64] ok   GetMenuItemInfoA by position
+[x86_64] ok   id=1002 state=0x8 type=0
+[x86_64] ok   length query cch=11
+[x86_64] ok   by command text 'Second item' cch=11
+[x86_64] ok   truncated 'Sec' cch=3
+[x86_64] ok   separator type 0x800
+[x86_64] ok   popup submenu and wID
+[x86_64] ok   GetMenuItemInfoW finds a command two levels down
+[x86_64] ok   GetMenuState through submenu
+[x86_64] ok   CheckMenuItem through submenus
+[x86_64] ok   old cbSize 72: hbmpItem untouched
+[x86_64] ok   bad cbSize fails (err 87)
+[x86_64] ok   MIIM_TYPE|MIIM_STRING rejected
+[x86_64] ok   missing item (err 1456)
+[x86_64] ok   MIIM_TYPE text 'Third'
+[x86_64] ok   SetMenuItemInfoA
+[x86_64] ok   GetMenuStringA 'Renamed'
+[x86_64] ok   GetMenuStringA length
+[x86_64] ok   GetMenuStringA truncated 'Ren'
+[x86_64] ok   GetMenuStringW through submenu
+[x86_64] ok   separator has no string
+[x86_64] ok   data 0xfeedf00d state 0x3
+[x86_64] ok   SetMenuItemInfoW MIIM_TYPE
+[x86_64] ok   MIIM_TYPE set the caption
+[x86_64] ok   MIIM_TYPE set the type 0x200
+[x86_64] ok   invalid submenu handle rejected
+[x86_64] ok   InsertMenuItemA by command
+[x86_64] ok   inserted before the command in its submenu
+[x86_64] ok   InsertMenuItemW old size, past the end appends
+[x86_64] ok   DeleteMenu through submenus
+[x86_64] ok   no default item
+[x86_64] ok   SetMenuDefaultItem by command
+[x86_64] ok   grayed default needs GMDI_USEDISABLED
+[x86_64] ok   default by position
+[x86_64] ok   default moves
+[x86_64] ok   old default cleared
+[x86_64] ok   defaults in submenu
+[x86_64] ok   GMDI_GOINTOPOPUPS
+[x86_64] ok   popup default id is its handle
+[x86_64] ok   SetMenuDefaultItem -1 clears
+[x86_64] ok   LoadMenuA: two top items
+[x86_64] ok   LoadMenuA: File has 5 items
+[x86_64] ok   LoadMenuA: Help id
+[x86_64] ok   LoadMenuA: caption '&Open	Ctrl+O'
+[x86_64] ok   LoadMenuA: grayed
+[x86_64] ok   LoadMenuA: separator
+[x86_64] ok   LoadMenuA: checked item in nested popup
+[x86_64] ok   LoadMenuA: nested popup
+[x86_64] ok   LoadMenuA: item after the nested popup
+[x86_64] ok   LoadMenuA: MF_END is not MF_HILITE
+[x86_64] ok   LoadMenuW #100: two top items
+[x86_64] ok   LoadMenuW #100: File has 5 items
+[x86_64] ok   LoadMenuW #100: Help id
+[x86_64] ok   LoadMenuW #100: caption '&Open	Ctrl+O'
+[x86_64] ok   LoadMenuW #100: grayed
+[x86_64] ok   LoadMenuW #100: separator
+[x86_64] ok   LoadMenuW #100: checked item in nested popup
+[x86_64] ok   LoadMenuW #100: nested popup
+[x86_64] ok   LoadMenuW #100: item after the nested popup
+[x86_64] ok   LoadMenuW #100: MF_END is not MF_HILITE
+[x86_64] ok   LoadMenuIndirectA: two top items
+[x86_64] ok   LoadMenuIndirectA: File has 5 items
+[x86_64] ok   LoadMenuIndirectA: Help id
+[x86_64] ok   LoadMenuIndirectA: caption '&Open	Ctrl+O'
+[x86_64] ok   LoadMenuIndirectA: grayed
+[x86_64] ok   LoadMenuIndirectA: separator
+[x86_64] ok   LoadMenuIndirectA: checked item in nested popup
+[x86_64] ok   LoadMenuIndirectA: nested popup
+[x86_64] ok   LoadMenuIndirectA: item after the nested popup
+[x86_64] ok   LoadMenuIndirectA: MF_END is not MF_HILITE
+[x86_64] ok   MENUEX loaded
+[x86_64] ok   MENUEX popup items
+[x86_64] ok   MENUEX popup keeps its id 200
+[x86_64] ok   MENUEX MFS_DEFAULT
+[x86_64] ok   MENUEX separator
+[x86_64] ok   MENUEX radio checked
+[x86_64] ok   MENUEX grayed
+[x86_64] ok   MENUEX caption
+[x86_64] ok   missing menu (err 1814)
+[x86_64] ok   LoadMenuIndirectW MENUEX in memory
+[x86_64] ok   unknown template version rejected
+[x86_64] ok   LoadAcceleratorsA
+[x86_64] ok   CopyAcceleratorTable count
+[x86_64] ok   copy limited to 2
+[x86_64] ok   copy all
+[x86_64] ok   entry 0 key=79 cmd=101 virt=0x9
+[x86_64] ok   character entry
+[x86_64] ok   last entry without the end bit (0x7)
+[x86_64] ok   LoadAcceleratorsW
+[x86_64] ok   missing table
+[x86_64] ok   window with the menu
+[x86_64] ok   Ctrl+O without Ctrl not translated
+[x86_64] ok   character accelerator -> WM_COMMAND 0x10067
+[x86_64] ok   grayed menu command swallowed (cmds 1 initmenu 1)
+[x86_64] ok   enabled command sent
+[x86_64] ok   WM_KEYUP not translated
+[x86_64] ok   Shift+F6 without Shift not translated
+[x86_64] ok   NULL table
+[x86_64] ok   CreateAcceleratorTableA
+[x86_64] ok   created table translates
+[x86_64] ok   DestroyAcceleratorTable
+[x86_64] ok   empty table rejected
+[x86_64] user32_menuinfo: 0 failures
+user32_menuinfo: x86_64 ok (102 checks)
+[i686] ok   GetMenuItemInfoA by position
+[i686] ok   id=1002 state=0x8 type=0
+[i686] ok   length query cch=11
+[i686] ok   by command text 'Second item' cch=11
+[i686] ok   truncated 'Sec' cch=3
+[i686] ok   separator type 0x800
+[i686] ok   popup submenu and wID
+[i686] ok   GetMenuItemInfoW finds a command two levels down
+[i686] ok   GetMenuState through submenu
+[i686] ok   CheckMenuItem through submenus
+[i686] ok   old cbSize 44: hbmpItem untouched
+[i686] ok   bad cbSize fails (err 87)
+[i686] ok   MIIM_TYPE|MIIM_STRING rejected
+[i686] ok   missing item (err 1456)
+[i686] ok   MIIM_TYPE text 'Third'
+[i686] ok   SetMenuItemInfoA
+[i686] ok   GetMenuStringA 'Renamed'
+[i686] ok   GetMenuStringA length
+[i686] ok   GetMenuStringA truncated 'Ren'
+[i686] ok   GetMenuStringW through submenu
+[i686] ok   separator has no string
+[i686] ok   data 0xfeedf00d state 0x3
+[i686] ok   SetMenuItemInfoW MIIM_TYPE
+[i686] ok   MIIM_TYPE set the caption
+[i686] ok   MIIM_TYPE set the type 0x200
+[i686] ok   invalid submenu handle rejected
+[i686] ok   InsertMenuItemA by command
+[i686] ok   inserted before the command in its submenu
+[i686] ok   InsertMenuItemW old size, past the end appends
+[i686] ok   DeleteMenu through submenus
+[i686] ok   no default item
+[i686] ok   SetMenuDefaultItem by command
+[i686] ok   grayed default needs GMDI_USEDISABLED
+[i686] ok   default by position
+[i686] ok   default moves
+[i686] ok   old default cleared
+[i686] ok   defaults in submenu
+[i686] ok   GMDI_GOINTOPOPUPS
+[i686] ok   popup default id is its handle
+[i686] ok   SetMenuDefaultItem -1 clears
+[i686] ok   LoadMenuA: two top items
+[i686] ok   LoadMenuA: File has 5 items
+[i686] ok   LoadMenuA: Help id
+[i686] ok   LoadMenuA: caption '&Open	Ctrl+O'
+[i686] ok   LoadMenuA: grayed
+[i686] ok   LoadMenuA: separator
+[i686] ok   LoadMenuA: checked item in nested popup
+[i686] ok   LoadMenuA: nested popup
+[i686] ok   LoadMenuA: item after the nested popup
+[i686] ok   LoadMenuA: MF_END is not MF_HILITE
+[i686] ok   LoadMenuW #100: two top items
+[i686] ok   LoadMenuW #100: File has 5 items
+[i686] ok   LoadMenuW #100: Help id
+[i686] ok   LoadMenuW #100: caption '&Open	Ctrl+O'
+[i686] ok   LoadMenuW #100: grayed
+[i686] ok   LoadMenuW #100: separator
+[i686] ok   LoadMenuW #100: checked item in nested popup
+[i686] ok   LoadMenuW #100: nested popup
+[i686] ok   LoadMenuW #100: item after the nested popup
+[i686] ok   LoadMenuW #100: MF_END is not MF_HILITE
+[i686] ok   LoadMenuIndirectA: two top items
+[i686] ok   LoadMenuIndirectA: File has 5 items
+[i686] ok   LoadMenuIndirectA: Help id
+[i686] ok   LoadMenuIndirectA: caption '&Open	Ctrl+O'
+[i686] ok   LoadMenuIndirectA: grayed
+[i686] ok   LoadMenuIndirectA: separator
+[i686] ok   LoadMenuIndirectA: checked item in nested popup
+[i686] ok   LoadMenuIndirectA: nested popup
+[i686] ok   LoadMenuIndirectA: item after the nested popup
+[i686] ok   LoadMenuIndirectA: MF_END is not MF_HILITE
+[i686] ok   MENUEX loaded
+[i686] ok   MENUEX popup items
+[i686] ok   MENUEX popup keeps its id 200
+[i686] ok   MENUEX MFS_DEFAULT
+[i686] ok   MENUEX separator
+[i686] ok   MENUEX radio checked
+[i686] ok   MENUEX grayed
+[i686] ok   MENUEX caption
+[i686] ok   missing menu (err 1814)
+[i686] ok   LoadMenuIndirectW MENUEX in memory
+[i686] ok   unknown template version rejected
+[i686] ok   LoadAcceleratorsA
+[i686] ok   CopyAcceleratorTable count
+[i686] ok   copy limited to 2
+[i686] ok   copy all
+[i686] ok   entry 0 key=79 cmd=101 virt=0x9
+[i686] ok   character entry
+[i686] ok   last entry without the end bit (0x7)
+[i686] ok   LoadAcceleratorsW
+[i686] ok   missing table
+[i686] ok   window with the menu
+[i686] ok   Ctrl+O without Ctrl not translated
+[i686] ok   character accelerator -> WM_COMMAND 0x10067
+[i686] ok   grayed menu command swallowed (cmds 1 initmenu 1)
+[i686] ok   enabled command sent
+[i686] ok   WM_KEYUP not translated
+[i686] ok   Shift+F6 without Shift not translated
+[i686] ok   NULL table
+[i686] ok   CreateAcceleratorTableA
+[i686] ok   created table translates
+[i686] ok   DestroyAcceleratorTable
+[i686] ok   empty table rejected
+[i686] user32_menuinfo: 0 failures
+user32_menuinfo: i686 ok (102 checks)
+user32_menuinfo: PASS

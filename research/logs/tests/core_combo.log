@@ -1,0 +1,30 @@
+ok   top-level window created
+ok   dropdown combo created
+ok   dropdown combo window is as tall as its closed face
+ok   dropdown combo window does not keep the requested dropped height
+ok   selection kept in the combo
+ok   drop list fits its 2 items, not the 200 px template height
+ok   radio created
+ok   radio paints at its creation position
+ok   moved radio paints at its new position
+ok   nothing is left at the old position
+ok   all 5 protocol items fit in the drop list
+ok   drop list widens to its longest item
+ok   drop list is open
+ok   drop list has a 1 px border and no scroll bar
+ok   open combo wants Esc (DLGC_WANTMESSAGE)
+ok   IsDialogMessage leaves Esc to the open combo
+ok   Esc closes the list
+ok   closed combo leaves Esc to the dialog
+ok   wheel down selects the next item
+ok   CheckRadioButton checks without taking the focus
+ok   CB_SETMINVISIBLE rejects 0
+ok   CB_SETMINVISIBLE 8
+ok   40 items show CB_SETMINVISIBLE (8) rows
+ok   CBS_NOINTEGRALHEIGHT keeps the template height
+ok   open list has a scroll bar over the 40 items, 8 per page
+ok   page down scrolls the list by 8 rows
+ok   wheel up scrolls the open list by 3 rows
+ok   scroll bar follows the list
+core_combo: 0 failures
+core_combo: PASS

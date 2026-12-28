@@ -1,0 +1,301 @@
+ok   core24: decodes
+ok   core24: format and frame count
+ok   core24: pixel format 00021808 (want 00021808)
+ok   core24: pixels (37x23)
+ok   core24: no palette for true color
+ok   core24: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   core24: fuzz (622 damaged inputs, no fault)
+ok   core8: decodes
+ok   core8: format and frame count
+ok   core8: pixel format 00030803 (want 00030803)
+ok   core8: pixels (37x23)
+ok   core8: indices agree with palette and pixels
+ok   core8: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   core8: fuzz (620 damaged inputs, no fault)
+ok   v3_24: decodes
+ok   v3_24: format and frame count
+ok   v3_24: pixel format 00021808 (want 00021808)
+ok   v3_24: pixels (37x23)
+ok   v3_24: no palette for true color
+ok   v3_24: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_24 top-down: decodes
+ok   v3_24 top-down: format and frame count
+ok   v3_24 top-down: pixel format 00021808 (want 00021808)
+ok   v3_24 top-down: pixels (37x23)
+ok   v3_24 top-down: no palette for true color
+ok   v3_24: fuzz (621 damaged inputs, no fault)
+ok   v5_24: decodes
+ok   v5_24: format and frame count
+ok   v5_24: pixel format 00021808 (want 00021808)
+ok   v5_24: pixels (37x23)
+ok   v5_24: no palette for true color
+ok   v5_24: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_24 top-down: decodes
+ok   v5_24 top-down: format and frame count
+ok   v5_24 top-down: pixel format 00021808 (want 00021808)
+ok   v5_24 top-down: pixels (37x23)
+ok   v5_24 top-down: no palette for true color
+ok   v5_24: fuzz (621 damaged inputs, no fault)
+ok   v3_32: decodes
+ok   v3_32: format and frame count
+ok   v3_32: pixel format 00022009 (want 00022009)
+ok   v3_32: pixels (37x23)
+ok   v3_32: no palette for true color
+ok   v3_32: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_32 top-down: decodes
+ok   v3_32 top-down: format and frame count
+ok   v3_32 top-down: pixel format 00022009 (want 00022009)
+ok   v3_32 top-down: pixels (37x23)
+ok   v3_32 top-down: no palette for true color
+ok   v3_32: fuzz (622 damaged inputs, no fault)
+ok   v5_32a: decodes
+ok   v5_32a: format and frame count
+ok   v5_32a: pixel format 0026200a (want 0026200a)
+ok   v5_32a: pixels (37x23)
+ok   v5_32a: no palette for true color
+ok   v5_32a: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_32a top-down: decodes
+ok   v5_32a top-down: format and frame count
+ok   v5_32a top-down: pixel format 0026200a (want 0026200a)
+ok   v5_32a top-down: pixels (37x23)
+ok   v5_32a top-down: no palette for true color
+ok   v5_32a: fuzz (622 damaged inputs, no fault)
+ok   v5_555: decodes
+ok   v5_555: format and frame count
+ok   v5_555: pixel format 00021005 (want 00021005)
+ok   v5_555: pixels (37x23)
+ok   v5_555: no palette for true color
+ok   v5_555: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_555 top-down: decodes
+ok   v5_555 top-down: format and frame count
+ok   v5_555 top-down: pixel format 00021005 (want 00021005)
+ok   v5_555 top-down: pixels (37x23)
+ok   v5_555 top-down: no palette for true color
+ok   v5_555 as BI_RGB: decodes
+ok   v5_555 as BI_RGB: format and frame count
+ok   v5_555 as BI_RGB: pixel format 00021005 (want 00021005)
+ok   v5_555 as BI_RGB: pixels (37x23)
+ok   v5_555 as BI_RGB: no palette for true color
+ok   v5_555: fuzz (620 damaged inputs, no fault)
+ok   v5_565: decodes
+ok   v5_565: format and frame count
+ok   v5_565: pixel format 00021006 (want 00021006)
+ok   v5_565: pixels (37x23)
+ok   v5_565: no palette for true color
+ok   v5_565: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_565 top-down: decodes
+ok   v5_565 top-down: format and frame count
+ok   v5_565 top-down: pixel format 00021006 (want 00021006)
+ok   v5_565 top-down: pixels (37x23)
+ok   v5_565 top-down: no palette for true color
+ok   v5_565: fuzz (620 damaged inputs, no fault)
+ok   v3_1: decodes
+ok   v3_1: format and frame count
+ok   v3_1: pixel format 00030101 (want 00030101)
+ok   v3_1: pixels (37x23)
+ok   v3_1: indices agree with palette and pixels
+ok   v3_1: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_1 top-down: decodes
+ok   v3_1 top-down: format and frame count
+ok   v3_1 top-down: pixel format 00030101 (want 00030101)
+ok   v3_1 top-down: pixels (37x23)
+ok   v3_1 top-down: indices agree with palette and pixels
+ok   v3_1: fuzz (589 damaged inputs, no fault)
+ok   v3_4: decodes
+ok   v3_4: format and frame count
+ok   v3_4: pixel format 00030402 (want 00030402)
+ok   v3_4: pixels (37x23)
+ok   v3_4: indices agree with palette and pixels
+ok   v3_4: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_4 top-down: decodes
+ok   v3_4 top-down: format and frame count
+ok   v3_4 top-down: pixel format 00030402 (want 00030402)
+ok   v3_4 top-down: pixels (37x23)
+ok   v3_4 top-down: indices agree with palette and pixels
+ok   v3_4: fuzz (607 damaged inputs, no fault)
+ok   v3_8: decodes
+ok   v3_8: format and frame count
+ok   v3_8: pixel format 00030803 (want 00030803)
+ok   v3_8: pixels (37x23)
+ok   v3_8: indices agree with palette and pixels
+ok   v3_8: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_8 top-down: decodes
+ok   v3_8 top-down: format and frame count
+ok   v3_8 top-down: pixel format 00030803 (want 00030803)
+ok   v3_8 top-down: pixels (37x23)
+ok   v3_8 top-down: indices agree with palette and pixels
+ok   v3_8: fuzz (620 damaged inputs, no fault)
+ok   v5_8: decodes
+ok   v5_8: format and frame count
+ok   v5_8: pixel format 00030803 (want 00030803)
+ok   v5_8: pixels (37x23)
+ok   v5_8: indices agree with palette and pixels
+ok   v5_8: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_8 top-down: decodes
+ok   v5_8 top-down: format and frame count
+ok   v5_8 top-down: pixel format 00030803 (want 00030803)
+ok   v5_8 top-down: pixels (37x23)
+ok   v5_8 top-down: indices agree with palette and pixels
+ok   v5_8: fuzz (621 damaged inputs, no fault)
+ok   v5_4: decodes
+ok   v5_4: format and frame count
+ok   v5_4: pixel format 00030402 (want 00030402)
+ok   v5_4: pixels (37x23)
+ok   v5_4: indices agree with palette and pixels
+ok   v5_4: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_4 top-down: decodes
+ok   v5_4 top-down: format and frame count
+ok   v5_4 top-down: pixel format 00030402 (want 00030402)
+ok   v5_4 top-down: pixels (37x23)
+ok   v5_4 top-down: indices agree with palette and pixels
+ok   v5_4: fuzz (611 damaged inputs, no fault)
+ok   v3_gray8: decodes
+ok   v3_gray8: format and frame count
+ok   v3_gray8: pixel format 00030803 (want 00030803)
+ok   v3_gray8: pixels (37x23)
+ok   v3_gray8: indices agree with palette and pixels
+ok   v3_gray8: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_gray8 top-down: decodes
+ok   v3_gray8 top-down: format and frame count
+ok   v3_gray8 top-down: pixel format 00030803 (want 00030803)
+ok   v3_gray8 top-down: pixels (37x23)
+ok   v3_gray8 top-down: indices agree with palette and pixels
+ok   v3_gray8: fuzz (620 damaged inputs, no fault)
+ok   v3_rle8: decodes
+ok   v3_rle8: format and frame count
+ok   v3_rle8: pixel format 00030803 (want 00030803)
+ok   v3_rle8: pixels (37x23)
+ok   v3_rle8: indices agree with palette and pixels
+ok   v3_rle8: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_rle8: fuzz (622 damaged inputs, no fault)
+ok   v3_rle8g: decodes
+ok   v3_rle8g: format and frame count
+ok   v3_rle8g: pixel format 00030803 (want 00030803)
+ok   v3_rle8g: pixels (37x23)
+ok   v3_rle8g: indices agree with palette and pixels
+ok   v3_rle8g: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v3_rle8g: fuzz (622 damaged inputs, no fault)
+ok   v5_rle8: decodes
+ok   v5_rle8: format and frame count
+ok   v5_rle8: pixel format 00030803 (want 00030803)
+ok   v5_rle8: pixels (37x23)
+ok   v5_rle8: indices agree with palette and pixels
+ok   v5_rle8: packed DIB decodes
+ok   packed DIB: pixels (37x23)
+ok   v5_rle8: fuzz (621 damaged inputs, no fault)
+ok   rle8: decodes
+ok   rle8: pixels (6x3)
+ok   rle8: indexed format
+ok   rle8: indices of defined and undefined pixels
+ok   rle8 hand-built: fuzz (495 damaged inputs, no fault)
+ok   rle8: truncated stream decodes
+ok   rle8 truncated: pixels (6x3)
+ok   rle8: overlong runs and deltas decode
+ok   rle8 clipped: pixels (2x1)
+ok   rle4: decodes
+ok   rle4: pixels (7x2)
+ok   rle4: indexed format
+ok   rle4: indices agree with palette and pixels
+ok   rle4 hand-built: fuzz (489 damaged inputs, no fault)
+ok   rle4: delta decodes
+ok   rle4 delta: pixels (4x2)
+ok   core 24 bpp: decodes
+ok   core 24 bpp: pixels (3x2)
+ok   core 24 bpp: pixel format
+ok   core: no dpi
+ok   core 8 bpp: decodes
+ok   core 8 bpp: pixels (3x2)
+ok   core 8 bpp: palette
+ok   core 8 bpp: fuzz (614 damaged inputs, no fault)
+ok   os/2 16 byte header: decodes
+ok   os/2 16 byte header: pixels (2x1)
+ok   os/2 64 byte header, Huffman 1D: unsupported (-3)
+ok   os/2 64 byte header, BI_RGB: decodes
+ok   os/2 64 byte header: pixels (3x1)
+ok   2 bpp: decodes
+ok   2 bpp: pixels (5x1)
+ok   2 bpp: reported as 4bppIndexed
+ok   8 bpp with clrused 2: decodes
+ok   8 bpp with clrused 2: pixels (4x1)
+ok   16 bpp 4444 V4: decodes
+ok   16 bpp 4444 V4: pixels (2x1)
+ok   16 bpp 4444: reported as 32bppArgb
+ok   16 bpp 4444 V4: fuzz (527 damaged inputs, no fault)
+ok   16 bpp 1555 alphabitfields: decodes
+ok   16 bpp 1555: pixels (2x1)
+ok   16 bpp 1555: pixel format
+ok   32 bpp 10-10-10-2: decodes
+ok   32 bpp 10-10-10-2: pixels (1x1)
+ok   32 bpp 10-10-10-2: pixel format
+ok   16 bpp 565 (40 byte header): decodes
+ok   16 bpp 565: pixels (1x1)
+ok   16 bpp 565: pixel format
+ok   32 bpp BI_RGB: decodes
+ok   32 bpp BI_RGB: pixels (1x1)
+ok   32 bpp BI_RGB: pixel format 32bppRgb
+ok   32 bpp bitfields with alpha: decodes
+ok   32 bpp bitfields with alpha: pixels (1x1)
+ok   32 bpp with alpha mask: 32bppArgb
+ok   bfOffBits with a gap: decodes
+ok   bfOffBits with a gap: pixels (2x1)
+ok   bfOffBits 0: implicit offset
+ok   bfOffBits 0: pixels (2x1)
+ok   missing padding of the last row: decodes
+ok   dpi: decodes
+ok   dpi from pixels per meter (72.009, 144.018)
+ok   empty input: bad data
+ok   not a BMP: bad data
+ok   width 0: bad data
+ok   height 0: bad data
+ok   height INT_MIN: bad data
+ok   12 bpp: bad data
+ok   100000x100000: bad data, no allocation
+ok   INT_MAX x INT_MAX: bad data
+ok   truncated pixel data: bad data
+ok   top-down RLE: bad data
+ok   RLE8 at 24 bpp: bad data
+ok   bitfields at 24 bpp: bad data
+ok   unknown compression: bad data
+ok   BI_PNG: unsupported
+ok   BI_JPEG: unsupported
+ok   mask with a hole: bad data
+ok   16 bpp mask above bit 15: bad data
+ok   header size 41: bad data
+ok   color table cut short: bad data
+ok   error: result zeroed
+ok   icon 4 bpp: decodes
+ok   icon 4 bpp with AND mask: pixels (32x32)
+ok   icon 4 bpp: 32bppArgb
+ok   icon 4 bpp: palette and indices kept
+ok   plain 32x64 DIB with too little data: bad data
+ok   icon 4 bpp DIB: fuzz (611 damaged inputs, no fault)
+ok   icon with the AND mask cut short: decodes
+ok   icon with a cut AND mask: image is opaque
+ok   icon 32 bpp with alpha: decodes
+ok   icon 32 bpp alpha wins over the mask: pixels (32x32)
+ok   icon 32 bpp: no palette
+ok   icon 32 bpp without alpha: decodes
+ok   icon 32 bpp zero alpha uses the mask: pixels (32x32)
+ok   icon 1 bpp 9x5: decodes
+ok   icon 1 bpp 9x5: pixels
+ok   icon RLE: bad data
+ok   16 bpp 555: all 65536 values widen by bit replication
+ok   16 bpp 565: all 65536 values widen by bit replication
+PASS: 299 checks, 0 failed
+gdiplus_bmp: PASS

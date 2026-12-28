@@ -1,0 +1,92 @@
+ok rank by data area, not directory (got 1,2,0)
+ok rank by area, not by the larger side (got 1,0)
+ok equal size: highest depth from the DIB header (got 1,2,0)
+ok area outranks depth (got 1,0)
+ok full tie keeps directory order (got 0,1,2)
+ok PNG entries: IHDR dimensions and depth (bpp 32 32 24 4)
+ok PNG data size beats the directory's 0 = 256
+ok directory 0x0 means 256x256 when the data is unreadable
+ok directory 255x0 is 255x256
+ok directory 0x16 is 256x16
+ok core header and negative height: image height is half the DIB height
+ok cursor file: ranked by data depth, hotspot ignored (got 1,0,2)
+ok type 3 is not an icon directory
+ok type 0 is not an icon directory
+ok reserved word must be 0
+ok zero entries
+ok bounds: size larger than the file -> entry skipped (got 0)
+ok bounds: offset past the end -> entry skipped (got 0)
+ok bounds: offset + size ends one byte past the end -> entry skipped (got 0)
+ok bounds: 32-bit wraparound of offset + size -> entry skipped (got 0)
+ok bounds: offset 0xFFFFFFFF -> entry skipped (got 0)
+ok bounds: size 0 -> entry skipped (got 0)
+ok bounds: offset inside the directory -> entry skipped (got 0)
+ok bounds: offset 0 -> entry skipped (got 0)
+ok bounds: size 0xFFFFFFFF -> entry skipped (got 0)
+ok only out-of-range entries: BAD_DATA, nothing allocated
+ok directory announcing more entries than the file holds
+ok empty input
+ok 5 byte input
+ok NULL input
+ok overlapping entries are accepted (got 0,1)
+ok 65535 entries, all outside the file
+ok 65535 usable entries are ranked without trouble (rc -1)
+ok crafted entries: truncated at every length is an error or a valid image
+ok crafted entries: 400 random byte-flip variants give an error or a valid image
+ok multi: selects entry 0 (32 bpp, PNG) (got entry 0, 32 bpp)
+ok multi: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok multi: size 256x256 is entry 0's size 256x256
+ok multi: pixels of entry 0 equal magick's (0 differ)
+ok multi: truncated at every length is an error or a valid image
+ok multi: 400 random byte-flip variants give an error or a valid image
+ok multi.ico, directory reversed: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok multi.ico, directory reversed: size 256x256 is entry 0's size 256x256
+ok multi.ico, directory reversed: pixels of entry 0 equal magick's (0 differ)
+ok multi.ico, best entry damaged: falls back to the next best (48x48; rc 0, 48x48)
+ok multi.ico, best entry damaged: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok multi.ico, best entry damaged: size 48x48 is entry 1's size 48x48
+ok multi.ico, best entry damaged: pixels of entry 1 equal magick's (0 differ)
+ok bmponly: selects entry 0 (32 bpp, DIB) (got entry 0, 32 bpp)
+ok bmponly: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok bmponly: size 48x48 is entry 0's size 48x48
+ok bmponly: pixels of entry 0 equal magick's (0 differ)
+ok bmponly: truncated at every length is an error or a valid image
+ok bmponly: 400 random byte-flip variants give an error or a valid image
+ok bmp4: selects entry 0 (4 bpp, DIB) (got entry 0, 4 bpp)
+ok bmp4: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok bmp4: size 32x32 is entry 0's size 32x32
+ok bmp4: pixels of entry 0 equal magick's (0 differ)
+ok bmp4: truncated at every length is an error or a valid image
+ok bmp4: 400 random byte-flip variants give an error or a valid image
+ok bmp8: selects entry 0 (8 bpp, DIB) (got entry 0, 8 bpp)
+ok bmp8: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok bmp8: size 32x32 is entry 0's size 32x32
+ok bmp8: pixels of entry 0 equal magick's (0 differ)
+ok bmp8: truncated at every length is an error or a valid image
+ok bmp8: 400 random byte-flip variants give an error or a valid image
+FAIL bmp1: selects entry 0 (1 bpp, DIB) (got entry 0, 4 bpp)
+ok bmp1: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok bmp1: size 32x32 is entry 0's size 32x32
+ok bmp1: pixels of entry 0 equal magick's (0 differ)
+ok bmp1: truncated at every length is an error or a valid image
+ok bmp1: 400 random byte-flip variants give an error or a valid image
+ok bmp32: selects entry 0 (32 bpp, DIB) (got entry 0, 32 bpp)
+ok bmp32: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok bmp32: size 32x32 is entry 0's size 32x32
+ok bmp32: pixels of entry 0 equal magick's (0 differ)
+ok bmp32: truncated at every length is an error or a valid image
+ok bmp32: 400 random byte-flip variants give an error or a valid image
+ok mixed: selects entry 2 (32 bpp, DIB) (got entry 2, 32 bpp)
+ok mixed: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok mixed: size 32x32 is entry 2's size 32x32
+ok mixed: pixels of entry 2 equal magick's (0 differ)
+ok mixed: truncated at every length is an error or a valid image
+ok mixed: 400 random byte-flip variants give an error or a valid image
+ok cursor: selects entry 0 (32 bpp, DIB) (got entry 0, 32 bpp)
+ok cursor: result is ICO, 32bppARGB, not indexed, one frame, no dpi
+ok cursor: size 32x32 is entry 0's size 32x32
+ok cursor: pixels of entry 0 equal magick's (0 differ)
+ok cursor: truncated at every length is an error or a valid image
+ok cursor: 400 random byte-flip variants give an error or a valid image
+FAIL: 89 ok, 0 skipped, 1 failed
+gdiplus_ico: FAIL

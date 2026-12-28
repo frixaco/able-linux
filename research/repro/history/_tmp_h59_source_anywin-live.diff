@@ -1,0 +1,292 @@
+diff -ru /source/runtime/k32.h /tmp/h59/source/anywin-live/runtime/k32.h
+--- /source/runtime/k32.h	2026-12-28 13:29:07.422575200 +0000
++++ /tmp/h59/source/anywin-live/runtime/k32.h	2026-12-28 12:48:01.000000000 +0000
+@@ -51,9 +51,9 @@
+ void aw_find_release(void *state);        /* file.c: frees a FindFirstFile state */
+ int aw_dirwatch_cancel(aw_object *o, void *ov); /* k32_dirwatch.c: CancelIo(Ex) of a pending ReadDirectoryChangesW */
+ void aw_dirwatch_release(aw_object *o);   /* k32_dirwatch.c: stops ReadDirectoryChangesW state of a closing handle */
+-int aw_pipe_cancel(aw_object *o, void *ov, int issuer_only); /* k32_pipe.c: CancelIo(Ex) of a pending connect */
++int aw_pipe_cancel(aw_object *o, void *ov);  /* k32_pipe.c: CancelIo(Ex) of a pending overlapped ConnectNamedPipe */
+ BOOL WINAPI aw_fileov_io(HANDLE h, aw_object *o, int write, void *buf, DWORD n, DWORD *transferred, void *ov);
+-int aw_fileov_cancel(aw_object *o, void *ov, int issuer_only); /* k32_fileov.c: pending ReadFile/WriteFile */
++int aw_fileov_cancel(aw_object *o, void *ov); /* k32_fileov.c: CancelIo(Ex) of a pending ReadFile/WriteFile */
+ void aw_fileov_release(aw_object *o);
+ void aw_pipe_release(aw_object *o);          /* k32_pipe.c: ends a pending connect, forgets a closing server instance */
+ void aw_dirscan_release(aw_object *o);    /* k32_fileinfo.c: drops the directory scan of a closing handle */
+diff -ru /source/runtime/k32_fileov.c /tmp/h59/source/anywin-live/runtime/k32_fileov.c
+--- /source/runtime/k32_fileov.c	2026-12-28 13:29:07.421067400 +0000
++++ /tmp/h59/source/anywin-live/runtime/k32_fileov.c	2026-12-28 12:48:02.000000000 +0000
+@@ -1,7 +1,7 @@
+ /* kernel32: overlapped ReadFile/WriteFile on stream handles (pipes, sockets, terminals).
+  *
+- * A seekable file completes in the call (file.c / kernel32.c). A named pipe write can also finish
+- * immediately if the socket has space. A request that would block goes to a worker: OVERLAPPED
++ * A seekable file completes in the call (file.c / kernel32.c). A stream handle cannot be read or
++ * written without blocking, so with an OVERLAPPED the request is handed to a worker: OVERLAPPED
+  * goes to STATUS_PENDING, ReadFile/WriteFile return FALSE with ERROR_IO_PENDING, and the worker
+  * waits for readiness (cancelable through an eventfd), does the transfer and completes through
+  * aw_iocp_complete (OVERLAPPED fields, hEvent and the handle's completion port). CancelIo(Ex)
+@@ -28,12 +28,11 @@
+ struct ovop {
+     struct ovop *next;
+     aw_object *obj;
+-    pthread_t issuer;
+     HANDLE h;
+     int fd;
+     int write;
+     void *buf;
+-    DWORD n, sent;
++    DWORD n;
+     void *ov;
+     int efd; /* written to cancel */
+     volatile int cancel_sent;
+@@ -69,10 +68,12 @@
+ 
+ static void ov_finish(struct ovop *o, uint32_t status, uint64_t bytes)
+ {
+-    /* FILE_SKIP_COMPLETION_PORT_ON_SUCCESS never suppresses a pending request. */
+-    aw_iocp_complete(o->h, o->ov, status, bytes);
+-    pthread_mutex_lock(&ov_lock);
++    if (status == 0 && aw_iocp_skip_success(o->h))
++        aw_iocp_complete(NULL, o->ov, 0, bytes);
++    else
++        aw_iocp_complete(o->h, o->ov, status, bytes);
+     close(o->efd);
++    pthread_mutex_lock(&ov_lock);
+     for (struct ovop **pp = &ov_list; *pp; pp = &(*pp)->next)
+         if (*pp == o) {
+             *pp = o->next;
+@@ -83,15 +84,6 @@
+     free(o);
+ }
+ 
+-/* ov_list is newest first. A later write must not overtake a partially sent one. */
+-static int pending_write(struct ovop *p, aw_object *obj)
+-{
+-    for (; p; p = p->next)
+-        if (p->obj == obj && p->write)
+-            return 1;
+-    return 0;
+-}
+-
+ static void *ov_worker(void *arg)
+ {
+     struct ovop *o = arg;
+@@ -127,11 +119,7 @@
+             return NULL;
+         }
+     }
+-    pthread_mutex_lock(&ov_lock);
+-    while (!o->cancel_sent && pending_write(o->next, o->obj))
+-        pthread_cond_wait(&ov_idle, &ov_lock);
+-    pthread_mutex_unlock(&ov_lock);
+-    DWORD done = o->sent;
++    DWORD done = 0;
+     while (done < o->n) {
+         int w = wait_ready(o, POLLOUT);
+         if (w == -1) {
+@@ -179,21 +167,11 @@
+         aw_set_last_error(6);
+         return FALSE;
+     }
+-    DWORD sent = 0;
+-    if (write && n) {
+-        pthread_mutex_lock(&ov_lock);
+-        if (!pending_write(ov_list, o)) {
+-            /* Named pipes are AF_UNIX sockets. Other streams return ENOTSOCK and use the worker. */
+-            ssize_t r = send(fd, buf, n, MSG_DONTWAIT | MSG_NOSIGNAL);
+-            if (r > 0)
+-                sent = (DWORD)r;
+-        }
+-        pthread_mutex_unlock(&ov_lock);
+-    }
+-    if (sent == n) {
+-        if (transferred)
+-            *transferred = sent;
+-        aw_iocp_complete(aw_iocp_skip_success(h) ? NULL : h, ov, 0, sent);
++    if (n == 0) {
++        if (aw_iocp_skip_success(h))
++            aw_iocp_complete(NULL, ov, 0, 0);
++        else
++            aw_iocp_complete(h, ov, 0, 0);
+         return TRUE;
+     }
+     HANDLE ev = AW_OV_EVENT(ov);
+@@ -215,13 +193,11 @@
+         return FALSE;
+     }
+     op->obj = o;
+-    op->issuer = pthread_self();
+     op->h = h;
+     op->fd = fd;
+     op->write = write;
+     op->buf = buf;
+     op->n = n;
+-    op->sent = sent;
+     op->ov = ov;
+     __atomic_store_n(&AW_OV_STATUS(ov), (ULONG_PTR)STATUS_PENDING, __ATOMIC_RELEASE);
+     __atomic_store_n(&AW_OV_BYTES(ov), 0, __ATOMIC_RELEASE);
+@@ -259,15 +235,14 @@
+ /* CancelIo / CancelIoEx: writes the cancel event of matching pending stream requests and waits for
+  * their completions (so the OVERLAPPED is complete and any completion packet queued when this
+  * returns). Returns 1 if there was a matching request. */
+-int aw_fileov_cancel(aw_object *o, void *ov, int issuer_only)
++int aw_fileov_cancel(aw_object *o, void *ov)
+ {
+     int found = 0;
+     pthread_mutex_lock(&ov_lock);
+     for (;;) {
+         struct ovop *op = NULL;
+         for (struct ovop *p = ov_list; p; p = p->next)
+-            if (p->obj == o && (!ov || p->ov == ov) &&
+-                (!issuer_only || pthread_equal(p->issuer, pthread_self()))) {
++            if (p->obj == o && (!ov || p->ov == ov)) {
+                 op = p;
+                 break;
+             }
+@@ -279,7 +254,6 @@
+             uint64_t one = 1;
+             ssize_t r = write(op->efd, &one, sizeof one);
+             (void)r;
+-            pthread_cond_broadcast(&ov_idle);
+         }
+         pthread_cond_wait(&ov_idle, &ov_lock);
+     }
+diff -ru /source/runtime/k32_pipe.c /tmp/h59/source/anywin-live/runtime/k32_pipe.c
+--- /source/runtime/k32_pipe.c	2026-12-28 13:21:16.817329000 +0000
++++ /tmp/h59/source/anywin-live/runtime/k32_pipe.c	2026-12-28 12:48:02.000000000 +0000
+@@ -176,7 +176,6 @@
+     int overlapped; /* created with FILE_FLAG_OVERLAPPED */
+     /* the outstanding overlapped ConnectNamedPipe, if any */
+     int active;
+-    pthread_t issuer;
+     HANDLE h;
+     void *ov;
+     int efd; /* eventfd: written to cancel it */
+@@ -242,6 +241,8 @@
+ /* the instance of a server handle object, or NULL; call with pipe_lock held */
+ static struct instance *instance_locked(aw_object *o)
+ {
++    if (!o || aw_obj_type(o) != H_FILE)
++        return NULL;
+     for (struct instance *in = instances; in; in = in->next)
+         if (in->obj == o)
+             return in;
+@@ -300,30 +301,29 @@
+ }
+ 
+ /* cancels the pending connect of `in` (when ov is NULL or is its OVERLAPPED); with pipe_lock held */
+-static int cancel_locked(struct instance *in, void *ov, int wait)
++static int cancel_locked(struct instance *in, void *ov)
+ {
+     if (!in->active || (ov && ov != in->ov))
+         return 0;
+     uint64_t one = 1;
+     ssize_t r = write(in->efd, &one, sizeof one);
+     (void)r;
+-    /* Another thread can close the instance or start a new connect while we sleep. */
+-    aw_object *obj = in->obj;
+-    void *request = in->ov;
+-    while (wait && instance_locked(obj) == in && in->ov == request)
+-        pthread_cond_wait(&pipe_idle, &pipe_lock);
+     return 1;
+ }
+ 
+-/* CancelIo is scoped to the caller. Finish its connect before that thread can
+- * reuse the stack holding the OVERLAPPED. CancelIoEx can target another thread. */
+-int aw_pipe_cancel(aw_object *o, void *ov, int issuer_only)
++static void cancel_wait_locked(struct instance *in)
++{
++    cancel_locked(in, NULL);
++    while (in->active)
++        pthread_cond_wait(&pipe_idle, &pipe_lock);
++}
++
++/* CancelIo / CancelIoEx (k32.h): 1 when a pending ConnectNamedPipe of `o` was cancelled */
++int aw_pipe_cancel(aw_object *o, void *ov)
+ {
+     pthread_mutex_lock(&pipe_lock);
+     struct instance *in = instance_locked(o);
+-    int r = 0;
+-    if (in && in->active && (!issuer_only || pthread_equal(in->issuer, pthread_self())))
+-        r = cancel_locked(in, ov, issuer_only);
++    int r = in ? cancel_locked(in, ov) : 0;
+     pthread_mutex_unlock(&pipe_lock);
+     return r;
+ }
+@@ -332,12 +332,12 @@
+ void aw_pipe_release(aw_object *o)
+ {
+     pthread_mutex_lock(&pipe_lock);
+-    struct instance *in = instance_locked(o);
++    struct instance **pp = &instances;
++    while (*pp && (*pp)->obj != o)
++        pp = &(*pp)->next;
++    struct instance *in = *pp;
+     if (in) {
+-        cancel_locked(in, NULL, 1);
+-        struct instance **pp = &instances;
+-        while (*pp != in)
+-            pp = &(*pp)->next;
++        cancel_wait_locked(in);
+         *pp = in->next;
+         *aw_obj_ext(o) = NULL;
+     }
+@@ -410,7 +410,6 @@
+     AW_OV_BYTES(ov) = 0;
+     AW_OV_STATUS(ov) = STATUS_PENDING;
+     in->active = 1;
+-    in->issuer = pthread_self();
+     in->h = h;
+     in->ov = ov;
+     pthread_t t;
+@@ -438,7 +437,7 @@
+     pthread_mutex_lock(&pipe_lock);
+     struct instance *in = instance_locked(o);
+     if (in)
+-        cancel_locked(in, NULL, 1);
++        cancel_wait_locked(in);
+     pthread_mutex_unlock(&pipe_lock);
+     if (!in)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+diff -ru /source/runtime/k32_pipex.c /tmp/h59/source/anywin-live/runtime/k32_pipex.c
+--- /source/runtime/k32_pipex.c	2026-12-28 13:29:07.424188200 +0000
++++ /tmp/h59/source/anywin-live/runtime/k32_pipex.c	2026-12-28 12:48:02.000000000 +0000
+@@ -182,12 +182,14 @@
+     return ok;
+ }
+ 
++/* I/O completes before ReadFile/WriteFile return; the only requests that can be pending are an
++ * overlapped ReadDirectoryChangesW and an overlapped ConnectNamedPipe */
+ API(kernel32, BOOL, CancelIoEx, (HANDLE h, void *ov))
+ {
+     aw_object *o = aw_handle_object(h);
+     if (!o)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+-    if (aw_dirwatch_cancel(o, ov) | aw_pipe_cancel(o, ov, 0) | aw_fileov_cancel(o, ov, 0))
++    if (aw_dirwatch_cancel(o, ov) | aw_pipe_cancel(o, ov) | aw_fileov_cancel(o, ov))
+         return TRUE;
+     return fail(ERR_NOT_FOUND), FALSE;
+ }
+diff -ru /source/runtime/stk_kernel.c /tmp/h59/source/anywin-live/runtime/stk_kernel.c
+--- /source/runtime/stk_kernel.c	2026-12-28 13:29:07.427262400 +0000
++++ /tmp/h59/source/anywin-live/runtime/stk_kernel.c	2026-12-28 12:48:01.000000000 +0000
+@@ -453,14 +453,16 @@
+ }
+ 
+ /* ---- handles ------------------------------------------------------------ */
++/* Reads and writes complete before they return; the only I/O that can be pending is an overlapped
++ * ReadDirectoryChangesW (k32_dirwatch.c) or ConnectNamedPipe (k32_pipe.c). */
+ API(kernel32, BOOL, CancelIo, (HANDLE h))
+ {
+     aw_object *o = aw_handle_object(h);
+     if (!o)
+         return fail(ERR_INVALID_HANDLE), FALSE;
+     aw_dirwatch_cancel(o, NULL);
+-    aw_pipe_cancel(o, NULL, 1);
+-    aw_fileov_cancel(o, NULL, 1);
++    aw_pipe_cancel(o, NULL);
++    aw_fileov_cancel(o, NULL);
+     return TRUE;
+ }
+ 

@@ -1,0 +1,145 @@
+[x86_64] ok   negative width refused
+[x86_64] ok   ImageList_Create
+[x86_64] ok   GetIconSize 16x16
+[x86_64] ok   empty list
+[x86_64] ok   default background CLR_NONE
+[x86_64] ok   AddMasked adds both cells (0, count 2)
+[x86_64] ok   AddMasked blackens the key colour in the bitmap (000000)
+[x86_64] ok   Draw ILD_TRANSPARENT
+[x86_64] ok   keyed pixel transparent (00ff00)
+[x86_64] ok   image pixel drawn (0000ff)
+[x86_64] ok   nothing outside the cell
+[x86_64] ok   second cell (ff0000)
+[x86_64] ok   SetBkColor returns the previous
+[x86_64] ok   GetBkColor
+[x86_64] ok   ILD_NORMAL with a background colour (ffffff)
+[x86_64] ok   ILD_TRANSPARENT ignores it
+[x86_64] ok   ILD_MASK: opaque pixels black, the rest untouched (00ff00 000000)
+[x86_64] ok   DrawEx
+[x86_64] ok   DrawEx clips to 8x8 (0000ff 00ff00)
+[x86_64] ok   DrawIndirect
+[x86_64] ok   DrawIndirect keyed corner (00ff00)
+[x86_64] ok   DrawIndirect xBitmap/yBitmap (0000ff 00ff00)
+[x86_64] ok   ILD_BLEND50 mixes in the foreground (7f007f 7f007f)
+[x86_64] ok   Add with a mask returns the new index (2)
+[x86_64] ok   mask bitmap honoured (ff0000 00ff00)
+[x86_64] ok   Replace
+[x86_64] ok   Replace without a mask is opaque (00ff00)
+[x86_64] ok   Replace out of range fails
+[x86_64] ok   Add 32 bpp (3)
+[x86_64] ok   alpha 255 opaque (0000ff)
+[x86_64] ok   alpha 0 transparent (00ff00)
+[x86_64] ok   alpha 128 blends (007e80)
+[x86_64] ok   CreateIconIndirect
+[x86_64] ok   ReplaceIcon -1 appends (4)
+[x86_64] ok   ImageList_AddIcon appends
+[x86_64] ok   ReplaceIcon in place returns the index
+[x86_64] ok   icon scaled into the cell (00ffff ff0000)
+[x86_64] ok   GetIcon
+[x86_64] ok   GetIcon is 16 wide (16)
+[x86_64] ok   GetIcon draws the image (00ffff)
+[x86_64] ok   GetIcon out of range
+[x86_64] ok   SetOverlayImage
+[x86_64] ok   overlay drawn over the image (00ff00 00ffff)
+[x86_64] ok   GetImageInfo bitmaps
+[x86_64] ok   rcImage is 16x16
+[x86_64] ok   GetImageInfo out of range
+[x86_64] ok   Duplicate
+[x86_64] ok   Copy
+[x86_64] ok   Copy moved image 1 over 0 (00ff00)
+[x86_64] ok   Merge makes one 20x20 image (20x20)
+[x86_64] ok   Merge composes both (00ff00 0000ff)
+[x86_64] ok   SetImageCount grows
+[x86_64] ok   SetImageCount shrinks
+[x86_64] ok   Remove one
+[x86_64] ok   the next image moved down (00ff00)
+[x86_64] ok   Remove out of range fails
+[x86_64] ok   Remove -1 removes all
+[x86_64] ok   Draw on an empty list fails
+[x86_64] ok   SetIconSize
+[x86_64] ok   SetIconSize removes the images
+[x86_64] ok   new size 24x24
+[x86_64] ok   a 32-wide bitmap is one 24-wide cell
+[x86_64] ok   CLR_DEFAULT key (00ff00 0000ff)
+[x86_64] ok   no ILC_MASK: the keyed pixels are black (000000 0000ff)
+[x86_64] ok   LoadImage from a file: two images (2)
+[x86_64] ok   file images and key (00ff00 ff0000 00ffff)
+[x86_64] ok   row is as high as the small icons (18)
+[x86_64] ok   the item's small icon is drawn
+[x86_64] ok   Destroy
+[x86_64] ok   Destroy(NULL) fails
+[x86_64] comctl32_imagelist: 0 failures
+comctl32_imagelist: x86_64 ok (70 checks)
+[i686] ok   negative width refused
+[i686] ok   ImageList_Create
+[i686] ok   GetIconSize 16x16
+[i686] ok   empty list
+[i686] ok   default background CLR_NONE
+[i686] ok   AddMasked adds both cells (0, count 2)
+[i686] ok   AddMasked blackens the key colour in the bitmap (000000)
+[i686] ok   Draw ILD_TRANSPARENT
+[i686] ok   keyed pixel transparent (00ff00)
+[i686] ok   image pixel drawn (0000ff)
+[i686] ok   nothing outside the cell
+[i686] ok   second cell (ff0000)
+[i686] ok   SetBkColor returns the previous
+[i686] ok   GetBkColor
+[i686] ok   ILD_NORMAL with a background colour (ffffff)
+[i686] ok   ILD_TRANSPARENT ignores it
+[i686] ok   ILD_MASK: opaque pixels black, the rest untouched (00ff00 000000)
+[i686] ok   DrawEx
+[i686] ok   DrawEx clips to 8x8 (0000ff 00ff00)
+[i686] ok   DrawIndirect
+[i686] ok   DrawIndirect keyed corner (00ff00)
+[i686] ok   DrawIndirect xBitmap/yBitmap (0000ff 00ff00)
+[i686] ok   ILD_BLEND50 mixes in the foreground (7f007f 7f007f)
+[i686] ok   Add with a mask returns the new index (2)
+[i686] ok   mask bitmap honoured (ff0000 00ff00)
+[i686] ok   Replace
+[i686] ok   Replace without a mask is opaque (00ff00)
+[i686] ok   Replace out of range fails
+[i686] ok   Add 32 bpp (3)
+[i686] ok   alpha 255 opaque (0000ff)
+[i686] ok   alpha 0 transparent (00ff00)
+[i686] ok   alpha 128 blends (007e80)
+[i686] ok   CreateIconIndirect
+[i686] ok   ReplaceIcon -1 appends (4)
+[i686] ok   ImageList_AddIcon appends
+[i686] ok   ReplaceIcon in place returns the index
+[i686] ok   icon scaled into the cell (00ffff ff0000)
+[i686] ok   GetIcon
+[i686] ok   GetIcon is 16 wide (16)
+[i686] ok   GetIcon draws the image (00ffff)
+[i686] ok   GetIcon out of range
+[i686] ok   SetOverlayImage
+[i686] ok   overlay drawn over the image (00ff00 00ffff)
+[i686] ok   GetImageInfo bitmaps
+[i686] ok   rcImage is 16x16
+[i686] ok   GetImageInfo out of range
+[i686] ok   Duplicate
+[i686] ok   Copy
+[i686] ok   Copy moved image 1 over 0 (00ff00)
+[i686] ok   Merge makes one 20x20 image (20x20)
+[i686] ok   Merge composes both (00ff00 0000ff)
+[i686] ok   SetImageCount grows
+[i686] ok   SetImageCount shrinks
+[i686] ok   Remove one
+[i686] ok   the next image moved down (00ff00)
+[i686] ok   Remove out of range fails
+[i686] ok   Remove -1 removes all
+[i686] ok   Draw on an empty list fails
+[i686] ok   SetIconSize
+[i686] ok   SetIconSize removes the images
+[i686] ok   new size 24x24
+[i686] ok   a 32-wide bitmap is one 24-wide cell
+[i686] ok   CLR_DEFAULT key (00ff00 0000ff)
+[i686] ok   no ILC_MASK: the keyed pixels are black (000000 0000ff)
+[i686] ok   LoadImage from a file: two images (2)
+[i686] ok   file images and key (00ff00 ff0000 00ffff)
+[i686] ok   row is as high as the small icons (18)
+[i686] ok   the item's small icon is drawn
+[i686] ok   Destroy
+[i686] ok   Destroy(NULL) fails
+[i686] comctl32_imagelist: 0 failures
+comctl32_imagelist: i686 ok (70 checks)
+comctl32_imagelist: PASS

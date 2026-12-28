@@ -1,0 +1,59 @@
+ok image: preferred base 0x316e80000, SizeOfImage 0x1f000
+ok VirtualAlloc reserves the preferred base
+ok CreateFileA opens the DLL
+ok CreateFileMappingA(PAGE_READONLY|SEC_IMAGE) of the DLL
+ok MapViewOfFile: first view
+ok MapViewOfFile: second view, while the first is alive, at another address
+ok both views avoid the reserved preferred base
+ok view 1: starts with MZ
+ok view 1: OptionalHeader.ImageBase is the view base 0x7c1fc2410000
+ok view 1: 29 DIR64 base relocations applied for delta 0x7c1cab590000
+ok view 1: 19 sections at base+VirtualAddress match the file
+ok view 1: exports aw_ptr, aw_target, aw_text, aw_fn
+ok view 1: relocated pointer aw_ptr == base + RVA(aw_target)
+ok view 1: .rdata string through the view
+ok view 1: code in the view runs (aw_fn returns aw_target)
+ok image has .text and .data
+ok header page is PAGE_READONLY
+  .text protect 0x20
+ok .text page is executable and not writable
+  .data protect 0x4
+ok .data page is writable, not executable
+ok view 1: VirtualQuery shows SizeOfImage committed from the base
+ok view 2: starts with MZ
+ok view 2: OptionalHeader.ImageBase is the view base 0x7c1fc23f0000
+ok view 2: 29 DIR64 base relocations applied for delta 0x7c1cab570000
+ok view 2: 19 sections at base+VirtualAddress match the file
+ok view 2: exports aw_ptr, aw_target, aw_text, aw_fn
+ok view 2: relocated pointer aw_ptr == base + RVA(aw_target)
+ok view 2: .rdata string through the view
+ok view 2: code in the view runs (aw_fn returns aw_target)
+ok MapViewOfFile: at the preferred base once it is free
+ok view 3 (preferred base): starts with MZ
+ok view 3 (preferred base): OptionalHeader.ImageBase is the view base 0x316e80000
+ok view 3 (preferred base): 29 DIR64 base relocations applied for delta 0x0
+ok view 3 (preferred base): 19 sections at base+VirtualAddress match the file
+ok view 3 (preferred base): exports aw_ptr, aw_target, aw_text, aw_fn
+ok view 3 (preferred base): relocated pointer aw_ptr == base + RVA(aw_target)
+ok view 3 (preferred base): .rdata string through the view
+ok view 3 (preferred base): code in the view runs (aw_fn returns aw_target)
+ok MapViewOfFileEx at a free 64K aligned address: exactly there
+ok view 4 (explicit address): starts with MZ
+ok view 4 (explicit address): OptionalHeader.ImageBase is the view base 0x7c1fc23c0000
+ok view 4 (explicit address): 29 DIR64 base relocations applied for delta 0x7c1cab540000
+ok view 4 (explicit address): 19 sections at base+VirtualAddress match the file
+ok view 4 (explicit address): exports aw_ptr, aw_target, aw_text, aw_fn
+ok view 4 (explicit address): relocated pointer aw_ptr == base + RVA(aw_target)
+ok view 4 (explicit address): .rdata string through the view
+ok view 4 (explicit address): code in the view runs (aw_fn returns aw_target)
+ok MapViewOfFileEx at a taken range: ERROR_INVALID_ADDRESS
+ok MapViewOfFileEx at an unaligned address: ERROR_MAPPED_ALIGNMENT
+ok UnmapViewOfFile: first view
+ok UnmapViewOfFile: second view
+ok UnmapViewOfFile: preferred-base view
+ok UnmapViewOfFile: explicit-address view
+ok after UnmapViewOfFile the address is free again
+ok text file written for the non-PE case
+ok SEC_IMAGE of a non-PE file fails with ERROR_BAD_EXE_FORMAT (193)
+done fails=0
+k32_mapimage: ok (55 checks)

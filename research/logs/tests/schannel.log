@@ -1,0 +1,88 @@
+ok   InitSecurityInterfaceW returns a table
+ok   table version
+ok   QuerySecurityPackageInfoW UNISP
+ok   package info filled
+ok   AcquireCredentialsHandleW UNISP
+ok   the default credential verifies the peer certificate
+ok   a manual-validation credential is accepted
+ok   manual validation leaves OpenSSL peer verification off
+ok   the version-5 credential layout is MSVC x64's
+ok   the version-5 credential libcurl builds with verifypeer=0 is accepted
+ok   the version-5 credential installs a fresh peer-verification mode
+ok   the version-5 credential also skips peer verification
+ok   a version-5 credential with a cipher restriction is refused
+ok   a credential that excludes TLS 1.2 and 1.3 is refused
+ok   a TLS 1.2-only credential is accepted
+ok   a TLS 1.2-only credential pins min and max to TLS 1.2
+ok   ISC first call needs more data
+ok   ISC wrote the ClientHello token
+ok   ISC second call completes the handshake
+ok   ISC reports the requested flags
+ok   QueryContextAttributes APPLICATION_PROTOCOL
+ok   ALPN reports http/1.1
+ok   ISC opens a context for the null-credential continuation
+ok   ISC continues the handshake with a NULL credential
+ok   a NULL credential with no context is refused
+ok   DeleteSecurityContext (null continuation)
+ok   the fake recorded one http/1.1 ALPN offer
+ok   ISC opens a second context with no ALPN offer
+ok   the no-offer context completes the handshake
+ok   QueryContextAttributes APPLICATION_PROTOCOL on the no-offer context
+ok   no ALPN protocol is selected without an offer
+ok   no new ALPN offer was recorded
+ok   DeleteSecurityContext (second)
+ok   a credential with per-ALPN version restrictions is accepted
+ok   ISC opens a context offering only http/1.1
+ok   the http/1.1-only connection keeps TLS 1.2 and drops TLS 1.3
+ok   a global version restriction is accepted at credential time
+ok   a global entry that disables both versions refuses context creation
+ok   ISC opens a context with an IPv4-literal target
+ok   the IPv4-literal target goes through X509_VERIFY_PARAM_set1_ip_asc
+ok   the IPv4-literal target is not passed to SSL_set1_host
+ok   ISC opens an SNI-less context with an IPv6-literal target
+ok   the IPv6-literal target goes through X509_VERIFY_PARAM_set1_ip_asc
+ok   ISC writes the ClientHello into the caller's buffer
+ok   the token is in the caller's buffer
+ok   STREAM_SIZES
+ok   stream sizes usable
+ok   the record buffer is allocated
+ok   EncryptMessage
+ok   DATA keeps the plaintext length
+ok   header is 5 bytes
+ok   trailer holds the AEAD tag
+ok   header + plain + trailer == record
+ok   DATA points after the header
+ok   EncryptMessage with separate buffers
+ok   each segment is written into its own buffer
+ok   separate-buffer record decrypts
+ok   separate-buffer plaintext matches
+ok   DecryptMessage
+ok   decrypted DATA is the request
+ok   qop cleared
+ok   EncryptMessage (second record)
+ok   split record is incomplete
+ok   rest of the split record completes it
+ok   split record decrypts to the request
+ok   the two record buffers are allocated
+ok   EncryptMessage (record one)
+ok   EncryptMessage (record two)
+ok   the combined two-record buffer is allocated
+ok   two records in one buffer: the first decrypts
+ok   the first record is the first request
+ok   EXTRA reports exactly the second record
+ok   the reported-suffix buffer is allocated
+ok   the reported suffix decrypts
+ok   the suffix is the second request
+ok   the fake exports its record counter
+ok   trailer-less message refused
+ok   the refused message committed no record
+ok   the retry with trailer space succeeds
+ok   the successful message committed one record
+ok   the retried record buffer is allocated
+ok   the retried record decrypts
+ok   the retried record decrypts to the retried plaintext
+ok   3-buffer descriptor refused
+ok   DeleteSecurityContext
+ok   FreeCredentialsHandle
+schannel_probe: ok
+schannel: ok

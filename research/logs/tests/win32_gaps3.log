@@ -1,0 +1,5 @@
+FAIL mbsrtowcs (UTF-8) whole string
+FAIL mbsrtowcs length only
+FAIL mbsrtowcs stops after n characters
+win32_gaps3: 3 failures
+win32_gaps3: FAILED (exit 1, log /tmp/src74/build/win32_gaps3_probe.log)

@@ -1,0 +1,12 @@
+ok   CreateWindowEx
+     WM_SIZE lParam=642x410 GetClientRect=642x410
+ok   client width is smaller than the outer width (scroll bar, frame)
+     WM_SIZE lParam=642x410 GetClientRect=642x410
+ok   ShowWindow sends WM_SIZE on the first show
+     WM_SIZE lParam=683x410 GetClientRect=683x410
+     WM_SIZE lParam=700x410 GetClientRect=700x410
+ok   removing the scroll bar grows the client area by the bar width
+ok   WM_SIZE sent for each size change
+ok   every WM_SIZE lParam equals the client size at that moment
+core_wsize: 6 checks, 0 failures
+core_wsize: PASS

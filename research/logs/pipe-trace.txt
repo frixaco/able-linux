@@ -1,0 +1,72 @@
+/tmp/cancel71-1.log
+CANCEL thread 125 handle=0xae4 ov=0x399b267f0 sp=0x7f9367ff9b38
+CANCEL thread 132 handle=0x328 ov=0x399c38cc0 sp=0x7f93a8517a78
+CANCEL thread 134 handle=0xb0c ov=0x39cd4b990 sp=0x7f92dd5d8b38
+CANCEL thread 142 handle=0xb14 ov=0x399aed490 sp=0x7f92dddd9b38
+CANCEL thread 162 handle=0xb04 ov=0x39cf01f40 sp=0x7f93940eea78
+CANCEL thread 124 handle=0xadc ov=0x7f926031fe18 sp=0x7f925f219b38
+/tmp/cancel71-2.log
+CANCEL thread 125 handle=0xae4 ov=0x37b559a40 sp=0x7c35936e9b38
+CANCEL thread 132 handle=0x328 ov=0x37b45f600 sp=0x7c35c4d39a78
+CANCEL thread 142 handle=0xb14 ov=0x37d405ef0 sp=0x7c350ccc9b38
+CANCEL thread 139 handle=0xb10 ov=0x383bce910 sp=0x7c34ffff9b38
+CANCEL thread 124 handle=0xadc ov=0x7c348acffe18 sp=0x7c3489bf9b38
+/tmp/cancel71-3.log
+CANCEL thread 125 handle=0xae4 ov=0x37c1ac6d0 sp=0x77f4c5dd9b38
+CANCEL thread 156 handle=0xb1c ov=0x3801b58d0 sp=0x77f3aaff8b38
+CANCEL thread 160 handle=0xb18 ov=0x37eedbf00 sp=0x77f431506a78
+CANCEL thread 140 handle=0xb10 ov=0x3842cec20 sp=0x77f432ee9b38
+CANCEL thread 166 handle=0xb04 ov=0x37f708ef0 sp=0x77f4314c5a78
+CANCEL thread 137 handle=0xb0c ov=0x37f225c70 sp=0x77f4326e8b38
+CANCEL thread 124 handle=0xadc ov=0x77f3c8cbfe18 sp=0x77f3ab7f9b38
+/tmp/cancel71-4.log
+STACK IO owner 123 handle=0xadc ov=0x7153066dfe18 sp=0x7153066dfdc8 caller=0x180741932 event=0xae0
+CANCEL request thread=36 obj=0x7152dc006ba0 ov=0x38838df90
+CANCEL thread 125 handle=0xae4 ov=0x38838df90 sp=0x7152e36e9b38
+CANCEL request thread=36 obj=0x7152dc006e90 ov=0x38feb44a0
+CANCEL thread 140 handle=0xb10 ov=0x38feb44a0 sp=0x71525ccc9b38
+CANCEL request thread=37 obj=0x390a666e0 ov=0x390961b20
+CANCEL request thread=36 obj=0x38829c9e0 ov=0x38afcd9f0
+CANCEL thread 137 handle=0xb0c ov=0x38afcd9f0 sp=0x71524fff9b38
+CANCEL request thread=36 obj=0x7152dc006ba0 ov=0x38b752710
+CANCEL thread 156 handle=0x320 ov=0x38b752710 sp=0x71524ef07b38
+CANCEL request thread=37 obj=0x38b7892d0 ov=0x38854b6c0
+CANCEL thread 164 handle=0xb18 ov=0x38854b6c0 sp=0x715305d98a78
+CANCEL request thread=123 obj=0x71533c00eb00 ov=(nil)
+CANCEL thread 124 handle=0xadc ov=0x7153066dfe18 sp=0x7151e4cc9b38
+EXIT owner 123 sp=0x7153066dff48 active ov=0x7153066dfe18
+CANCEL request thread=117 obj=0x71531000d0f0 ov=(nil)
+CANCEL request thread=117 obj=0x71531000d2e0 ov=(nil)
+CANCEL request thread=117 obj=0x71531000d430 ov=(nil)
+/tmp/cancel71-5.log
+STACK IO owner 123 handle=0xadc ov=0x7e968eb1fe18 sp=0x7e968eb1fdc8 caller=0x180741932 event=0xae0
+CANCEL request thread=36 obj=0x7e9788006ba0 ov=0x38dcbccf0
+CANCEL thread 125 handle=0xae4 ov=0x38dcbccf0 sp=0x7e978e6e9b38
+CANCEL request thread=36 obj=0x38dbc2c20 ov=0x3909fefc0
+CANCEL thread 137 handle=0xb0c ov=0x3909fefc0 sp=0x7e96f3ff9b38
+CANCEL request thread=36 obj=0x7e9788006ed0 ov=0x395efb690
+CANCEL thread 140 handle=0xb10 ov=0x395efb690 sp=0x7e96fbff9b38
+CANCEL request thread=36 obj=0x7e9788006ba0 ov=0x391c16d20
+CANCEL thread 156 handle=0x320 ov=0x391c16d20 sp=0x7e968caf9b38
+CANCEL request thread=123 obj=0x7e9688009610 ov=(nil)
+CANCEL thread 124 handle=0xadc ov=0x7e968eb1fe18 sp=0x7e968d8f9b38
+EXIT owner 123 sp=0x7e968eb1ff48 active ov=0x7e968eb1fe18
+CANCEL request thread=117 obj=0x7e9690000ec0 ov=(nil)
+CANCEL request thread=117 obj=0x7e9690007cd0 ov=(nil)
+CANCEL request thread=117 obj=0x7e9690007e20 ov=(nil)
+/tmp/cancel71-6.log
+STACK IO owner 123 handle=0xadc ov=0x71cc896ffe18 sp=0x71cc896ffdc8 caller=0x180741932 event=0xae0
+CANCEL request thread=36 obj=0x71cd80006ba0 ov=0x385727cc0
+CANCEL thread 125 handle=0xae4 ov=0x385727cc0 sp=0x71cd8ddd9b38
+CANCEL request thread=36 obj=0x71cd80006ba0 ov=0x38dce8c50
+CANCEL thread 154 handle=0x320 ov=0x38dce8c50 sp=0x71cc831f9b38
+CANCEL request thread=37 obj=0x388c8bb90 ov=0x38dd03010
+CANCEL thread 162 handle=0xb18 ov=0x38dd03010 sp=0x71cdc4525a78
+CANCEL request thread=36 obj=0x3856367a0 ov=0x38761bcb0
+CANCEL thread 137 handle=0xb0c ov=0x38761bcb0 sp=0x71ccfa6e8b38
+CANCEL request thread=36 obj=0x71cd80006ed0 ov=0x38d242bc0
+CANCEL thread 142 handle=0xb08 ov=0x38d242bc0 sp=0x71ccfaee9b38
+CANCEL request thread=37 obj=0x3875b66c0 ov=0x38dce7f10
+CANCEL request thread=123 obj=0x71cc84009610 ov=(nil)
+EXIT owner 123 sp=0x71cc896fff48 active ov=0x71cc896ffe18
+CANCEL thread 124 handle=0xadc ov=0x71cc896ffe18 sp=0x71cc83ff9b38

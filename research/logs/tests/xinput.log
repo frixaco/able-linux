@@ -1,0 +1,11 @@
+xinput events: ok
+/usr/bin/ld: /tmp/anywin.zDpgOv/runtime.o: in function `audio_available':
+/tmp/src74/runtime/winmm.c:215:(.text.audio_available+0x70): warning: Using 'dlopen' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+/usr/bin/ld: /tmp/anywin.zDpgOv/runtime.o: note: the message above does not take linker garbage collection into account
+anywin: /tmp/src74/build/xinput64.exe -> /tmp/src74/build/xinput64 (56 imports, 0 unimplemented, 0 dlls)
+xinput: ok
+/usr/bin/ld: /tmp/anywin.A1z1eM/runtime.o: in function `audio_available':
+/tmp/src74/runtime/winmm.c:215:(.text.audio_available+0x56): warning: Using 'dlopen' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+/usr/bin/ld: /tmp/anywin.A1z1eM/runtime.o: note: the message above does not take linker garbage collection into account
+anywin: /tmp/src74/build/xinput32.exe -> /tmp/src74/build/xinput32 (62 imports, 0 unimplemented, 0 dlls)
+xinput: ok

@@ -1,0 +1,3 @@
+gdi_brush_clip: x86_64 ok (76 checks)
+gdi_brush_clip: i686 ok (76 checks)
+gdi_brush_clip: ok (2 runs)

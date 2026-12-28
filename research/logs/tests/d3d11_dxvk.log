@@ -1,0 +1,40 @@
+anywin: linking dynamically (uses vulkan-1.dll)
+anywin: /tmp/src74/build/d3d11_dxvk/d3d11_dxvk.exe -> /tmp/src74/build/d3d11_dxvk/d3d11_dxvk (508 imports, 0 unimplemented, 2 dlls)
+ok   CreateWindow
+ok   D3D11CreateDeviceAndSwapChain -> 0x00000000, feature level 0xb000
+     adapter: llvmpipe (LLVM 19.1.7, 256 bits) (vendor 0x10005 device 0x0000, 15942 MB video memory)
+ok   DXGI adapter description
+ok   CreateVertexShader -> 0x00000000
+ok   CreatePixelShader -> 0x00000000
+ok   CreateInputLayout -> 0x00000000
+ok   CreateBuffer (vertices) -> 0x00000000
+ok   CreateBuffer (constants) -> 0x00000000
+ok   render target view on the swap chain's back buffer
+ok   frame 31: back buffer read back (320x240)
+     pixels: corner 400000 top 0203f9 middle 40417f right 28c80f left c7290f
+ok   frame 31: corner has the clear colour
+ok   frame 31: top of the triangle is red
+ok   frame 31: bottom right is green
+ok   frame 31: bottom left is blue
+ok   frame 31: middle is a mix of the three
+ok   frame 31: Present -> 0x00000000
+     31 frames presented in 98 ms
+ok   window resized to 400x300
+ok   ResizeBuffers(400x300) -> 0x00000000
+ok   render target view after the resize
+ok   after resize: back buffer read back (400x300)
+     pixels: corner 400000 top 0303f9 middle 40407f right 28c80f left c7290f
+ok   after resize: corner has the clear colour
+ok   after resize: top of the triangle is red
+ok   after resize: bottom right is green
+ok   after resize: bottom left is blue
+ok   after resize: middle is a mix of the three
+ok   after resize: Present -> 0x00000000
+d3d11_probe: 26 checks, 0 failures
+presenting
+DXVK: Creating device:
+DXVK: llvmpipe (LLVM 19.1.7, 256 bits):
+window capture 400x300: corner (0, 0, 64) middle (127, 64, 64), clear 67%, red 1734, green 1751, blue 1751 px
+d3d11_dxvk[x86-64]: PASS
+d3d11_dxvk[x86]: SKIP (no 32-bit Vulkan ICD: lavapipe is 64-bit only; set ANYWIN_VK_DISPLAY to use a real display)
+d3d11_dxvk: PASS

@@ -1,0 +1,121 @@
+[x86_64] ok   SysTabControl32 created
+[x86_64] ok   TCM_INSERTITEMA
+[x86_64] ok   the first tab is selected (0)
+[x86_64] ok   TCM_INSERTITEMW
+[x86_64] ok   insert past the end appends
+[x86_64] ok   TCM_GETITEMCOUNT
+[x86_64] ok   negative index rejected
+[x86_64] ok   TCM_GETITEMA
+[x86_64] ok   TCITEM text 'Tab One' lParam=3456
+[x86_64] ok   TCM_GETITEMW text, lParam, image
+[x86_64] ok   truncated text 'Thi'
+[x86_64] ok   TCIF_PARAM only
+[x86_64] ok   out of range: FALSE
+[x86_64] ok   TCM_HIGHLIGHTITEM
+[x86_64] ok   TCM_SETITEMA
+[x86_64] ok   text changed, lParam kept
+[x86_64] ok   TCM_SETCURSEL returns the previous
+[x86_64] ok   TCM_SETCURSEL sends no notification
+[x86_64] ok   selected tab: TCIS_BUTTONPRESSED
+[x86_64] ok   other tab: no TCIS_BUTTONPRESSED
+[x86_64] ok   TCM_SETCURSEL out of range
+[x86_64] ok   TCM_GETITEMRECT
+[x86_64] ok   tabs side by side (2-64, 64-121)
+[x86_64] ok   TCM_HITTEST on tab 1
+[x86_64] ok   TCM_HITTEST below the tabs
+[x86_64] ok   TCN_SELCHANGING veto keeps the tab
+[x86_64] ok   click selects: TCN_SELCHANGING, TCN_SELCHANGE
+[x86_64] ok   NM_CLICK on release (2)
+[x86_64] ok   VK_RIGHT selects the next tab
+[x86_64] ok   TCM_ADJUSTRECT display area 4,26-376,196
+[x86_64] ok   TCM_ADJUSTRECT round trip
+[x86_64] ok   TCM_DELETEITEM before the selection
+[x86_64] ok   items moved down
+[x86_64] ok   TCM_SETITEMEXTRA needs an empty control
+[x86_64] ok   TCM_DELETEALLITEMS
+[x86_64] ok   TCM_SETITEMEXTRA 12
+[x86_64] ok   insert with extra data
+[x86_64] ok   extra data read back
+[x86_64] ok   TCM_SETITEMSIZE fixed width (80)
+[x86_64] ok   WM_DRAWITEM ODT_TAB with itemData (2 2)
+[x86_64] ok   LBS_OWNERDRAWFIXED: one WM_MEASUREITEM at creation, itemID -1 (1, -1)
+[x86_64] ok   fixed-height items are not measured
+[x86_64] ok   LB_DELETESTRING
+[x86_64] ok   one WM_DELETEITEM (1)
+[x86_64] ok   LB_DELETESTRING: type 2 id 500 item 1 data 0xab01
+[x86_64] ok   LB_RESETCONTENT: one per item (2)
+[x86_64] ok   LB_RESETCONTENT last item first: type 2 id 500 item 1 data 0xab02
+[x86_64] ok   LB_RESETCONTENT first item: type 2 id 500 item 0 data 0xab00
+[x86_64] ok   DestroyWindow: one per item (2)
+[x86_64] ok   destroyed list item 0: type 2 id 500 item 0 data 0
+[x86_64] ok   plain list: no WM_DELETEITEM for an item without data
+[x86_64] ok   plain list: WM_DELETEITEM for an item with data
+[x86_64] ok   plain list item with data: type 2 id 501 item 0 data 0x55
+[x86_64] ok   CB_DELETESTRING: one WM_DELETEITEM
+[x86_64] ok   CB_DELETESTRING: type 3 id 600 item 0 data 0xcd00
+[x86_64] ok   CB_RESETCONTENT: one per item (2)
+[x86_64] ok   CB_RESETCONTENT: type 3 id 600 item 0 data 0xcd01
+[x86_64] ok   combo DestroyWindow: one per item (1)
+[x86_64] controls_items: 0 failures
+controls_items: x86_64 ok (58 checks)
+[i686] ok   SysTabControl32 created
+[i686] ok   TCM_INSERTITEMA
+[i686] ok   the first tab is selected (0)
+[i686] ok   TCM_INSERTITEMW
+[i686] ok   insert past the end appends
+[i686] ok   TCM_GETITEMCOUNT
+[i686] ok   negative index rejected
+[i686] ok   TCM_GETITEMA
+[i686] ok   TCITEM text 'Tab One' lParam=3456
+[i686] ok   TCM_GETITEMW text, lParam, image
+[i686] ok   truncated text 'Thi'
+[i686] ok   TCIF_PARAM only
+[i686] ok   out of range: FALSE
+[i686] ok   TCM_HIGHLIGHTITEM
+[i686] ok   TCM_SETITEMA
+[i686] ok   text changed, lParam kept
+[i686] ok   TCM_SETCURSEL returns the previous
+[i686] ok   TCM_SETCURSEL sends no notification
+[i686] ok   selected tab: TCIS_BUTTONPRESSED
+[i686] ok   other tab: no TCIS_BUTTONPRESSED
+[i686] ok   TCM_SETCURSEL out of range
+[i686] ok   TCM_GETITEMRECT
+[i686] ok   tabs side by side (2-64, 64-121)
+[i686] ok   TCM_HITTEST on tab 1
+[i686] ok   TCM_HITTEST below the tabs
+[i686] ok   TCN_SELCHANGING veto keeps the tab
+[i686] ok   click selects: TCN_SELCHANGING, TCN_SELCHANGE
+[i686] ok   NM_CLICK on release (2)
+[i686] ok   VK_RIGHT selects the next tab
+[i686] ok   TCM_ADJUSTRECT display area 4,26-376,196
+[i686] ok   TCM_ADJUSTRECT round trip
+[i686] ok   TCM_DELETEITEM before the selection
+[i686] ok   items moved down
+[i686] ok   TCM_SETITEMEXTRA needs an empty control
+[i686] ok   TCM_DELETEALLITEMS
+[i686] ok   TCM_SETITEMEXTRA 12
+[i686] ok   insert with extra data
+[i686] ok   extra data read back
+[i686] ok   TCM_SETITEMSIZE fixed width (80)
+[i686] ok   WM_DRAWITEM ODT_TAB with itemData (2 2)
+[i686] ok   LBS_OWNERDRAWFIXED: one WM_MEASUREITEM at creation, itemID -1 (1, -1)
+[i686] ok   fixed-height items are not measured
+[i686] ok   LB_DELETESTRING
+[i686] ok   one WM_DELETEITEM (1)
+[i686] ok   LB_DELETESTRING: type 2 id 500 item 1 data 0xab01
+[i686] ok   LB_RESETCONTENT: one per item (2)
+[i686] ok   LB_RESETCONTENT last item first: type 2 id 500 item 1 data 0xab02
+[i686] ok   LB_RESETCONTENT first item: type 2 id 500 item 0 data 0xab00
+[i686] ok   DestroyWindow: one per item (2)
+[i686] ok   destroyed list item 0: type 2 id 500 item 0 data 0
+[i686] ok   plain list: no WM_DELETEITEM for an item without data
+[i686] ok   plain list: WM_DELETEITEM for an item with data
+[i686] ok   plain list item with data: type 2 id 501 item 0 data 0x55
+[i686] ok   CB_DELETESTRING: one WM_DELETEITEM
+[i686] ok   CB_DELETESTRING: type 3 id 600 item 0 data 0xcd00
+[i686] ok   CB_RESETCONTENT: one per item (2)
+[i686] ok   CB_RESETCONTENT: type 3 id 600 item 0 data 0xcd01
+[i686] ok   combo DestroyWindow: one per item (1)
+[i686] controls_items: 0 failures
+controls_items: i686 ok (58 checks)
+controls_items: PASS

@@ -1,0 +1,47 @@
+[x86_64] ok   WM_GETMINMAXINFO during CreateWindow (1)
+[x86_64] ok   created within the max track size: 500x400
+[x86_64] ok   CREATESTRUCT keeps the requested size (600)
+[x86_64] ok   WM_NCCALCSIZE during creation has wParam FALSE (0)
+[x86_64] ok   client rect 500x400
+[x86_64] ok   default min track = SM_C[XY]MINTRACK (112,27)
+[x86_64] ok   default max track covers the screen (1024)
+[x86_64] ok   SetWindowPos clamped to max: 500x400
+[x86_64] ok   MoveWindow clamped to min: 100x50
+[x86_64] ok   WM_NCCALCSIZE NCCALCSIZE_PARAMS.lppos (1)
+[x86_64] ok   size within limits unchanged: 300x200
+[x86_64] ok   WM_WINDOWPOSCHANGING handled by the window: no clamp (800x700)
+[x86_64] ok   external resize kept within the max track size: 500x400
+[x86_64] ok   external resize kept within the min track size: 100x50
+[x86_64] ok   WS_POPUP without WS_THICKFRAME is not limited (600x600, 0)
+[x86_64] ok   popup SetWindowPos not limited (700)
+[x86_64] ok   WS_POPUP | WS_THICKFRAME is limited (500x400)
+[x86_64] ok   WS_CHILD | WS_THICKFRAME is limited (100x50)
+[x86_64] ok   plain child is not limited (20x20)
+[x86_64] ok   default minimum 112x27
+[x86_64] ok   max track >= min track
+[x86_64] user32_minmax: 0 failures
+user32_minmax: x86_64 ok (21 checks)
+[i686] ok   WM_GETMINMAXINFO during CreateWindow (1)
+[i686] ok   created within the max track size: 500x400
+[i686] ok   CREATESTRUCT keeps the requested size (600)
+[i686] ok   WM_NCCALCSIZE during creation has wParam FALSE (0)
+[i686] ok   client rect 500x400
+[i686] ok   default min track = SM_C[XY]MINTRACK (112,27)
+[i686] ok   default max track covers the screen (1024)
+[i686] ok   SetWindowPos clamped to max: 500x400
+[i686] ok   MoveWindow clamped to min: 100x50
+[i686] ok   WM_NCCALCSIZE NCCALCSIZE_PARAMS.lppos (1)
+[i686] ok   size within limits unchanged: 300x200
+[i686] ok   WM_WINDOWPOSCHANGING handled by the window: no clamp (800x700)
+[i686] ok   external resize kept within the max track size: 500x400
+[i686] ok   external resize kept within the min track size: 100x50
+[i686] ok   WS_POPUP without WS_THICKFRAME is not limited (600x600, 0)
+[i686] ok   popup SetWindowPos not limited (700)
+[i686] ok   WS_POPUP | WS_THICKFRAME is limited (500x400)
+[i686] ok   WS_CHILD | WS_THICKFRAME is limited (100x50)
+[i686] ok   plain child is not limited (20x20)
+[i686] ok   default minimum 112x27
+[i686] ok   max track >= min track
+[i686] user32_minmax: 0 failures
+user32_minmax: i686 ok (21 checks)
+user32_minmax: PASS

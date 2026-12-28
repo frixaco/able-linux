@@ -1,0 +1,8 @@
+dll_tls: SKIP TLS part (no clang)
+PASS rebase: function pointers, string pointers and global pointers after the move
+PASS rebase: exit code 0
+FAIL delay-load: delayed.dll bound on the first call
+FAIL delay-load: exit code 0
+PASS delay-load, missing DLL: STRICT logs the exact module name
+PASS delay-load, missing DLL: fails with the delay-load exception (0xc06d007e), not a crash
+PASS delay-load, missing DLL: process ends non-zero

@@ -1,0 +1,508 @@
+skip rgb (Adobe transform 0): no cjpeg
+skip cmyk (transform 0, no Adobe marker): no Pillow
+ok   base444: decodes (rc 0)
+ok   base444: size 333x217 (want 333x217)
+ok   base444: format and frame count
+ok   base444: pixel format 0x00021808
+ok   base444: dpi 0.00 x 0.00 (want 0.00)
+ok   base444: no palette
+ok   base444: alpha is 255
+ok   base444: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   base444: 56 truncations (55 decoded, 1 rejected)
+ok   base444: 400 random byte changes (351 decoded, 49 rejected)
+ok   base422: decodes (rc 0)
+ok   base422: size 333x217 (want 333x217)
+ok   base422: format and frame count
+ok   base422: pixel format 0x00021808
+ok   base422: dpi 0.00 x 0.00 (want 0.00)
+ok   base422: no palette
+ok   base422: alpha is 255
+ok   base422: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   base422: 56 truncations (55 decoded, 1 rejected)
+ok   base422: 400 random byte changes (344 decoded, 56 rejected)
+ok   base420: decodes (rc 0)
+ok   base420: size 333x217 (want 333x217)
+ok   base420: format and frame count
+ok   base420: pixel format 0x00021808
+ok   base420: dpi 0.00 x 0.00 (want 0.00)
+ok   base420: no palette
+ok   base420: alpha is 255
+ok   base420: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   base420: 56 truncations (55 decoded, 1 rejected)
+ok   base420: 400 random byte changes (348 decoded, 52 rejected)
+ok   base411: decodes (rc 0)
+ok   base411: size 333x217 (want 333x217)
+ok   base411: format and frame count
+ok   base411: pixel format 0x00021808
+ok   base411: dpi 0.00 x 0.00 (want 0.00)
+ok   base411: no palette
+ok   base411: alpha is 255
+ok   base411: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   base411: 56 truncations (55 decoded, 1 rejected)
+ok   base411: 400 random byte changes (348 decoded, 52 rejected)
+ok   base440: decodes (rc 0)
+ok   base440: size 333x217 (want 333x217)
+ok   base440: format and frame count
+ok   base440: pixel format 0x00021808
+ok   base440: dpi 0.00 x 0.00 (want 0.00)
+ok   base440: no palette
+ok   base440: alpha is 255
+ok   base440: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   base440: 56 truncations (55 decoded, 1 rejected)
+ok   base440: 400 random byte changes (341 decoded, 59 rejected)
+ok   prog444: decodes (rc 0)
+ok   prog444: size 333x217 (want 333x217)
+ok   prog444: format and frame count
+ok   prog444: pixel format 0x00021808
+ok   prog444: dpi 0.00 x 0.00 (want 0.00)
+ok   prog444: no palette
+ok   prog444: alpha is 255
+ok   prog444: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   prog444: 56 truncations (55 decoded, 1 rejected)
+ok   prog444: 400 random byte changes (370 decoded, 30 rejected)
+ok   prog420: decodes (rc 0)
+ok   prog420: size 333x217 (want 333x217)
+ok   prog420: format and frame count
+ok   prog420: pixel format 0x00021808
+ok   prog420: dpi 0.00 x 0.00 (want 0.00)
+ok   prog420: no palette
+ok   prog420: alpha is 255
+ok   prog420: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   prog420: 56 truncations (55 decoded, 1 rejected)
+ok   prog420: 400 random byte changes (365 decoded, 35 rejected)
+ok   prog422: decodes (rc 0)
+ok   prog422: size 333x217 (want 333x217)
+ok   prog422: format and frame count
+ok   prog422: pixel format 0x00021808
+ok   prog422: dpi 0.00 x 0.00 (want 0.00)
+ok   prog422: no palette
+ok   prog422: alpha is 255
+ok   prog422: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   prog422: 56 truncations (55 decoded, 1 rejected)
+ok   prog422: 400 random byte changes (369 decoded, 31 rejected)
+ok   gray: decodes (rc 0)
+ok   gray: size 333x217 (want 333x217)
+ok   gray: format and frame count
+ok   gray: pixel format 0x00030803
+ok   gray: dpi 0.00 x 0.00 (want 0.00)
+ok   gray: gray palette and indices agree with the pixels
+ok   gray: alpha is 255
+ok   gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   gray: 56 truncations (55 decoded, 1 rejected)
+ok   gray: 400 random byte changes (363 decoded, 37 rejected)
+ok   gray_prog: decodes (rc 0)
+ok   gray_prog: size 333x217 (want 333x217)
+ok   gray_prog: format and frame count
+ok   gray_prog: pixel format 0x00030803
+ok   gray_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   gray_prog: gray palette and indices agree with the pixels
+ok   gray_prog: alpha is 255
+ok   gray_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   gray_prog: 56 truncations (55 decoded, 1 rejected)
+ok   gray_prog: 400 random byte changes (376 decoded, 24 rejected)
+ok   rst420: decodes (rc 0)
+ok   rst420: size 333x217 (want 333x217)
+ok   rst420: format and frame count
+ok   rst420: pixel format 0x00021808
+ok   rst420: dpi 0.00 x 0.00 (want 0.00)
+ok   rst420: no palette
+ok   rst420: alpha is 255
+ok   rst420: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   rst420: 56 truncations (54 decoded, 2 rejected)
+ok   rst420: 400 random byte changes (347 decoded, 53 rejected)
+ok   rst444: decodes (rc 0)
+ok   rst444: size 333x217 (want 333x217)
+ok   rst444: format and frame count
+ok   rst444: pixel format 0x00021808
+ok   rst444: dpi 0.00 x 0.00 (want 0.00)
+ok   rst444: no palette
+ok   rst444: alpha is 255
+ok   rst444: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   rst444: 56 truncations (55 decoded, 1 rejected)
+ok   rst444: 400 random byte changes (330 decoded, 70 rejected)
+ok   rst_prog: decodes (rc 0)
+ok   rst_prog: size 333x217 (want 333x217)
+ok   rst_prog: format and frame count
+ok   rst_prog: pixel format 0x00021808
+ok   rst_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   rst_prog: no palette
+ok   rst_prog: alpha is 255
+ok   rst_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   rst_prog: 56 truncations (55 decoded, 1 rejected)
+ok   rst_prog: 400 random byte changes (360 decoded, 40 rejected)
+ok   cmyk: decodes (rc 0)
+ok   cmyk: size 333x217 (want 333x217)
+ok   cmyk: format and frame count
+ok   cmyk: pixel format 0x00021808
+ok   cmyk: dpi 0.00 x 0.00 (want 0.00)
+ok   cmyk: no palette
+ok   cmyk: alpha is 255
+ok   cmyk: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   cmyk: 56 truncations (55 decoded, 1 rejected)
+ok   cmyk: 400 random byte changes (339 decoded, 61 rejected)
+ok   q100: decodes (rc 0)
+ok   q100: size 333x217 (want 333x217)
+ok   q100: format and frame count
+ok   q100: pixel format 0x00021808
+ok   q100: dpi 0.00 x 0.00 (want 0.00)
+ok   q100: no palette
+ok   q100: alpha is 255
+ok   q100: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   q100: 56 truncations (55 decoded, 1 rejected)
+ok   q100: 400 random byte changes (336 decoded, 64 rejected)
+ok   q10: decodes (rc 0)
+ok   q10: size 333x217 (want 333x217)
+ok   q10: format and frame count
+ok   q10: pixel format 0x00021808
+ok   q10: dpi 0.00 x 0.00 (want 0.00)
+ok   q10: no palette
+ok   q10: alpha is 255
+ok   q10: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   q10: 56 truncations (48 decoded, 8 rejected)
+ok   q10: 400 random byte changes (320 decoded, 80 rejected)
+ok   dpi300: decodes (rc 0)
+ok   dpi300: size 333x217 (want 333x217)
+ok   dpi300: format and frame count
+ok   dpi300: pixel format 0x00021808
+ok   dpi300: dpi 300.00 x 300.00 (want 300.00)
+ok   dpi300: no palette
+ok   dpi300: alpha is 255
+ok   dpi300: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   dpi300: 56 truncations (55 decoded, 1 rejected)
+ok   dpi300: 400 random byte changes (347 decoded, 53 rejected)
+ok   dpi_cm: decodes (rc 0)
+ok   dpi_cm: size 333x217 (want 333x217)
+ok   dpi_cm: format and frame count
+ok   dpi_cm: pixel format 0x00021808
+ok   dpi_cm: dpi 299.72 x 299.72 (want 299.72)
+ok   dpi_cm: no palette
+ok   dpi_cm: alpha is 255
+ok   dpi_cm: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   dpi_cm: 56 truncations (55 decoded, 1 rejected)
+ok   dpi_cm: 400 random byte changes (349 decoded, 51 rejected)
+ok   noopt: decodes (rc 0)
+ok   noopt: size 333x217 (want 333x217)
+ok   noopt: format and frame count
+ok   noopt: pixel format 0x00021808
+ok   noopt: dpi 0.00 x 0.00 (want 0.00)
+ok   noopt: no palette
+ok   noopt: alpha is 255
+ok   noopt: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   noopt: 56 truncations (54 decoded, 2 rejected)
+ok   noopt: 400 random byte changes (350 decoded, 50 rejected)
+ok   odd_1x1_1x1: decodes (rc 0)
+ok   odd_1x1_1x1: size 1x1 (want 1x1)
+ok   odd_1x1_1x1: format and frame count
+ok   odd_1x1_1x1: pixel format 0x00021808
+ok   odd_1x1_1x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_1x1_1x1: no palette
+ok   odd_1x1_1x1: alpha is 255
+ok   odd_1x1_1x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_1x1_1x1: 56 truncations (5 decoded, 51 rejected)
+ok   odd_1x1_1x1: 400 random byte changes (113 decoded, 287 rejected)
+ok   odd_1x1_2x2: decodes (rc 0)
+ok   odd_1x1_2x2: size 1x1 (want 1x1)
+ok   odd_1x1_2x2: format and frame count
+ok   odd_1x1_2x2: pixel format 0x00021808
+ok   odd_1x1_2x2: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_1x1_2x2: no palette
+ok   odd_1x1_2x2: alpha is 255
+ok   odd_1x1_2x2: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_1x1_2x2: 56 truncations (6 decoded, 50 rejected)
+ok   odd_1x1_2x2: 400 random byte changes (107 decoded, 293 rejected)
+ok   odd_1x1_2x1: decodes (rc 0)
+ok   odd_1x1_2x1: size 1x1 (want 1x1)
+ok   odd_1x1_2x1: format and frame count
+ok   odd_1x1_2x1: pixel format 0x00021808
+ok   odd_1x1_2x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_1x1_2x1: no palette
+ok   odd_1x1_2x1: alpha is 255
+ok   odd_1x1_2x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_1x1_2x1: 56 truncations (6 decoded, 50 rejected)
+ok   odd_1x1_2x1: 400 random byte changes (119 decoded, 281 rejected)
+ok   odd_1x1_prog: decodes (rc 0)
+ok   odd_1x1_prog: size 1x1 (want 1x1)
+ok   odd_1x1_prog: format and frame count
+ok   odd_1x1_prog: pixel format 0x00021808
+ok   odd_1x1_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_1x1_prog: no palette
+ok   odd_1x1_prog: alpha is 255
+ok   odd_1x1_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_1x1_prog: 56 truncations (34 decoded, 22 rejected)
+ok   odd_1x1_prog: 400 random byte changes (268 decoded, 132 rejected)
+ok   odd_1x1_gray: decodes (rc 0)
+ok   odd_1x1_gray: size 1x1 (want 1x1)
+ok   odd_1x1_gray: format and frame count
+ok   odd_1x1_gray: pixel format 0x00030803
+ok   odd_1x1_gray: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_1x1_gray: gray palette and indices agree with the pixels
+ok   odd_1x1_gray: alpha is 255
+ok   odd_1x1_gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_1x1_gray: 48 truncations (5 decoded, 43 rejected)
+ok   odd_1x1_gray: 400 random byte changes (128 decoded, 272 rejected)
+ok   odd_7x13_1x1: decodes (rc 0)
+ok   odd_7x13_1x1: size 7x13 (want 7x13)
+ok   odd_7x13_1x1: format and frame count
+ok   odd_7x13_1x1: pixel format 0x00021808
+ok   odd_7x13_1x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_7x13_1x1: no palette
+ok   odd_7x13_1x1: alpha is 255
+ok   odd_7x13_1x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_7x13_1x1: 53 truncations (15 decoded, 38 rejected)
+ok   odd_7x13_1x1: 400 random byte changes (163 decoded, 237 rejected)
+ok   odd_7x13_2x2: decodes (rc 0)
+ok   odd_7x13_2x2: size 7x13 (want 7x13)
+ok   odd_7x13_2x2: format and frame count
+ok   odd_7x13_2x2: pixel format 0x00021808
+ok   odd_7x13_2x2: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_7x13_2x2: no palette
+ok   odd_7x13_2x2: alpha is 255
+ok   odd_7x13_2x2: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_7x13_2x2: 52 truncations (14 decoded, 38 rejected)
+ok   odd_7x13_2x2: 400 random byte changes (162 decoded, 238 rejected)
+ok   odd_7x13_2x1: decodes (rc 0)
+ok   odd_7x13_2x1: size 7x13 (want 7x13)
+ok   odd_7x13_2x1: format and frame count
+ok   odd_7x13_2x1: pixel format 0x00021808
+ok   odd_7x13_2x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_7x13_2x1: no palette
+ok   odd_7x13_2x1: alpha is 255
+ok   odd_7x13_2x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_7x13_2x1: 55 truncations (17 decoded, 38 rejected)
+ok   odd_7x13_2x1: 400 random byte changes (160 decoded, 240 rejected)
+ok   odd_7x13_prog: decodes (rc 0)
+ok   odd_7x13_prog: size 7x13 (want 7x13)
+ok   odd_7x13_prog: format and frame count
+ok   odd_7x13_prog: pixel format 0x00021808
+ok   odd_7x13_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_7x13_prog: no palette
+ok   odd_7x13_prog: alpha is 255
+ok   odd_7x13_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_7x13_prog: 54 truncations (35 decoded, 19 rejected)
+ok   odd_7x13_prog: 400 random byte changes (279 decoded, 121 rejected)
+ok   odd_7x13_gray: decodes (rc 0)
+ok   odd_7x13_gray: size 7x13 (want 7x13)
+ok   odd_7x13_gray: format and frame count
+ok   odd_7x13_gray: pixel format 0x00030803
+ok   odd_7x13_gray: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_7x13_gray: gray palette and indices agree with the pixels
+ok   odd_7x13_gray: alpha is 255
+ok   odd_7x13_gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_7x13_gray: 55 truncations (14 decoded, 41 rejected)
+ok   odd_7x13_gray: 400 random byte changes (140 decoded, 260 rejected)
+ok   odd_17x9_1x1: decodes (rc 0)
+ok   odd_17x9_1x1: size 17x9 (want 17x9)
+ok   odd_17x9_1x1: format and frame count
+ok   odd_17x9_1x1: pixel format 0x00021808
+ok   odd_17x9_1x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_17x9_1x1: no palette
+ok   odd_17x9_1x1: alpha is 255
+ok   odd_17x9_1x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_17x9_1x1: 56 truncations (23 decoded, 33 rejected)
+ok   odd_17x9_1x1: 400 random byte changes (197 decoded, 203 rejected)
+ok   odd_17x9_2x2: decodes (rc 0)
+ok   odd_17x9_2x2: size 17x9 (want 17x9)
+ok   odd_17x9_2x2: format and frame count
+ok   odd_17x9_2x2: pixel format 0x00021808
+ok   odd_17x9_2x2: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_17x9_2x2: no palette
+ok   odd_17x9_2x2: alpha is 255
+ok   odd_17x9_2x2: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_17x9_2x2: 55 truncations (19 decoded, 36 rejected)
+ok   odd_17x9_2x2: 400 random byte changes (190 decoded, 210 rejected)
+ok   odd_17x9_2x1: decodes (rc 0)
+ok   odd_17x9_2x1: size 17x9 (want 17x9)
+ok   odd_17x9_2x1: format and frame count
+ok   odd_17x9_2x1: pixel format 0x00021808
+ok   odd_17x9_2x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_17x9_2x1: no palette
+ok   odd_17x9_2x1: alpha is 255
+ok   odd_17x9_2x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_17x9_2x1: 53 truncations (20 decoded, 33 rejected)
+ok   odd_17x9_2x1: 400 random byte changes (184 decoded, 216 rejected)
+ok   odd_17x9_prog: decodes (rc 0)
+ok   odd_17x9_prog: size 17x9 (want 17x9)
+ok   odd_17x9_prog: format and frame count
+ok   odd_17x9_prog: pixel format 0x00021808
+ok   odd_17x9_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_17x9_prog: no palette
+ok   odd_17x9_prog: alpha is 255
+ok   odd_17x9_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_17x9_prog: 53 truncations (37 decoded, 16 rejected)
+ok   odd_17x9_prog: 400 random byte changes (301 decoded, 99 rejected)
+ok   odd_17x9_gray: decodes (rc 0)
+ok   odd_17x9_gray: size 17x9 (want 17x9)
+ok   odd_17x9_gray: format and frame count
+ok   odd_17x9_gray: pixel format 0x00030803
+ok   odd_17x9_gray: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_17x9_gray: gray palette and indices agree with the pixels
+ok   odd_17x9_gray: alpha is 255
+ok   odd_17x9_gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_17x9_gray: 54 truncations (18 decoded, 36 rejected)
+ok   odd_17x9_gray: 400 random byte changes (186 decoded, 214 rejected)
+ok   odd_8x8_1x1: decodes (rc 0)
+ok   odd_8x8_1x1: size 8x8 (want 8x8)
+ok   odd_8x8_1x1: format and frame count
+ok   odd_8x8_1x1: pixel format 0x00021808
+ok   odd_8x8_1x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_8x8_1x1: no palette
+ok   odd_8x8_1x1: alpha is 255
+ok   odd_8x8_1x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_8x8_1x1: 52 truncations (14 decoded, 38 rejected)
+ok   odd_8x8_1x1: 400 random byte changes (142 decoded, 258 rejected)
+ok   odd_8x8_2x2: decodes (rc 0)
+ok   odd_8x8_2x2: size 8x8 (want 8x8)
+ok   odd_8x8_2x2: format and frame count
+ok   odd_8x8_2x2: pixel format 0x00021808
+ok   odd_8x8_2x2: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_8x8_2x2: no palette
+ok   odd_8x8_2x2: alpha is 255
+ok   odd_8x8_2x2: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_8x8_2x2: 51 truncations (13 decoded, 38 rejected)
+ok   odd_8x8_2x2: 400 random byte changes (162 decoded, 238 rejected)
+ok   odd_8x8_2x1: decodes (rc 0)
+ok   odd_8x8_2x1: size 8x8 (want 8x8)
+ok   odd_8x8_2x1: format and frame count
+ok   odd_8x8_2x1: pixel format 0x00021808
+ok   odd_8x8_2x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_8x8_2x1: no palette
+ok   odd_8x8_2x1: alpha is 255
+ok   odd_8x8_2x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_8x8_2x1: 53 truncations (15 decoded, 38 rejected)
+ok   odd_8x8_2x1: 400 random byte changes (141 decoded, 259 rejected)
+ok   odd_8x8_prog: decodes (rc 0)
+ok   odd_8x8_prog: size 8x8 (want 8x8)
+ok   odd_8x8_prog: format and frame count
+ok   odd_8x8_prog: pixel format 0x00021808
+ok   odd_8x8_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_8x8_prog: no palette
+ok   odd_8x8_prog: alpha is 255
+ok   odd_8x8_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_8x8_prog: 53 truncations (34 decoded, 19 rejected)
+ok   odd_8x8_prog: 400 random byte changes (272 decoded, 128 rejected)
+ok   odd_8x8_gray: decodes (rc 0)
+ok   odd_8x8_gray: size 8x8 (want 8x8)
+ok   odd_8x8_gray: format and frame count
+ok   odd_8x8_gray: pixel format 0x00030803
+ok   odd_8x8_gray: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_8x8_gray: gray palette and indices agree with the pixels
+ok   odd_8x8_gray: alpha is 255
+ok   odd_8x8_gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_8x8_gray: 55 truncations (13 decoded, 42 rejected)
+ok   odd_8x8_gray: 400 random byte changes (137 decoded, 263 rejected)
+ok   odd_16x16_1x1: decodes (rc 0)
+ok   odd_16x16_1x1: size 16x16 (want 16x16)
+ok   odd_16x16_1x1: format and frame count
+ok   odd_16x16_1x1: pixel format 0x00021808
+ok   odd_16x16_1x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_16x16_1x1: no palette
+ok   odd_16x16_1x1: alpha is 255
+ok   odd_16x16_1x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_16x16_1x1: 52 truncations (20 decoded, 32 rejected)
+ok   odd_16x16_1x1: 400 random byte changes (177 decoded, 223 rejected)
+ok   odd_16x16_2x2: decodes (rc 0)
+ok   odd_16x16_2x2: size 16x16 (want 16x16)
+ok   odd_16x16_2x2: format and frame count
+ok   odd_16x16_2x2: pixel format 0x00021808
+ok   odd_16x16_2x2: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_16x16_2x2: no palette
+ok   odd_16x16_2x2: alpha is 255
+ok   odd_16x16_2x2: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_16x16_2x2: 51 truncations (16 decoded, 35 rejected)
+ok   odd_16x16_2x2: 400 random byte changes (175 decoded, 225 rejected)
+ok   odd_16x16_2x1: decodes (rc 0)
+ok   odd_16x16_2x1: size 16x16 (want 16x16)
+ok   odd_16x16_2x1: format and frame count
+ok   odd_16x16_2x1: pixel format 0x00021808
+ok   odd_16x16_2x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_16x16_2x1: no palette
+ok   odd_16x16_2x1: alpha is 255
+ok   odd_16x16_2x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_16x16_2x1: 53 truncations (18 decoded, 35 rejected)
+ok   odd_16x16_2x1: 400 random byte changes (163 decoded, 237 rejected)
+ok   odd_16x16_prog: decodes (rc 0)
+ok   odd_16x16_prog: size 16x16 (want 16x16)
+ok   odd_16x16_prog: format and frame count
+ok   odd_16x16_prog: pixel format 0x00021808
+ok   odd_16x16_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_16x16_prog: no palette
+ok   odd_16x16_prog: alpha is 255
+ok   odd_16x16_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_16x16_prog: 54 truncations (36 decoded, 18 rejected)
+ok   odd_16x16_prog: 400 random byte changes (298 decoded, 102 rejected)
+ok   odd_16x16_gray: decodes (rc 0)
+ok   odd_16x16_gray: size 16x16 (want 16x16)
+ok   odd_16x16_gray: format and frame count
+ok   odd_16x16_gray: pixel format 0x00030803
+ok   odd_16x16_gray: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_16x16_gray: gray palette and indices agree with the pixels
+ok   odd_16x16_gray: alpha is 255
+ok   odd_16x16_gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_16x16_gray: 52 truncations (17 decoded, 35 rejected)
+ok   odd_16x16_gray: 400 random byte changes (171 decoded, 229 rejected)
+ok   odd_33x15_1x1: decodes (rc 0)
+ok   odd_33x15_1x1: size 33x15 (want 33x15)
+ok   odd_33x15_1x1: format and frame count
+ok   odd_33x15_1x1: pixel format 0x00021808
+ok   odd_33x15_1x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_33x15_1x1: no palette
+ok   odd_33x15_1x1: alpha is 255
+ok   odd_33x15_1x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_33x15_1x1: 55 truncations (31 decoded, 24 rejected)
+ok   odd_33x15_1x1: 400 random byte changes (248 decoded, 152 rejected)
+ok   odd_33x15_2x2: decodes (rc 0)
+ok   odd_33x15_2x2: size 33x15 (want 33x15)
+ok   odd_33x15_2x2: format and frame count
+ok   odd_33x15_2x2: pixel format 0x00021808
+ok   odd_33x15_2x2: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_33x15_2x2: no palette
+ok   odd_33x15_2x2: alpha is 255
+ok   odd_33x15_2x2: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_33x15_2x2: 55 truncations (25 decoded, 30 rejected)
+ok   odd_33x15_2x2: 400 random byte changes (221 decoded, 179 rejected)
+ok   odd_33x15_2x1: decodes (rc 0)
+ok   odd_33x15_2x1: size 33x15 (want 33x15)
+ok   odd_33x15_2x1: format and frame count
+ok   odd_33x15_2x1: pixel format 0x00021808
+ok   odd_33x15_2x1: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_33x15_2x1: no palette
+ok   odd_33x15_2x1: alpha is 255
+ok   odd_33x15_2x1: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_33x15_2x1: 55 truncations (27 decoded, 28 rejected)
+ok   odd_33x15_2x1: 400 random byte changes (220 decoded, 180 rejected)
+ok   odd_33x15_prog: decodes (rc 0)
+ok   odd_33x15_prog: size 33x15 (want 33x15)
+ok   odd_33x15_prog: format and frame count
+ok   odd_33x15_prog: pixel format 0x00021808
+ok   odd_33x15_prog: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_33x15_prog: no palette
+ok   odd_33x15_prog: alpha is 255
+ok   odd_33x15_prog: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_33x15_prog: 54 truncations (39 decoded, 15 rejected)
+ok   odd_33x15_prog: 400 random byte changes (302 decoded, 98 rejected)
+ok   odd_33x15_gray: decodes (rc 0)
+ok   odd_33x15_gray: size 33x15 (want 33x15)
+ok   odd_33x15_gray: format and frame count
+ok   odd_33x15_gray: pixel format 0x00030803
+ok   odd_33x15_gray: dpi 0.00 x 0.00 (want 0.00)
+ok   odd_33x15_gray: gray palette and indices agree with the pixels
+ok   odd_33x15_gray: alpha is 255
+ok   odd_33x15_gray: vs libjpeg mean abs error 0.0000, max 0 (limits 0.2, 4)
+ok   odd_33x15_gray: 50 truncations (24 decoded, 26 rejected)
+ok   odd_33x15_gray: 400 random byte changes (210 decoded, 190 rejected)
+ok   16-bit DQT decodes like the 8-bit one (rc 0)
+ok   baseline SOF0 present in the fixture
+ok   arithmetic coding (SOF9) is unsupported
+ok   arithmetic coding (SOF10) is unsupported
+ok   lossless (SOF3) is unsupported
+ok   hierarchical (SOF5) is unsupported
+ok   12-bit precision is unsupported
+ok   restored fixture decodes again
+ok   garbage is bad data
+ok   SOI only is bad data
+ok   a file cut inside the headers is bad data
+ok   NULL input is bad data
+ok   progressive file cut at 75% still gives the picture (rc 0)
+unit PASS: 503 checks, 0 failed
+ok   speed: 4000x3000 baseline 4:2:0 decodes in 153.7 ms (best of 3, -O2)
+gdiplus_jpeg: PASS

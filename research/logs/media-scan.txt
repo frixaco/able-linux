@@ -1,0 +1,15 @@
+/ files: 330281 possible matches: [('/tmp/live-test-user/.local/share/live-12-suite/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653), ('/tmp/h59/live-12-suite/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653), ('/tmp/Live Test 45/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653), ('/tmp/Live Suite 12.4/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653), ('/tmp/fresh73/live-12-suite/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653), ('/tmp/h49/.local/share/live-12-suite/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653)] errors: []
+/work files: 54726 possible matches: [('/work/suite/app/Resources/Misc/Splice/SpliceAbletonLive_1.0.1_369ba01.zip', 6517653)] errors: []
+/inputs files: 18 possible matches: [] errors: []
+/source files: 783 possible matches: [] errors: []
+/dev/shm files: 11 possible matches: [] errors: []
+[Errno 2] No such file or directory: '/installer'
+[Errno 2] No such file or directory: '/suite.zip'
+/proc/6247 Xvfb 9 fds 0 deleted []
+/proc/6313 pulseaudio 18 fds 1 deleted [('memfd:pulseaudio (deleted)', 67108864), ('6f0f1cc3afc8-device-volumes.tdb', 8192), ('6f0f1cc3afc8-stream-volumes.tdb', 12288), ('6f0f1cc3afc8-card-database.tdb', 696)]
+/proc/18093 dbus-daemon 18 fds 0 deleted []
+/proc/18106 at-spi-bus-laun 11 fds 0 deleted []
+/proc/18112 dbus-daemon 15 fds 0 deleted []
+/proc/18116 at-spi2-registr 9 fds 0 deleted []
+/proc/1 docker-init 3 fds 0 deleted []
+/proc/7 tail 4 fds 0 deleted []

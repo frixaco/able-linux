@@ -1,0 +1,23 @@
+ok   top-level window created
+ok   three overlapping children created
+ok   topmost child is the last created (GW_CHILD)
+ok   ChildWindowFromPoint hits the topmost child at (20,20)
+ok   ChildWindowFromPoint hits c where c overlaps a
+ok   WindowFromPoint hits b at the same point
+ok   hidden child is not visible
+ok   hidden child is skipped by ChildWindowFromPoint
+ok   hidden child is skipped by WindowFromPoint
+ok   child shown again
+ok   SetWindowPos HWND_TOP raises a to the top of the z-order
+ok   raised a is hit at (20,20)
+ok   SetWindowPos HWND_BOTTOM moves a below the others
+ok   lowered a is no longer hit where b overlaps
+ok   children of a hidden parent are not visible
+ok   children visible again when the parent is shown
+ok   SWP_HIDEWINDOW hides c
+ok   hidden c is not hit
+ok   SWP_SHOWWINDOW shows c
+ok   destroyed child is gone
+ok   after destroying b, a is hit at (20,20)
+core_zorder: 0 failures
+core_zorder: PASS

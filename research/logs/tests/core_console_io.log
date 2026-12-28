@@ -1,0 +1,7 @@
+]0;anywin console iook SetConsoleTitleW
+[?25lok SetConsoleCursorInfo
+[?25hok restore cursor
+[4;6Hok SetConsoleCursorPosition
+7[1;1HZZZ8ok FillConsoleOutputCharacterW
+console_io_probe: ok (0 failures)
+core_console_io: ok (15 checks)

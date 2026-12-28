@@ -1,0 +1,43 @@
+[x86_64] ok   FO_COPY one file
+[x86_64] ok   FO_COPY two files into a directory
+[x86_64] ok   FO_COPY two files to a new directory
+[x86_64] ok   FO_COPY with FOF_MULTIDESTFILES
+[x86_64] ok   FO_COPY a directory tree
+[x86_64] ok   FO_MOVE into a directory
+[x86_64] ok   FO_MOVE to a new name
+[x86_64] ok   FO_RENAME
+[x86_64] ok   FO_MOVE a directory tree
+[x86_64] ok   FO_DELETE two files
+[x86_64] ok   FO_DELETE of a wildcard with FOF_FILESONLY keeps directories
+[x86_64] ok   FO_COPY of a wildcard (no case)
+[x86_64] ok   FO_DELETE a directory tree
+[x86_64] ok   FO_DELETE of a missing file fails
+[x86_64] ok   SHFileOperationW FO_COPY
+[x86_64] ok   SHFileOperationW FO_DELETE
+[x86_64] ok   ShellExecuteExA missing file (err 2)
+[x86_64] ok   hInstApp SE_ERR_FNF (2)
+[x86_64] ok   ShellExecuteExW missing program
+[x86_64] shell32_fileop: 0 failures
+shell32_fileop: x86_64 ok (19 checks)
+[i686] ok   FO_COPY one file
+[i686] ok   FO_COPY two files into a directory
+[i686] ok   FO_COPY two files to a new directory
+[i686] ok   FO_COPY with FOF_MULTIDESTFILES
+[i686] ok   FO_COPY a directory tree
+[i686] ok   FO_MOVE into a directory
+[i686] ok   FO_MOVE to a new name
+[i686] ok   FO_RENAME
+[i686] ok   FO_MOVE a directory tree
+[i686] ok   FO_DELETE two files
+[i686] ok   FO_DELETE of a wildcard with FOF_FILESONLY keeps directories
+[i686] ok   FO_COPY of a wildcard (no case)
+[i686] ok   FO_DELETE a directory tree
+[i686] ok   FO_DELETE of a missing file fails
+[i686] ok   SHFileOperationW FO_COPY
+[i686] ok   SHFileOperationW FO_DELETE
+[i686] ok   ShellExecuteExA missing file (err 2)
+[i686] ok   hInstApp SE_ERR_FNF (2)
+[i686] ok   ShellExecuteExW missing program
+[i686] shell32_fileop: 0 failures
+shell32_fileop: i686 ok (19 checks)
+shell32_fileop: PASS

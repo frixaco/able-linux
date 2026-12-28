@@ -1,0 +1,9 @@
+/usr/bin/ld: /tmp/anywin.cCxlNt/runtime.o: in function `audio_available':
+/tmp/src74/runtime/winmm.c:215:(.text.audio_available+0x70): warning: Using 'dlopen' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+/usr/bin/ld: /tmp/anywin.cCxlNt/runtime.o: note: the message above does not take linker garbage collection into account
+anywin: /tmp/src74/todo.exe -> /tmp/src74/build/todo (108 imports, 0 unimplemented, 0 dlls)
+WINDOW=2097154
+X=50
+Y=50
+WIDTH=800
+HEIGHT=650

@@ -1,0 +1,33 @@
+ok WSAStartup
+ok socket
+ok getsockopt(SO_EXCLUSIVEADDRUSE) before setting
+ok SO_EXCLUSIVEADDRUSE defaults to 0
+ok setsockopt(SO_EXCLUSIVEADDRUSE) is accepted
+ok getsockopt(SO_EXCLUSIVEADDRUSE) is accepted
+ok SO_EXCLUSIVEADDRUSE reads back set after enabling it
+ok bind after the option
+ok getsockname returns the bound port
+ok listen
+ok socket client
+ok connect
+ok accept
+ok send
+ok recv
+ok a second bind is refused
+ok the second bind reports WSAEADDRINUSE
+ok SO_REUSEADDR is accepted
+ok exclusive after reuse is refused with WSAEINVAL
+ok the refused exclusive option did not stick
+ok exclusive is accepted first
+ok reuse after exclusive is refused with WSAEINVAL
+ok the refused reuse option did not stick
+ok a FALSE after TRUE is accepted
+ok the FALSE did not clear exclusivity
+ok exclusive on the first of many
+ok a FALSE on another socket is accepted
+ok the first socket still reads back exclusive
+ok the other socket reads back not exclusive
+ok a FALSE on an invalid socket is an error
+ok getsockopt on an invalid socket is an error
+net_exclusive: ok
+net_exclusive: ok

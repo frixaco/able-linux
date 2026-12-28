@@ -1,0 +1,20 @@
+ok   dialog created
+FAIL MapDialogRect 100x100 DLU -> 150x163 px (MulDiv rounding) (line 79)
+ok   CheckRadioButton selects A2 only
+ok   mouse click on A3 clears A2 (earlier radio of group)
+ok   BN_CLICKED sent once for A3
+ok   BM_CLICK on A1 leaves exactly one checked
+ok   BS_RADIOBUTTON (manual) click does not change the group
+ok   groups are independent (A unchanged by B clicks)
+ok   Down arrow moves and checks C2
+ok   Down arrow wraps inside group C
+ok   Up arrow wraps inside group C
+ok   Right arrow stays inside group A
+ok   CheckRadioButton on manual radios
+ok   WM_GETDLGCODE reports DLGC_RADIOBUTTON for auto radio
+ok   Tab from A1 goes to the checked radio of group A (A2)
+ok   Tab from group A goes to the checked radio of group B (B2)
+ok   Tab stop of group C is the checked radio C2
+ok   Tab after C2 goes to OK
+core_radio: 1 failures
+core_radio: FAIL (exit 1)

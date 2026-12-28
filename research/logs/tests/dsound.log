@@ -1,0 +1,10 @@
+  ok   x86-64 output is a static ELF
+  ok   p64 (113 checks)
+  ok   p64ord (113 checks)
+  ok   p64dyn_no_server (113 checks)
+  skip the dynamic run with a sound server (no server)
+  ok   audio resumes after the playback queue drains
+  ok   p32 (113 checks)
+  ok   p32ord (113 checks)
+  ok   p32dyn_no_server (113 checks)
+dsound: ok

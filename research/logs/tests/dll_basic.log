@@ -1,0 +1,18 @@
+PASS static: DllMain order, thread notifications, detach at exit
+PASS static: exit code 0
+PASS dynamic: LoadLibrary/GetProcAddress/forwarders/FreeLibrary
+PASS dynamic: exit code 0
+PASS computed name: "foo.dll" is not a literal in the exe
+PASS computed name, bundled: loads and runs
+PASS computed name, bundled: exit code 0
+PASS computed name, not bundled: LoadLibrary returns NULL with 126
+PASS computed name, not bundled: STRICT logs the module name
+PASS computed name, not bundled: exit code 0
+PASS sibling bundles resolve distinct paths after relocation
+PASS implicit discovery keeps built-in DLLs
+PASS explicit bundle resolves both imports and GetProcAddress
+PASS ShellExecuteEx waits for a bundled child with the same runtime override
+PASS compact bundle fits the one-page Linux program header limit
+PASS compact bundle runs directly
+PASS compact bundle preserves DLL imports and notifications
+PASS compact DLL code is executable and not writable after reloading

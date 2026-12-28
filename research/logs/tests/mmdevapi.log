@@ -1,0 +1,18 @@
+ok CoInitializeEx
+ok CoCreateInstance(LOCAL_SERVER only) -> REGDB_E_CLASSNOTREG
+ok CoCreateInstance(aggregated) -> CLASS_E_NOAGGREGATION
+ok CoCreateInstance(IID_IAudioClient) -> E_NOINTERFACE
+ok CoCreateInstance(IID_IUnknown)
+ok CoCreateInstance(MMDeviceEnumerator)
+ok static: GetDefaultAudioEndpoint -> E_NOTFOUND
+ok static: render collection is empty
+ok static: Item(0) of an empty collection -> E_INVALIDARG
+mmdevapi: ok
+ok CoInitializeEx
+ok CoCreateInstance(LOCAL_SERVER only) -> REGDB_E_CLASSNOTREG
+ok CoCreateInstance(aggregated) -> CLASS_E_NOAGGREGATION
+ok CoCreateInstance(IID_IAudioClient) -> E_NOINTERFACE
+ok CoCreateInstance(IID_IUnknown)
+ok CoCreateInstance(MMDeviceEnumerator)
+mmdevapi: no render endpoint (no sound server)
+mmdevapi: SKIP (static part ok; no sound server for the dynamic part)

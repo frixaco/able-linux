@@ -1,0 +1,8 @@
+[anywin] LoadLibrary: module not found: libssl-3-x64.dll
+[anywin] LoadLibrary: module not found: libssl-3.dll
+[anywin] LoadLibrary: module not found: libssl.dll
+[anywin] LoadLibrary: module not found: libcrypto-3-x64.dll
+[anywin] LoadLibrary: module not found: libcrypto-3.dll
+[anywin] LoadLibrary: module not found: libcrypto.dll
+dll_gaps_probe: ok (0 failures)
+win32_dll_gaps: ok (123 checks)

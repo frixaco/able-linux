@@ -1,0 +1,12 @@
+PASS a: --list exits 0 with a 32-bit DLL next to the exe
+PASS a: the file is noted on stderr
+PASS a: no abort on the machine type
+PASS a: the import is listed as missing
+PASS b: --list exits 0 with an x86-64 DLL
+PASS b: no note for a usable DLL
+PASS b: the import is bundled
+PASS c: --list exits 0 with both copies
+PASS c: the x86-64 copy is used
+PASS c: relink succeeds
+PASS c: the relinked program calls the 64-bit bad_value
+dll_wrong_arch: PASS

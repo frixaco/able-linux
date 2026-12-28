@@ -1,0 +1,79 @@
+ok 1: CreateNamedPipeA(FILE_FLAG_OVERLAPPED)
+ok 1: ConnectNamedPipe with no client: FALSE, ERROR_IO_PENDING
+ok 1: client CreateFileA connects
+ok 1: connect event signaled within 5 s
+ok 1: GetOverlappedResult succeeds after the connect
+ok 1: client writes the message
+ok 1: server reads the client's bytes
+ok 2: CreateNamedPipeA(FILE_FLAG_OVERLAPPED) for a client that connects first
+ok 2: client CreateFileA connects first
+ok 2: ConnectNamedPipe, client waiting: ERROR_PIPE_CONNECTED (535)
+ok 2: client writes the message
+ok 2: server reads the client's bytes
+ok 3: CreateNamedPipeA(FILE_FLAG_OVERLAPPED) for a cancelled connect
+ok 3: ConnectNamedPipe pending before the cancel
+ok 3: CancelIoEx of the pending connect
+ok 3: GetOverlappedResult after cancel: ERROR_OPERATION_ABORTED (995)
+ok 4: CreateNamedPipeA(FILE_FLAG_OVERLAPPED) for reconnect
+ok 4: first ConnectNamedPipe pending
+ok 4: first client connects, connect completes
+ok 4 first: client writes the message
+ok 4 first: server reads the client's bytes
+ok 4: DisconnectNamedPipe after the first connection
+ok 4: second ConnectNamedPipe pending after disconnect
+ok 4: second client connects, connect completes
+ok 4: GetOverlappedResult after the second connect
+ok 4 second: client writes the message
+ok 4 second: server reads the client's bytes
+ok 5: CreateNamedPipeA(FILE_FLAG_OVERLAPPED) for the completion port
+ok 5: CreateIoCompletionPort associates the pipe
+ok 5: ConnectNamedPipe pending on the port
+ok 5: client CreateFileA connects
+ok 5: GetQueuedCompletionStatus returns the connect's OVERLAPPED within 5 s
+ok 5: the packet carries the completion key
+ok 5: GetOverlappedResult succeeds after the packet
+ok 6: CreateNamedPipeA(blocking)
+ok 6: client CreateFileA connects first
+ok 6: ConnectNamedPipe with client waiting: FALSE, ERROR_PIPE_CONNECTED
+ok 6 sync: client writes the message
+ok 6 sync: server reads the client's bytes
+ok 7: CreateNamedPipeA(FILE_FLAG_OVERLAPPED)
+ok 7: client CreateFileA connects
+ok connected pair: connect completes
+ok 7: overlapped ReadFile with no data: FALSE, ERROR_IO_PENDING
+ok 7: client writes the message
+ok 7: read completes and signals hEvent
+ok 7: GetOverlappedResult returns the bytes
+ok 7: OVERLAPPED status and byte count
+ok 8: CreateNamedPipeA(FILE_FLAG_OVERLAPPED)
+ok 8: client CreateFileA connects
+ok connected pair: connect completes
+ok 8: overlapped ReadFile pending before the cancel
+ok 8: CancelIoEx of the pending read
+ok 8: cancelled read: ERROR_OPERATION_ABORTED (995)
+ok 8: OVERLAPPED Internal is STATUS_CANCELLED
+ok 9: CreateNamedPipeA(FILE_FLAG_OVERLAPPED)
+ok 9: client CreateFileA connects
+ok connected pair: connect completes
+ok 9: CreateIoCompletionPort associates the pipe for a write
+FAIL 9: write fitting the empty pipe completes immediately (error 997)
+ok 9: completion packet carries the write's OVERLAPPED, key and byte count
+ok 9: write completes with all bytes
+ok 9: client reads the written bytes
+ok 9: skip immediate packets
+FAIL 9: second write completes immediately (error 997)
+ok 9: second message received
+ok 9: no completion packet for immediate success in skip mode
+ok 9: overlapped WriteFile returns ERROR_IO_PENDING
+ok 9: complete pending write in order
+FAIL 9: pending write still posts a completion in skip mode (error 258)
+ok 10: CreateNamedPipeA(FILE_FLAG_OVERLAPPED)
+ok 10: client CreateFileA connects
+ok connected pair: connect completes
+ok 10: CreateIoCompletionPort associates the pipe for a read
+ok 10: overlapped ReadFile pending on the port
+ok 10: client writes
+FAIL 10: completion packet carries the read's OVERLAPPED, key and byte count (error 258)
+ok 10: read data matches the client's bytes
+done fails=4
+k32_pipe_overlapped: FAILED (exit 1)

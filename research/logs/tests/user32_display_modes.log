@@ -1,0 +1,2 @@
+user32_display_modes[x86_64]: ok (19 checks + 3 X checks)
+user32_display_modes[i686]: ok (19 checks + 3 X checks)

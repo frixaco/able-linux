@@ -1,0 +1,28 @@
+/tmp/src74/tests/bcrypt_probe.c: In function 'test_hashes':
+/tmp/src74/tests/bcrypt_probe.c:179:23: error: 'BCRYPT_SHA256_ALG_HANDLE' undeclared (first use in this function); did you mean 'BCRYPT_ALG_HANDLE'?
+  179 |     check(!BCryptHash(BCRYPT_SHA256_ALG_HANDLE, NULL, 0, (PUCHAR) "abc", 3, out, 32) &&
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~
+      |                       BCRYPT_ALG_HANDLE
+/tmp/src74/tests/bcrypt_probe.c:179:23: note: each undeclared identifier is reported only once for each function it appears in
+/tmp/src74/tests/bcrypt_probe.c:195:22: error: 'BCRYPT_HMAC_SHA512_ALG_HANDLE' undeclared (first use in this function)
+  195 |     check(BCryptHash(BCRYPT_HMAC_SHA512_ALG_HANDLE, (PUCHAR) "Jefe", 4, (PUCHAR) "what do ya want for nothing?", 28, out2, 0) != 0,
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/src74/tests/bcrypt_probe.c: In function 'test_aes':
+/tmp/src74/tests/bcrypt_probe.c:361:39: error: 'BCRYPT_AES_ECB_ALG_HANDLE' undeclared (first use in this function); did you mean 'BCRYPT_SECRET_HANDLE'?
+  361 |     check(!BCryptGenerateSymmetricKey(BCRYPT_AES_ECB_ALG_HANDLE, &key, NULL, 0, k33, 33, 0) &&
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                       BCRYPT_SECRET_HANDLE
+/tmp/src74/tests/bcrypt_probe.c:372:39: error: 'BCRYPT_AES_GCM_ALG_HANDLE' undeclared (first use in this function); did you mean 'BCRYPT_ALG_HANDLE'?
+  372 |     check(!BCryptGenerateSymmetricKey(BCRYPT_AES_GCM_ALG_HANDLE, &key, NULL, 0, k16, 16, 0) &&
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                       BCRYPT_ALG_HANDLE
+/tmp/src74/tests/bcrypt_probe.c: In function 'test_misc':
+/tmp/src74/tests/bcrypt_probe.c:576:28: error: 'BCRYPT_RNG_ALG_HANDLE' undeclared (first use in this function); did you mean 'BCRYPT_ALG_HANDLE'?
+  576 |     check(!BCryptGenRandom(BCRYPT_RNG_ALG_HANDLE, a, 32, 0), "RNG pseudo-handle");
+      |                            ^~~~~~~~~~~~~~~~~~~~~
+      |                            BCRYPT_ALG_HANDLE
+/tmp/src74/tests/bcrypt_probe.c:584:28: error: 'BCRYPT_AES_CBC_ALG_HANDLE' undeclared (first use in this function); did you mean 'BCRYPT_ALG_HANDLE'?
+  584 |     check(BCryptCreateHash(BCRYPT_AES_CBC_ALG_HANDLE, (BCRYPT_HASH_HANDLE *)&alg, NULL, 0, NULL, 0, 0) == ST_NOT_SUPPORTED,
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |                            BCRYPT_ALG_HANDLE
+bcrypt: mingw compile failed

@@ -1,0 +1,57 @@
+[x86_64] ok   window
+[x86_64] ok   no properties: -1
+[x86_64] ok   EnumPropsA visits 3 (3)
+[x86_64] ok   strings and the integer atom (2 1)
+[x86_64] ok   EnumPropsExW lParam 0x1234
+[x86_64] ok   callback removed its property
+[x86_64] ok   FALSE stops the enumeration
+[x86_64] ok   EnumPropsExA returns the last result
+[x86_64] ok   invalid window: -1
+[x86_64] ok   EnumThreadWindows returns TRUE
+[x86_64] ok   this thread's top-level windows (2)
+[x86_64] ok   no child, message-only or other thread's window
+[x86_64] ok   other thread's window
+[x86_64] ok   thread without windows: FALSE
+[x86_64] ok   callback FALSE stops: FALSE
+[x86_64] ok   no region: ERROR
+[x86_64] ok   SetWindowRgn rectangle
+[x86_64] ok   GetWindowRgn SIMPLEREGION
+[x86_64] ok   copied region 5,6-105,56
+[x86_64] ok   GetWindowRgnBox
+[x86_64] ok   SetWindowRgn two rectangles
+[x86_64] ok   GetWindowRgn COMPLEXREGION
+[x86_64] ok   box of the complex region
+[x86_64] ok   empty region: NULLREGION
+[x86_64] ok   SetWindowRgn NULL removes it
+[x86_64] ok   invalid window: ERROR
+[x86_64] user32_wndenum: 0 failures
+user32_wndenum: x86_64 ok (26 checks)
+[i686] ok   window
+[i686] ok   no properties: -1
+[i686] ok   EnumPropsA visits 3 (3)
+[i686] ok   strings and the integer atom (2 1)
+[i686] ok   EnumPropsExW lParam 0x1234
+[i686] ok   callback removed its property
+[i686] ok   FALSE stops the enumeration
+[i686] ok   EnumPropsExA returns the last result
+[i686] ok   invalid window: -1
+[i686] ok   EnumThreadWindows returns TRUE
+[i686] ok   this thread's top-level windows (2)
+[i686] ok   no child, message-only or other thread's window
+[i686] ok   other thread's window
+[i686] ok   thread without windows: FALSE
+[i686] ok   callback FALSE stops: FALSE
+[i686] ok   no region: ERROR
+[i686] ok   SetWindowRgn rectangle
+[i686] ok   GetWindowRgn SIMPLEREGION
+[i686] ok   copied region 5,6-105,56
+[i686] ok   GetWindowRgnBox
+[i686] ok   SetWindowRgn two rectangles
+[i686] ok   GetWindowRgn COMPLEXREGION
+[i686] ok   box of the complex region
+[i686] ok   empty region: NULLREGION
+[i686] ok   SetWindowRgn NULL removes it
+[i686] ok   invalid window: ERROR
+[i686] user32_wndenum: 0 failures
+user32_wndenum: i686 ok (26 checks)
+user32_wndenum: PASS

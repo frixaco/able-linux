@@ -1,0 +1,7 @@
+---- as started
+start nice 0, lowest nice 20
+failures=0
+---- prlimit --nice=0 --
+start nice 0, lowest nice 20
+failures=0
+k32_thread_priority: ok (126 checks)

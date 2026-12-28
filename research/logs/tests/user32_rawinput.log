@@ -1,0 +1,40 @@
+  ok   registration and device queries
+  ok   raw left button down
+  ok   raw left button up
+  ok   legacy WM_LBUTTONDOWN kept
+  ok   raw key down (A)
+  ok   raw key up (A)
+  ok   GetRawInputBuffer drains queued records
+  ok   GetRawInputBuffer insufficient buffer
+  ok   RIDEV_NOLEGACY stops WM_KEYDOWN / WM_CHAR
+  FAIL clipped relative motion: clip sum 0 0 cursor 201 151
+  ok   clean exit
+user32_rawinput: FAIL (log: /tmp/src74/build/user32_rawinput.log)
+ok INPUTSINK without a window rejected
+ok wrong structure size rejected
+ok RegisterRawInputDevices mouse + keyboard
+ok registered count
+ok registered devices
+ok device count
+ok device list
+ok mouse device info
+ok keyboard device name length
+ok unknown raw input handle rejected
+ready fails=0
+raw mouse buttons=0x1 data=0 wparam=0
+buffer drained 1
+raw mouse buttons=0x2 data=0 wparam=0
+legacy click 100 100
+raw key make=0x1e vk=0x41 flags=0 msg=0x100
+raw key make=0x1e vk=0x41 flags=1 msg=0x101
+raw key make=0x2f vk=0x56 flags=0 msg=0x100
+ok GetRawInputBuffer rejects a tiny buffer
+raw key make=0x2f vk=0x56 flags=1 msg=0x101
+raw key make=0x2e vk=0x43 flags=0 msg=0x100
+ok ClipCursor tiny rectangle
+clipped
+raw key make=0x2e vk=0x43 flags=1 msg=0x101
+raw key make=0x10 vk=0x51 flags=0 msg=0x100
+clip sum 0 0 cursor 201 151
+exit rc=0 fails=0
+EXIT=0

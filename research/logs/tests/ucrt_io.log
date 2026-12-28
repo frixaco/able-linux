@@ -1,0 +1,21 @@
+/tmp/src74/tests/ucrt_io_probe.c: In function 'test_startup':
+/tmp/src74/tests/ucrt_io_probe.c:43:11: error: implicit declaration of function '_get_wide_winmain_command_line' [-Wimplicit-function-declaration]
+   43 |     CHECK(_get_wide_winmain_command_line() && wcsstr(_get_wide_winmain_command_line(), L"one \"two words\""));
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/src74/tests/ucrt_io_probe.c:27:15: note: in definition of macro 'CHECK'
+   27 |         if (!(c)) {                                                                                      \
+      |               ^
+/tmp/src74/tests/ucrt_io_probe.c:43:54: error: passing argument 1 of 'wcsstr' makes pointer from integer without a cast [-Wint-conversion]
+   43 |     CHECK(_get_wide_winmain_command_line() && wcsstr(_get_wide_winmain_command_line(), L"one \"two words\""));
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                                      |
+      |                                                      int
+/tmp/src74/tests/ucrt_io_probe.c:27:15: note: in definition of macro 'CHECK'
+   27 |         if (!(c)) {                                                                                      \
+      |               ^
+In file included from /usr/share/mingw-w64/include/io.h:10,
+                 from /usr/share/mingw-w64/include/fcntl.h:8,
+                 from /tmp/src74/tests/ucrt_io_probe.c:6:
+/usr/share/mingw-w64/include/string.h:146:56: note: expected 'const wchar_t *' {aka 'const short unsigned int *'} but argument is of type 'int'
+  146 |   _CONST_RETURN wchar_t *__cdecl wcsstr(const wchar_t *_Str,const wchar_t *_SubStr);
+      |                                         ~~~~~~~~~~~~~~~^~~~

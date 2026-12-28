@@ -1,0 +1,8 @@
+ok nominal menu height stays fixed
+ok padded menu reserves its rendered height
+ok padded menu item rectangle
+user32_menubar: x86_64 ok (25 checks and the interaction)
+ok nominal menu height stays fixed
+ok padded menu reserves its rendered height
+ok padded menu item rectangle
+user32_menubar: i686 ok (25 checks and the interaction)

@@ -1,0 +1,199 @@
+ok rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok rgb8: robust (314 truncations rejected, 504 mutations, 5 still decoded)
+FAIL rgb16: 1971 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok rgb16: chunk rules (signature, critical/ancillary, CRC)
+ok rgb16: robust (312 truncations rejected, 504 mutations, 2 still decoded)
+ok rgba8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok rgba8: chunk rules (signature, critical/ancillary, CRC)
+ok rgba8: robust (314 truncations rejected, 504 mutations, 1 still decoded)
+FAIL rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok rgba16: robust (313 truncations rejected, 504 mutations, 1 still decoded)
+ok gray8: exact 61x37, pixel_format 00030803, palette 256, dpi 0.00 x 0.00, 1 IDAT
+ok gray8: chunk rules (signature, critical/ancillary, CRC)
+ok gray8: robust (300 truncations rejected, 504 mutations, 18 still decoded)
+FAIL gray16: 1142 of 2257 pixels differ, first at 0: got FFBDBDBD want FFBCBCBC
+ok gray16: chunk rules (signature, critical/ancillary, CRC)
+ok gray16: robust (309 truncations rejected, 504 mutations, 5 still decoded)
+ok gray4: exact 61x37, pixel_format 00030803, palette 256, dpi 0.00 x 0.00, 1 IDAT
+ok gray4: chunk rules (signature, critical/ancillary, CRC)
+ok gray4: robust (326 truncations rejected, 504 mutations, 35 still decoded)
+ok gray2: exact 61x37, pixel_format 00030803, palette 256, dpi 0.00 x 0.00, 1 IDAT
+ok gray2: chunk rules (signature, critical/ancillary, CRC)
+ok gray2: robust (286 truncations rejected, 504 mutations, 65 still decoded)
+ok gray1: exact 61x37, pixel_format 00030803, palette 256, dpi 0.00 x 0.00, 1 IDAT
+ok gray1: chunk rules (signature, critical/ancillary, CRC)
+ok gray1: robust (253 truncations rejected, 504 mutations, 169 still decoded)
+ok ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok ga8: chunk rules (signature, critical/ancillary, CRC)
+ok ga8: robust (315 truncations rejected, 504 mutations, 8 still decoded)
+FAIL ga16: 1606 of 2257 pixels differ, first at 0: got FFBDBDBD want FFBCBCBC
+ok ga16: chunk rules (signature, critical/ancillary, CRC)
+ok ga16: robust (310 truncations rejected, 504 mutations, 5 still decoded)
+ok pal8: exact 61x37, pixel_format 00030803, palette 200, dpi 0.00 x 0.00, 1 IDAT
+ok pal8: chunk rules (signature, critical/ancillary, CRC)
+ok pal8: robust (310 truncations rejected, 504 mutations, 37 still decoded)
+FAIL pal4: fixture IHDR is depth 8 color type 3, wanted 4/3
+FAIL pal2: fixture IHDR is depth 4 color type 3, wanted 2/3
+FAIL pal1: fixture IHDR is depth 2 color type 3, wanted 1/3
+ok pal8a: exact 61x37, pixel_format 00030803, palette 38, dpi 0.00 x 0.00, 1 IDAT
+ok pal8a: chunk rules (signature, critical/ancillary, CRC)
+ok pal8a: robust (311 truncations rejected, 504 mutations, 44 still decoded)
+ok pal4a: exact 61x37, pixel_format 00030402, palette 13, dpi 0.00 x 0.00, 1 IDAT
+ok pal4a: chunk rules (signature, critical/ancillary, CRC)
+ok pal4a: robust (289 truncations rejected, 504 mutations, 72 still decoded)
+ok gray8key: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok gray8key: chunk rules (signature, critical/ancillary, CRC)
+ok gray8key: robust (333 truncations rejected, 504 mutations, 52 still decoded)
+ok gray16key: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok gray16key: chunk rules (signature, critical/ancillary, CRC)
+ok gray16key: robust (294 truncations rejected, 504 mutations, 57 still decoded)
+ok rgb8key: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok rgb8key: chunk rules (signature, critical/ancillary, CRC)
+ok rgb8key: robust (319 truncations rejected, 504 mutations, 31 still decoded)
+ok rgb16key: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok rgb16key: chunk rules (signature, critical/ancillary, CRC)
+ok rgb16key: robust (300 truncations rejected, 504 mutations, 27 still decoded)
+ok adam_rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8: robust (311 truncations rejected, 504 mutations, 7 still decoded)
+FAIL adam_rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok adam_rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgba16: robust (312 truncations rejected, 504 mutations, 1 still decoded)
+FAIL adam_pal4: fixture IHDR is depth 8 color type 3, wanted 4/3
+ok adam_gray1: exact 61x37, pixel_format 00030803, palette 256, dpi 0.00 x 0.00, 1 IDAT
+ok adam_gray1: chunk rules (signature, critical/ancillary, CRC)
+ok adam_gray1: robust (253 truncations rejected, 504 mutations, 169 still decoded)
+ok adam_ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_ga8: chunk rules (signature, critical/ancillary, CRC)
+ok adam_ga8: robust (316 truncations rejected, 504 mutations, 4 still decoded)
+ok adam_rgb8_1x1: exact 1x1, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_1x1: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_1x1: robust (300 truncations rejected, 504 mutations, 197 still decoded)
+ok plain_rgb8_1x1: exact 1x1, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_1x1: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_1x1: robust (300 truncations rejected, 504 mutations, 197 still decoded)
+ok adam_rgb8_2x1: exact 2x1, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_2x1: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_2x1: robust (304 truncations rejected, 504 mutations, 187 still decoded)
+ok plain_rgb8_2x1: exact 2x1, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_2x1: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_2x1: robust (303 truncations rejected, 504 mutations, 180 still decoded)
+ok adam_rgb8_1x3: exact 1x3, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_1x3: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_1x3: robust (308 truncations rejected, 504 mutations, 176 still decoded)
+ok plain_rgb8_1x3: exact 1x3, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_1x3: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_1x3: robust (308 truncations rejected, 504 mutations, 176 still decoded)
+ok adam_rgb8_3x2: exact 3x2, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_3x2: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_3x2: robust (318 truncations rejected, 504 mutations, 166 still decoded)
+ok plain_rgb8_3x2: exact 3x2, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_3x2: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_3x2: robust (317 truncations rejected, 504 mutations, 161 still decoded)
+ok adam_rgb8_5x7: exact 5x7, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_5x7: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_5x7: robust (265 truncations rejected, 504 mutations, 115 still decoded)
+ok plain_rgb8_5x7: exact 5x7, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_5x7: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_5x7: robust (262 truncations rejected, 504 mutations, 124 still decoded)
+ok adam_rgb8_8x8: exact 8x8, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_8x8: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_8x8: robust (309 truncations rejected, 504 mutations, 86 still decoded)
+ok plain_rgb8_8x8: exact 8x8, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_8x8: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_8x8: robust (306 truncations rejected, 504 mutations, 88 still decoded)
+ok adam_rgb8_9x9: exact 9x9, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok adam_rgb8_9x9: chunk rules (signature, critical/ancillary, CRC)
+ok adam_rgb8_9x9: robust (337 truncations rejected, 504 mutations, 70 still decoded)
+ok plain_rgb8_9x9: exact 9x9, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok plain_rgb8_9x9: chunk rules (signature, critical/ancillary, CRC)
+ok plain_rgb8_9x9: robust (332 truncations rejected, 504 mutations, 73 still decoded)
+FAIL many_idat: 104413 of 120000 pixels differ, first at 1: got FFFB005B want FFFA005B
+ok many_idat: chunk rules (signature, critical/ancillary, CRC)
+ok many_idat: robust (312 truncations rejected, 504 mutations, 0 still decoded)
+ok noise8: exact 300x200, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 6 IDAT
+ok noise8: chunk rules (signature, critical/ancillary, CRC)
+ok noise8: robust (312 truncations rejected, 504 mutations, 1 still decoded)
+ok many_idat_noise: exact 200x200, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 5 IDAT
+ok many_idat_noise: chunk rules (signature, critical/ancillary, CRC)
+ok many_idat_noise: robust (312 truncations rejected, 504 mutations, 0 still decoded)
+ok flat8: exact 512x512, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok flat8: chunk rules (signature, critical/ancillary, CRC)
+ok flat8: robust (312 truncations rejected, 504 mutations, 19 still decoded)
+ok flat_pal1: exact 700x300, pixel_format 00030101, palette 1, dpi 0.00 x 0.00, 1 IDAT
+ok flat_pal1: chunk rules (signature, critical/ancillary, CRC)
+ok flat_pal1: robust (303 truncations rejected, 504 mutations, 139 still decoded)
+ok stored: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok stored: chunk rules (signature, critical/ancillary, CRC)
+ok stored: robust (312 truncations rejected, 504 mutations, 7 still decoded)
+ok stored_big: exact 400x300, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 11 IDAT
+ok stored_big: chunk rules (signature, critical/ancillary, CRC)
+ok stored_big: robust (312 truncations rejected, 504 mutations, 0 still decoded)
+ok fixed: exact 200x100, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok fixed: chunk rules (signature, critical/ancillary, CRC)
+ok fixed: robust (312 truncations rejected, 504 mutations, 2 still decoded)
+ok huffonly: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok huffonly: chunk rules (signature, critical/ancillary, CRC)
+ok huffonly: robust (314 truncations rejected, 504 mutations, 5 still decoded)
+ok rle: exact 200x100, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok rle: chunk rules (signature, critical/ancillary, CRC)
+ok rle: robust (311 truncations rejected, 504 mutations, 3 still decoded)
+ok filter0_rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter0_rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok filter0_rgb8: robust (314 truncations rejected, 504 mutations, 5 still decoded)
+FAIL filter0_rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok filter0_rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok filter0_rgba16: robust (313 truncations rejected, 504 mutations, 1 still decoded)
+FAIL filter0_pal2: fixture IHDR is depth 4 color type 3, wanted 2/3
+ok filter0_ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter0_ga8: chunk rules (signature, critical/ancillary, CRC)
+ok filter0_ga8: robust (315 truncations rejected, 504 mutations, 8 still decoded)
+ok filter1_rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter1_rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok filter1_rgb8: robust (309 truncations rejected, 504 mutations, 3 still decoded)
+FAIL filter1_rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok filter1_rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok filter1_rgba16: robust (311 truncations rejected, 504 mutations, 0 still decoded)
+FAIL filter1_pal2: fixture IHDR is depth 4 color type 3, wanted 2/3
+ok filter1_ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter1_ga8: chunk rules (signature, critical/ancillary, CRC)
+ok filter1_ga8: robust (314 truncations rejected, 504 mutations, 1 still decoded)
+ok filter2_rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter2_rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok filter2_rgb8: robust (309 truncations rejected, 504 mutations, 3 still decoded)
+FAIL filter2_rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok filter2_rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok filter2_rgba16: robust (311 truncations rejected, 504 mutations, 0 still decoded)
+FAIL filter2_pal2: fixture IHDR is depth 4 color type 3, wanted 2/3
+ok filter2_ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter2_ga8: chunk rules (signature, critical/ancillary, CRC)
+ok filter2_ga8: robust (314 truncations rejected, 504 mutations, 1 still decoded)
+ok filter3_rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter3_rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok filter3_rgb8: robust (309 truncations rejected, 504 mutations, 3 still decoded)
+FAIL filter3_rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok filter3_rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok filter3_rgba16: robust (311 truncations rejected, 504 mutations, 0 still decoded)
+FAIL filter3_pal2: fixture IHDR is depth 4 color type 3, wanted 2/3
+ok filter3_ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter3_ga8: chunk rules (signature, critical/ancillary, CRC)
+ok filter3_ga8: robust (314 truncations rejected, 504 mutations, 1 still decoded)
+ok filter4_rgb8: exact 61x37, pixel_format 00021808, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter4_rgb8: chunk rules (signature, critical/ancillary, CRC)
+ok filter4_rgb8: robust (309 truncations rejected, 504 mutations, 3 still decoded)
+FAIL filter4_rgba16: 2106 of 2257 pixels differ, first at 1: got FF7FE06C want FF7EDF6B
+ok filter4_rgba16: chunk rules (signature, critical/ancillary, CRC)
+ok filter4_rgba16: robust (311 truncations rejected, 504 mutations, 0 still decoded)
+FAIL filter4_pal2: fixture IHDR is depth 4 color type 3, wanted 2/3
+ok filter4_ga8: exact 61x37, pixel_format 0026200A, palette 0, dpi 0.00 x 0.00, 1 IDAT
+ok filter4_ga8: chunk rules (signature, critical/ancillary, CRC)
+ok filter4_ga8: robust (314 truncations rejected, 504 mutations, 1 still decoded)
+ok dpi_inch: exact 61x37, pixel_format 00021808, palette 0, dpi 300.00 x 149.99, 1 IDAT
+ok dpi_inch: chunk rules (signature, critical/ancillary, CRC)
+ok dpi_inch: robust (315 truncations rejected, 504 mutations, 4 still decoded)
+ok dpi_cm: exact 61x37, pixel_format 00021808, palette 0, dpi 299.72 x 149.86, 1 IDAT
+ok dpi_cm: chunk rules (signature, critical/ancillary, CRC)
+ok dpi_cm: robust (315 truncations rejected, 504 mutations, 4 still decoded)
+gdiplus_png: FAIL (20 of 72 fixtures)

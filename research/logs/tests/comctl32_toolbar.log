@@ -1,0 +1,165 @@
+[x86_64] ok   main window
+[x86_64] ok   CreateWindowEx(ToolbarWindow32)
+[x86_64] ok   TB_SETEXTENDEDSTYLE
+[x86_64] ok   image list with four images
+[x86_64] ok   TB_SETIMAGELIST returns the previous (none)
+[x86_64] ok   TB_GETIMAGELIST
+[x86_64] ok   TB_ADDSTRINGW returns the first index (0)
+[x86_64] ok   TB_ADDSTRINGA appends
+[x86_64] ok   TB_ADDBUTTONSW
+[x86_64] ok   TB_BUTTONCOUNT 7
+[x86_64] ok   TB_AUTOSIZE: across the top of the parent (0,0,500,44)
+[x86_64] ok   height fits the buttons with text (44)
+[x86_64] ok   TB_GETBUTTONSIZE 40x38
+[x86_64] ok   TB_GETITEMRECT
+[x86_64] ok   button 0 has the button size
+[x86_64] ok   separator next, about 8 wide (8)
+[x86_64] ok   check button after the separator
+[x86_64] ok   TB_GETRECT by command id
+[x86_64] ok   dropdown button is wider (arrow part) (51)
+[x86_64] ok   buttons inside the client area
+[x86_64] ok   TB_HITTEST on button 2
+[x86_64] ok   TB_HITTEST on the separator is negative
+[x86_64] ok   after the parent grew the toolbar spans it (600 vs 600)
+[x86_64] ok   TB_COMMANDTOINDEX
+[x86_64] ok   TB_COMMANDTOINDEX unknown
+[x86_64] ok   TB_GETBUTTON
+[x86_64] ok   TB_GETBUTTONTEXTW from the pool
+[x86_64] ok   pointer caption copied
+[x86_64] ok   TB_GETBUTTONTEXTA
+[x86_64] ok   TB_GETBUTTONTEXTW length only
+[x86_64] ok   TB_GETBUTTONINFOW returns the index
+[x86_64] ok   TB_GETBUTTONINFOW fields (1002 1 2 0)
+[x86_64] ok   TB_SETBUTTONINFOW
+[x86_64] ok   caption changed
+[x86_64] ok   TBIF_BYINDEX
+[x86_64] ok   button 1006 starts disabled
+[x86_64] ok   TB_ENABLEBUTTON
+[x86_64] ok   TB_CHECKBUTTON
+[x86_64] ok   unchecked
+[x86_64] ok   check group: checking one unchecks the other
+[x86_64] ok   TB_GETSTATE
+[x86_64] ok   TB_SETSTATE / TB_ISBUTTONPRESSED
+[x86_64] ok   TB_GETSTATE unknown id
+[x86_64] ok   click: WM_COMMAND id 1001 from the toolbar
+[x86_64] ok   WM_COMMAND before NM_CLICK (released cmd1001 click )
+[x86_64] ok   NM_CLICK dwItemSpec is the command id (1001)
+[x86_64] ok   click checks a BTNS_CHECK button
+[x86_64] ok   second click unchecks it
+[x86_64] ok   click in a check group
+[x86_64] ok   clicking the checked group button keeps it checked
+[x86_64] ok   a disabled button sends nothing
+[x86_64] ok   pressed while the button is down
+[x86_64] ok   released elsewhere: no command, not pressed
+[x86_64] ok   TBN_DROPDOWN on the arrow (1, 1005)
+[x86_64] ok   no WM_COMMAND from the arrow
+[x86_64] ok   the button part sends WM_COMMAND
+[x86_64] ok   TB_SETHOTITEM returns the previous (-1)
+[x86_64] ok   TB_GETHOTITEM
+[x86_64] ok   TBN_HOTITEMCHANGE (1, new 1002)
+[x86_64] ok   hot item cleared
+[x86_64] ok   TB_HIDEBUTTON
+[x86_64] ok   the next button moved into the hidden one's place
+[x86_64] ok   TB_INSERTBUTTONW
+[x86_64] ok   eight buttons
+[x86_64] ok   TB_DELETEBUTTON
+[x86_64] ok   TB_CHANGEBITMAP / TB_GETBITMAP
+[x86_64] ok   NM_CUSTOMDRAW prepaint and item prepaint (1, 6)
+[x86_64] ok   button 0 shows its red image (0000ff)
+[x86_64] ok   TB_SETBUTTONSIZE
+[x86_64] ok   button size now 60x50
+[x86_64] ok   TB_AUTOSIZE follows the button height (56)
+[x86_64] ok   TB_SETPARENT returns the previous
+[x86_64] ok   autosize buttons ignore the minimum width (0..22, 22..44)
+[x86_64] ok   CreateToolbarEx
+[x86_64] ok   CreateToolbarEx sign-extends the id (ffffffffffffd8f0)
+[x86_64] ok   CreateToolbarEx adds the buttons
+[x86_64] ok   TB_ADDBITMAP made an image list of three (3)
+[x86_64] ok   CreateToolbarEx button click
+[x86_64] ok   TB_ADDBITMAP of a bitmap added before returns its index (0)
+[x86_64] ok   TB_ADDBITMAP returns the first new index (3)
+[x86_64] comctl32_toolbar: 0 failures
+comctl32_toolbar: x86_64 ok (80 checks)
+[i686] ok   main window
+[i686] ok   CreateWindowEx(ToolbarWindow32)
+[i686] ok   TB_SETEXTENDEDSTYLE
+[i686] ok   image list with four images
+[i686] ok   TB_SETIMAGELIST returns the previous (none)
+[i686] ok   TB_GETIMAGELIST
+[i686] ok   TB_ADDSTRINGW returns the first index (0)
+[i686] ok   TB_ADDSTRINGA appends
+[i686] ok   TB_ADDBUTTONSW
+[i686] ok   TB_BUTTONCOUNT 7
+[i686] ok   TB_AUTOSIZE: across the top of the parent (0,0,500,44)
+[i686] ok   height fits the buttons with text (44)
+[i686] ok   TB_GETBUTTONSIZE 40x38
+[i686] ok   TB_GETITEMRECT
+[i686] ok   button 0 has the button size
+[i686] ok   separator next, about 8 wide (8)
+[i686] ok   check button after the separator
+[i686] ok   TB_GETRECT by command id
+[i686] ok   dropdown button is wider (arrow part) (51)
+[i686] ok   buttons inside the client area
+[i686] ok   TB_HITTEST on button 2
+[i686] ok   TB_HITTEST on the separator is negative
+[i686] ok   after the parent grew the toolbar spans it (600 vs 600)
+[i686] ok   TB_COMMANDTOINDEX
+[i686] ok   TB_COMMANDTOINDEX unknown
+[i686] ok   TB_GETBUTTON
+[i686] ok   TB_GETBUTTONTEXTW from the pool
+[i686] ok   pointer caption copied
+[i686] ok   TB_GETBUTTONTEXTA
+[i686] ok   TB_GETBUTTONTEXTW length only
+[i686] ok   TB_GETBUTTONINFOW returns the index
+[i686] ok   TB_GETBUTTONINFOW fields (1002 1 2 0)
+[i686] ok   TB_SETBUTTONINFOW
+[i686] ok   caption changed
+[i686] ok   TBIF_BYINDEX
+[i686] ok   button 1006 starts disabled
+[i686] ok   TB_ENABLEBUTTON
+[i686] ok   TB_CHECKBUTTON
+[i686] ok   unchecked
+[i686] ok   check group: checking one unchecks the other
+[i686] ok   TB_GETSTATE
+[i686] ok   TB_SETSTATE / TB_ISBUTTONPRESSED
+[i686] ok   TB_GETSTATE unknown id
+[i686] ok   click: WM_COMMAND id 1001 from the toolbar
+[i686] ok   WM_COMMAND before NM_CLICK (released cmd1001 click )
+[i686] ok   NM_CLICK dwItemSpec is the command id (1001)
+[i686] ok   click checks a BTNS_CHECK button
+[i686] ok   second click unchecks it
+[i686] ok   click in a check group
+[i686] ok   clicking the checked group button keeps it checked
+[i686] ok   a disabled button sends nothing
+[i686] ok   pressed while the button is down
+[i686] ok   released elsewhere: no command, not pressed
+[i686] ok   TBN_DROPDOWN on the arrow (1, 1005)
+[i686] ok   no WM_COMMAND from the arrow
+[i686] ok   the button part sends WM_COMMAND
+[i686] ok   TB_SETHOTITEM returns the previous (-1)
+[i686] ok   TB_GETHOTITEM
+[i686] ok   TBN_HOTITEMCHANGE (1, new 1002)
+[i686] ok   hot item cleared
+[i686] ok   TB_HIDEBUTTON
+[i686] ok   the next button moved into the hidden one's place
+[i686] ok   TB_INSERTBUTTONW
+[i686] ok   eight buttons
+[i686] ok   TB_DELETEBUTTON
+[i686] ok   TB_CHANGEBITMAP / TB_GETBITMAP
+[i686] ok   NM_CUSTOMDRAW prepaint and item prepaint (1, 6)
+[i686] ok   button 0 shows its red image (0000ff)
+[i686] ok   TB_SETBUTTONSIZE
+[i686] ok   button size now 60x50
+[i686] ok   TB_AUTOSIZE follows the button height (56)
+[i686] ok   TB_SETPARENT returns the previous
+[i686] ok   autosize buttons ignore the minimum width (0..22, 22..44)
+[i686] ok   CreateToolbarEx
+[i686] ok   CreateToolbarEx sign-extends the id (ffffffffffffd8f0)
+[i686] ok   CreateToolbarEx adds the buttons
+[i686] ok   TB_ADDBITMAP made an image list of three (3)
+[i686] ok   CreateToolbarEx button click
+[i686] ok   TB_ADDBITMAP of a bitmap added before returns its index (0)
+[i686] ok   TB_ADDBITMAP returns the first new index (3)
+[i686] comctl32_toolbar: 0 failures
+comctl32_toolbar: i686 ok (80 checks)
+comctl32_toolbar: PASS

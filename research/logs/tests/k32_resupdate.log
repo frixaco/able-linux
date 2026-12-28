@@ -1,0 +1,4 @@
+k32_resupdate: x86_64 ok (338 checks)
+k32_resupdate: x86_64 rewritten exe relinked and read its resource
+k32_resupdate: i686 ok (338 checks)
+k32_resupdate: i686 rewritten exe relinked and read its resource

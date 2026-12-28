@@ -1,0 +1,89 @@
+== vulkan_1[x86-64] static ELF (no host Vulkan: clean failure)
+ok   LoadLibrary(vulkan-1.dll)
+ok   GetProcAddress(vkGetInstanceProcAddr)
+ok   vkGetInstanceProcAddr: no driver, no commands
+ok   exported global commands
+ok   no instance extensions (0)
+ok   vkCreateInstance -> VK_ERROR_INITIALIZATION_FAILED (-3)
+vulkan_probe: 6 checks, 0 failures
+== vulkan_1[x86-64] vulkan_1
+ok   LoadLibrary(vulkan-1.dll)
+ok   GetProcAddress(vkGetInstanceProcAddr)
+ok   global commands with a NULL instance
+ok   no device command without an instance
+     instance version 1.4.309
+ok   instance extensions: 13
+ok   VK_KHR_surface and VK_KHR_win32_surface offered
+ok   Linux window systems hidden
+ok   callback extensions hidden (x86-64)
+ok   short extension array: VK_INCOMPLETE
+ok   hidden extension refused (VK_ERROR_EXTENSION_NOT_PRESENT)
+ok   vkCreateInstance with VK_KHR_win32_surface -> 0
+ok   commands of hidden extensions are NULL
+ok   unknown command is NULL
+ok   vkEnumeratePhysicalDevices exported by vulkan-1.dll
+ok   physical devices: 1
+     device: llvmpipe (LLVM 19.1.7, 256 bits)
+ok   callee-saved registers (rbx rbp rsi rdi r12-r15 xmm6-15) kept across a call
+ok   graphics queue family 0
+ok   vkGetPhysicalDeviceWin32PresentationSupportKHR
+ok   vkCreateDevice -> 0
+ok   device commands through vkGetDeviceProcAddr
+ok   no instance command from vkGetDeviceProcAddr
+ok   two images with memory
+ok   host-visible read-back buffer
+ok   command pool, command buffer, fence
+ok   clear, blit and copy submitted and finished
+ok   vkMapMemory
+     read back: left 0xff0000ff right 0xffff0000
+ok   left half is red (blitted)
+ok   right half is blue (cleared)
+ok   vkCreateWin32SurfaceKHR -> 0
+ok   queue family can present to the surface
+ok   surface extent is the client area: 256x192
+ok   surface formats: 2
+ok   swap chain 256x192 -> 0
+ok   6 frames acquired, cleared and presented (6)
+ok   surface extent after the resize: 320x200
+ok   swap chain 320x200 -> 0
+ok   6 frames acquired, cleared and presented (6)
+ok   the host never called the program's allocation callbacks (0 calls)
+vulkan_probe: 38 checks, 0 failures
+== vulkan_1[x86-64] vulkan_conv
+ok   vulkan-1.dll and vkGetInstanceProcAddr
+ok   callback extensions hidden on x86-64
+ok   vkCreateInstance (API 1.3, allocation callbacks) -> 0
+ok   physical devices: 1
+ok   memory properties: 1 types, 1 heaps, heap 0 is 15942 MB
+ok   vkGetPhysicalDeviceMemoryProperties2 agrees with vkGetPhysicalDeviceMemoryProperties
+ok   properties2.properties: API version and device name "llvmpipe (LLVM 19.1.7, 256 bits)"
+ok   pNext pointers of the program's chain are untouched
+ok   VkPhysicalDeviceMaintenance3Properties: maxMemoryAllocationSize 2147483648 (a 64-bit member), maxPerSetDescriptors 1000000
+ok   VkPhysicalDeviceVulkan11Properties agrees with the Maintenance3 and ID structures (subgroup size 8)
+ok   features2: timelineSemaphore 1
+ok   compute-capable queue family 0
+ok   vkCreateDevice with a features chain -> 0
+ok   Vulkan 1.1 device commands
+ok   command pool, command buffer, fence
+ok   buffer of 3145740 bytes (u64 size, concurrent sharing): requirements size 3145740 alignment 64, also through VkMemoryRequirements2
+ok   timeline semaphore created with initial value 5 -> counter 5
+ok   vkSignalSemaphore with a value above 32 bits -> counter 0x100000007
+ok   vkWaitSemaphores (array of 64-bit values)
+ok   vkQueueSubmit signals the timeline semaphore (VkTimelineSemaphoreSubmitInfo) -> 0x200000009
+ok   storage image
+ok   storage and read-back buffers
+ok   vkMapMemory (a 64-bit offset and size)
+ok   vkCreateImageView (the image handle follows a 4-byte member)
+ok   shader module, layouts and compute pipeline (VkComputePipelineCreateInfo embeds a stage)
+ok   pipeline creation feedback written back through the read-only create info: flags 0x1 duration 664386 ns, stage flags 0x0
+ok   descriptor pool and two descriptor sets
+ok   vkCreateDescriptorUpdateTemplate
+ok   vkUpdateDescriptorSets: dispatch finished
+ok   vkUpdateDescriptorSets: 16x16 image written by the shader (pixel (8,4) = 8040c8ff)
+ok   descriptor update template: dispatch finished
+ok   descriptor update template: 16x16 image written by the shader (pixel (8,4) = 804064ff)
+ok   x86-64: the host never calls the program's allocation callbacks (0 calls)
+vulkan_conv_probe: 33 checks, 0 failures
+vulkan_1[x86-64]: PASS
+vulkan_1[x86]: SKIP (no 32-bit Vulkan ICD: lavapipe is 64-bit only; set ANYWIN_VK_DISPLAY to use a real display)
+vulkan_1: PASS

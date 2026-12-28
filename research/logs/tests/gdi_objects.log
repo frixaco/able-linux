@@ -1,0 +1,3 @@
+gdi_objects: x86_64 ok (32 checks)
+gdi_objects: i686 ok (32 checks)
+gdi_objects: ok (2 runs)

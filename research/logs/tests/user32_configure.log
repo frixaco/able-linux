@@ -1,0 +1,17 @@
+[x86_64] ok   CreateWindow
+[x86_64] ok   external configure delivered a WM_WINDOWPOSCHANGED
+[x86_64] ok   new window size applied: 420x280
+[x86_64] ok   no configure message called the window procedure inside PeekMessage
+[x86_64] ok   queued WM_WINDOWPOSCHANGED carries a valid WINDOWPOS (1)
+[x86_64] ok   DefWindowProc delivered WM_MOVE/WM_SIZE after dispatch (0/1)
+[x86_64] user32_configure: 0 failures
+user32_configure: x86_64 ok (6 checks)
+[i686] ok   CreateWindow
+[i686] ok   external configure delivered a WM_WINDOWPOSCHANGED
+[i686] ok   new window size applied: 420x280
+[i686] ok   no configure message called the window procedure inside PeekMessage
+[i686] ok   queued WM_WINDOWPOSCHANGED carries a valid WINDOWPOS (1)
+[i686] ok   DefWindowProc delivered WM_MOVE/WM_SIZE after dispatch (0/1)
+[i686] user32_configure: 0 failures
+user32_configure: i686 ok (6 checks)
+user32_configure: PASS

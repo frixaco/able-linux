@@ -1,0 +1,59 @@
+[x86_64] ok   WH_CBT hooks (A and W)
+[x86_64] ok   HCBT_CREATEWND for both hooks (1 1)
+[x86_64] ok   CBT_CREATEWNDA: CREATESTRUCTA fields, valid hwnd
+[x86_64] ok   CBT_CREATEWNDW: the W hook gets CREATESTRUCTW
+[x86_64] ok   size changed by the hook honoured (150)
+[x86_64] ok   HCBT_CREATEWND veto: no window, no WM_NCCREATE
+[x86_64] ok   HCBT_ACTIVATE wParam is the window (1)
+[x86_64] ok   activation vetoed
+[x86_64] ok   activation allowed
+[x86_64] ok   CBTACTIVATESTRUCT.hWndActive is the previous window
+[x86_64] ok   HCBT_SETFOCUS new/old
+[x86_64] ok   focus change vetoed
+[x86_64] ok   focus change allowed
+[x86_64] ok   HCBT_MINMAX SW_MINIMIZE (1, 6)
+[x86_64] ok   minimize vetoed
+[x86_64] ok   minimize allowed
+[x86_64] ok   HCBT_MINMAX SW_RESTORE
+[x86_64] ok   HCBT_SYSCOMMAND vetoes SC_MINIMIZE
+[x86_64] ok   HCBT_DESTROYWND veto
+[x86_64] ok   destroy allowed
+[x86_64] ok   WH_KEYBOARD_LL with the exe's hInstance (err 0)
+[x86_64] ok   WH_MOUSE_LL with a NULL hInstance
+[x86_64] ok   KBDLLHOOKSTRUCT for key down and up (2)
+[x86_64] ok   LLKHF_INJECTED and dwExtraInfo
+[x86_64] ok   the key still reaches the window (1)
+[x86_64] ok   a nonzero result swallows the key (2 1)
+[x86_64] ok   MSLLHOOKSTRUCT for an injected click (1)
+[x86_64] user32_cbt: 0 failures
+user32_cbt: x86_64 ok (27 checks)
+[i686] ok   WH_CBT hooks (A and W)
+[i686] ok   HCBT_CREATEWND for both hooks (1 1)
+[i686] ok   CBT_CREATEWNDA: CREATESTRUCTA fields, valid hwnd
+[i686] ok   CBT_CREATEWNDW: the W hook gets CREATESTRUCTW
+[i686] ok   size changed by the hook honoured (150)
+[i686] ok   HCBT_CREATEWND veto: no window, no WM_NCCREATE
+[i686] ok   HCBT_ACTIVATE wParam is the window (1)
+[i686] ok   activation vetoed
+[i686] ok   activation allowed
+[i686] ok   CBTACTIVATESTRUCT.hWndActive is the previous window
+[i686] ok   HCBT_SETFOCUS new/old
+[i686] ok   focus change vetoed
+[i686] ok   focus change allowed
+[i686] ok   HCBT_MINMAX SW_MINIMIZE (1, 6)
+[i686] ok   minimize vetoed
+[i686] ok   minimize allowed
+[i686] ok   HCBT_MINMAX SW_RESTORE
+[i686] ok   HCBT_SYSCOMMAND vetoes SC_MINIMIZE
+[i686] ok   HCBT_DESTROYWND veto
+[i686] ok   destroy allowed
+[i686] ok   WH_KEYBOARD_LL with the exe's hInstance (err 0)
+[i686] ok   WH_MOUSE_LL with a NULL hInstance
+[i686] ok   KBDLLHOOKSTRUCT for key down and up (2)
+[i686] ok   LLKHF_INJECTED and dwExtraInfo
+[i686] ok   the key still reaches the window (1)
+[i686] ok   a nonzero result swallows the key (2 1)
+[i686] ok   MSLLHOOKSTRUCT for an injected click (1)
+[i686] user32_cbt: 0 failures
+user32_cbt: i686 ok (27 checks)
+user32_cbt: PASS

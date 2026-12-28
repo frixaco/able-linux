@@ -1,0 +1,3 @@
+  ok   ddraw64 (70 checks; # video memory total 2146435072 free 2079326208)
+  ok   ddraw32 (70 checks; # video memory total 2146435072 free 2079326208)
+ddraw: ok

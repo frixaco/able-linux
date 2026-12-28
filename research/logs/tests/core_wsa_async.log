@@ -1,0 +1,42 @@
+ok WSAStartup
+ok create message window
+ok WSAAsyncGetHostByName(localhost) returns a handle
+ok localhost reply: no error
+ok localhost reply: buffer length in HIWORD
+ok localhost: h_name points into buffer
+ok localhost: AF_INET, length 4
+ok localhost: first address is 127.0.0.1
+ok localhost: h_aliases inside buffer
+ok WSAAsyncGetHostByName(unknown name) returns a handle
+ok unknown host: WSA host error in LOWORD
+ok unknown host: no size in HIWORD
+ok WSAAsyncGetHostByName with 8-byte buffer returns a handle
+ok small buffer: WSAENOBUFS
+ok small buffer: required size in HIWORD
+ok exact required size succeeds
+ok WSAAsyncGetServByName(http) returns a handle
+ok http reply: no error
+ok http: port 80 (network order)
+ok http: s_name
+ok http: s_proto tcp
+ok unknown service: WSANO_DATA
+ok WSAAsyncGetProtoByName(tcp) returns a handle
+ok tcp reply: no error
+ok tcp: p_proto 6, p_name
+ok unknown protocol: WSANO_DATA
+ok WSAAsyncGetHostByAddr returns a handle
+ok reverse lookup of 127.0.0.1 reports the address
+ok NULL name: NULL handle and WSAEFAULT
+ok NULL window: NULL handle and WSAEINVAL
+ok WSACancelAsyncRequest(unknown handle): SOCKET_ERROR, WSAEINVAL
+ok request to cancel returns a handle
+ok cancelled request: no message after WSACancelAsyncRequest
+ok cancel: request was still pending
+ok three requests in flight
+ok https reply arrives with its handle
+ok https reply: no error
+ok https: port 443
+ok udp reply matches its handle
+ok localhost reply matches its handle
+wsa_async_probe: ok
+core_wsa_async: ok

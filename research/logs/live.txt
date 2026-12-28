@@ -1,0 +1,44 @@
+/tmp/fresh73/.config/Ableton/Live 12.4/Preferences/Log.txt
+2026-12-28T13:34:59.771977: info: Audio In Out: Sample Rate: 44100
+2026-12-28T13:35:00.127429: info: Loading document "Z:\tmp\fresh73\live-12-suite\Resources\Core Library\Lessons\Demo Songs\Chuck Sutton - Patience (Live 12 Suite Demo).als"
+2026-12-28T13:35:11.050889: error: AddOns: process stopped prematurely [1]. Restart
+2026-12-28T13:36:51.543832: info: Live App: First time content: launch demo song
+2026-12-28T13:37:15.911159: info: Live App: First time content: launching demo song done.
+2026-12-28T13:37:16.008954: info: Performance: Startup hook 'StartLibraryRescan': Running time: 0 ms
+2026-12-28T13:37:34.573098: info: Live App: GlobalExit(): End (0)
+2026-12-28T13:37:37.804180: info: Audio In Out: Sample Rate: 44100
+2026-12-28T13:37:38.352527: info: Loading document "Z:\tmp\fresh73\live-12-suite\Resources\Core Library\Lessons\Demo Songs\Chuck Sutton - Patience (Live 12 Suite Demo).als"
+2026-12-28T13:37:50.021848: error: AddOns: process stopped prematurely [1]. Restart
+2026-12-28T13:37:51.599497: info: Performance: Startup hook 'StartLibraryRescan': Running time: 0 ms
+2026-12-28T13:38:10.263104: info: Live App: GlobalExit(): End (0)
+2026-12-28T13:38:14.364508: info: Audio In Out: Sample Rate: 44100
+2026-12-28T13:38:16.048146: info: Loading document "Z:\tmp\fresh73\live-12-suite\Resources\Core Library\Lessons\Demo Songs\Chuck Sutton - Patience (Live 12 Suite Demo).als"
+2026-12-28T13:38:32.717580: info: Performance: Startup hook 'StartLibraryRescan': Running time: 0 ms
+2026-12-28T13:38:46.314090: info: Live App: GlobalExit(): End (0)
+/tmp/fresh73/.config/Ableton/Live 12.4/Preferences/Indexer.txt
+2026-12-28T13:35:12.022106: info: Configure: FactoryPacks: 'Z:\tmp\fresh73\live-12-suite\Resources\Core Library' [Core Library]
+2026-12-28T13:35:12.081035: info: DatabaseStats: Live files: 34
+2026-12-28T13:35:12.081069: info: DatabaseStats: Places count: 6
+2026-12-28T13:35:12.081079: info: DatabaseStats: Devices: 0
+2026-12-28T13:37:51.397806: info: Configure: FactoryPacks: 'Z:\tmp\fresh73\live-12-suite\Resources\Core Library' [Core Library]
+2026-12-28T13:37:51.561969: info: DatabaseStats: Live files: 9352
+2026-12-28T13:37:51.562002: info: DatabaseStats: Places count: 6
+2026-12-28T13:37:51.562010: info: DatabaseStats: Devices: 98
+2026-12-28T13:38:32.642531: info: Configure: FactoryPacks: 'Z:\tmp\fresh73\live-12-suite\Resources\Core Library' [Core Library]
+2026-12-28T13:38:32.811136: info: DatabaseStats: Live files: 9352
+2026-12-28T13:38:32.811157: info: DatabaseStats: Places count: 6
+2026-12-28T13:38:32.811164: info: DatabaseStats: Devices: 98
+/tmp/fresh74/.config/Ableton/Live 12.4/Preferences/Log.txt
+2026-12-28T13:30:16.489237: info: Audio In Out: Sample Rate: 44100
+2026-12-28T13:30:21.490989: error: AddOns: process stopped prematurely [1]. Restart
+2026-12-28T13:32:30.720919: info: Live App: First time content: launch demo song
+2026-12-28T13:32:30.957845: info: Loading document "Z:\tmp\h59\live-12-suite\Resources\Core Library\Lessons\Demo Songs\Chuck Sutton - Patience (Live 12 Suite Demo).als"
+2026-12-28T13:32:39.013981: info: Live App: First time content: launching demo song done.
+2026-12-28T13:32:39.896702: info: Performance: Startup hook 'StartLibraryRescan': Running time: 0 ms
+2026-12-28T13:33:41.761597: info: Live App: GlobalExit(): End (0)
+/tmp/fresh74/.config/Ableton/Live 12.4/Preferences/Indexer.txt
+2026-12-28T13:30:39.162948: info: Configure: FactoryPacks: 'Z:\tmp\h59\live-12-suite\Resources\Core Library' [Core Library]
+2026-12-28T13:30:39.204944: info: DatabaseStats: Live files: 35
+2026-12-28T13:30:39.204965: info: DatabaseStats: Places count: 6
+2026-12-28T13:30:39.204972: info: DatabaseStats: Devices: 0
+2026-12-28T13:32:39.771213: info: Configure: FactoryPacks: 'Z:\tmp\h59\live-12-suite\Resources\Core Library' [Core Library]
